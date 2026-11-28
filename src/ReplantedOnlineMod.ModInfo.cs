@@ -31,17 +31,17 @@ internal partial class ReplantedOnlineMod
         /// <summary>
         /// The release type of the current mod version.
         /// </summary>
-        internal const string MOD_RELEASE = nameof(ReleaseType.beta);
+        internal const string MOD_RELEASE = nameof(ReleaseType.prerelease);
 
         /// <summary>
         /// The number of the release.
         /// </summary>
-        internal const string MOD_RELEASE_INFO = "22";
+        internal const string MOD_RELEASE_INFO = "1";
 
         /// <summary>
         /// The hotfix number for hotfix releases.
         /// </summary>
-        internal const string HOTFIX_NUM = "1";
+        internal const string HOTFIX_NUM = "0";
 
         /// <summary>
         /// The formatted version string of the mod using semantic versioning.
