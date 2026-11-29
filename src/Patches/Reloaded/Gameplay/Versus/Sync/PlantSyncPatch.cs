@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using Il2CppReloaded.Gameplay;
+using ReplantedOnline.Api;
 using ReplantedOnline.Modules.Reloaded.Versus;
 using ReplantedOnline.Network.Reloaded.Client;
 using ReplantedOnline.Utilities.Modded;
@@ -83,6 +84,12 @@ internal static class PlantSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
+                    // Lets another mod keep this plant alive (a plant that revives): nothing is sent and the plant stays on both sides
+                    if (ReplantedOnlineApi.RaisePlantDying(__instance))
+                    {
+                        return false;
+                    }
+
                     plantNetworked.RpcDie();
                 }
                 else

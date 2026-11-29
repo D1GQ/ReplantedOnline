@@ -1,6 +1,7 @@
 ﻿using Il2CppInterop.Runtime.Attributes;
 using Il2CppReloaded.Gameplay;
 using MelonLoader;
+using ReplantedOnline.Api;
 using ReplantedOnline.Attributes.Network;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
@@ -267,6 +268,16 @@ internal sealed class PlantNetworked : NetworkObject
 
         Plant?.FireOriginal(target, row, plantWeapon);
         return plantWeapon;
+    }
+
+    /// <summary>
+    /// A custom event from the owner of this plant to its mirrored copy, raised through <see cref="ReplantedOnlineApi.PlantEventReceived"/>.
+    /// </summary>
+    [HideFromIl2Cpp]
+    [MethodRpc(LocalExecution.None)]
+    internal void RpcPluginEvent(PackedInt eventId, byte[] data)
+    {
+        ReplantedOnlineApi.RaisePlantEvent(Plant, eventId, data);
     }
 
     [MethodRpc(LocalExecution.None)]
