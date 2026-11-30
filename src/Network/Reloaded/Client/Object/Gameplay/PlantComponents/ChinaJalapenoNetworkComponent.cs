@@ -16,7 +16,7 @@ internal sealed class ChinaJalapenoNetworkComponent : PlantSpecialNetworkCompone
     private Texture _originalTexture = default!;
     private Texture _sleepingTexture = default!;
 
-    internal sealed override void OnInit(Plant plant)
+    public sealed override void OnInit(Plant plant)
     {
         _originalTexture = plant.mController.m_meshRenderer.material.mainTexture;
         _sleepingTexture = ReplantedOnlineMod.Assets.Sprites.Character.JalapenoSleeping.Asset.texture;
@@ -34,7 +34,7 @@ internal sealed class ChinaJalapenoNetworkComponent : PlantSpecialNetworkCompone
     }
 
     private bool _activated;
-    internal sealed override void OnUpdate(Plant plant)
+    public sealed override void OnUpdate(Plant plant)
     {
         if (plant.mController == null)
             return;
@@ -97,7 +97,7 @@ internal sealed class ChinaJalapenoNetworkComponent : PlantSpecialNetworkCompone
         }
     }
 
-    internal override void OnDeath(Plant? plant, DeathReason deathReason)
+    public override void OnDeath(Plant? plant, DeathReason deathReason)
     {
         if (plant == null)
             return;

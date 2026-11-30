@@ -29,14 +29,4 @@ internal enum ConnectionMode
     /// Joining a lobby by explicit IP/hostname and port.
     /// </summary>
     DirectClient,
-
-    /// <summary>
-    /// Reserved for future relay/matchmaking transport.
-    /// </summary>
-    RelayHost,
-
-    /// <summary>
-    /// Reserved for future relay/matchmaking transport.
-    /// </summary>
-    RelayClient,
 }

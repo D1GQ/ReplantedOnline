@@ -12,7 +12,7 @@ namespace ReplantedOnline.Attributes.Hook;
 /// install every concrete hook attribute without knowing the generic arguments of
 /// <see cref="MethodAutoHookAttribute{T, InstanceT}"/>.
 /// </summary>
-internal abstract class MethodAutoHookAttribute : Attribute
+public abstract class MethodAutoHookAttribute : Attribute
 {
     /// <summary>
     /// Binding flags that match every method declared directly on a type, regardless of visibility or staticness.
@@ -23,7 +23,7 @@ internal abstract class MethodAutoHookAttribute : Attribute
     /// <summary>
     /// Finds every concrete hook attribute type in the mod assembly and installs the hooks for each.
     /// </summary>
-    internal static void InstallAll()
+    public static void InstallAll()
     {
         var types = ReplantedOnlineMod.ModInfo.Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(MethodAutoHookAttribute)) && !t.IsAbstract && t.IsSealed).ToArray();
 
@@ -47,7 +47,7 @@ internal abstract class MethodAutoHookAttribute : Attribute
 /// </summary>
 /// <typeparam name="T">The concrete attribute type.</typeparam>
 /// <typeparam name="InstanceT">The type of the instance passed to hooks. Must be a reference type.</typeparam>
-internal abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAttribute where T : MethodAutoHookAttribute<T, InstanceT> where InstanceT : class
+public abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAttribute where T : MethodAutoHookAttribute<T, InstanceT> where InstanceT : class
 {
     /// <summary>
     /// Delegate that represents a call to the original (unhooked) method.
@@ -55,7 +55,7 @@ internal abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAt
     /// <param name="instance">The instance the method was called on, or <see langword="null"/> for static methods.</param>
     /// <param name="args">The arguments passed to the method.</param>
     /// <returns>The return value of the original method, or <see langword="null"/> for void methods.</returns>
-    internal delegate object? OriginalDelegate(InstanceT? instance, object[] args);
+    public delegate object? OriginalDelegate(InstanceT? instance, object[] args);
 
     /// <summary>
     /// Cached reflection handle for <see cref="Dispatch"/>, which every generated stub calls.
@@ -119,7 +119,7 @@ internal abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAt
     /// Unsupported methods are logged and skipped; methods that are already hooked are ignored.
     /// </summary>
     /// <param name="entry">The entry describing the method to hook.</param>
-    internal static void InstallHook(HookEntry entry)
+    public static void InstallHook(HookEntry entry)
     {
         var target = entry.MethodInfo;
 
@@ -154,7 +154,7 @@ internal abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAt
     /// </summary>
     /// <param name="entry">The entry whose original delegate is requested.</param>
     /// <returns>The original delegate, or <see langword="null"/> if the method is not hooked.</returns>
-    internal static OriginalDelegate? GetOriginal(HookEntry entry) => Hooks.Find(h => h.Entry.MethodInfo == entry.MethodInfo)?.Original;
+    public static OriginalDelegate? GetOriginal(HookEntry entry) => Hooks.Find(h => h.Entry.MethodInfo == entry.MethodInfo)?.Original;
 
     /// <summary>
     /// Checks whether a method can be hooked by this system.
@@ -267,7 +267,7 @@ internal abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAt
     /// <param name="instance">The instance the method was called on, or <see langword="null"/> for static methods.</param>
     /// <param name="args">The arguments passed to the method.</param>
     /// <returns>The value returned by the hook implementation.</returns>
-    internal static object? Dispatch(int id, InstanceT? instance, object[] args)
+    public static object? Dispatch(int id, InstanceT? instance, object[] args)
     {
         var info = Hooks[id];
         return info.Entry.Attribute.Hook(info.Entry, instance, args, info.Original);
@@ -345,11 +345,11 @@ internal abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAt
     /// <param name="Type">The declaring type of the method.</param>
     /// <param name="MethodInfo">The method to hook.</param>
     /// <param name="Attribute">The concrete attribute instance applied to the method.</param>
-    internal sealed record HookEntry(Type Type, MethodInfo MethodInfo, T Attribute)
+    public sealed record HookEntry(Type Type, MethodInfo MethodInfo, T Attribute)
     {
         /// <summary>
         /// Gets the delegate that invokes the original (unhooked) method, if the method has been hooked.
         /// </summary>
-        internal OriginalDelegate? Original => GetOriginal(this);
+        public OriginalDelegate? Original => GetOriginal(this);
     }
 }

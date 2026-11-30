@@ -13,7 +13,7 @@ internal sealed class BungeeNetworkComponent : ZombieNetworkComponent
 {
     private bool _isDiving;
     private bool _isTakingPlant;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         SeedPacketDefinitions.SetBungeeRenderOrder(zombie);
 

@@ -19,7 +19,7 @@ internal sealed class GravestoneNetworkComponent : ZombieNetworkComponent
     private Texture _poolTexture = default!;
     private WhiteWaterEffect? _whiteWaterEffect = null;
 
-    internal sealed override void OnInit(Zombie zombie)
+    public sealed override void OnInit(Zombie zombie)
     {
         if (zombie.mController == null)
             return;
@@ -29,7 +29,7 @@ internal sealed class GravestoneNetworkComponent : ZombieNetworkComponent
         _poolTexture = ReplantedOnlineMod.Assets.Sprites.Character.GravestonePool.Asset.texture;
     }
 
-    internal override void OnEnabled()
+    public override void OnEnabled()
     {
         if (Net.Zombie?.mController == null)
             return;
@@ -45,7 +45,7 @@ internal sealed class GravestoneNetworkComponent : ZombieNetworkComponent
         }
     }
 
-    internal override void OnDestroyed()
+    public override void OnDestroyed()
     {
         if (_whiteWaterEffect != null)
         {
@@ -66,7 +66,7 @@ internal sealed class GravestoneNetworkComponent : ZombieNetworkComponent
         }
     }
 
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (zombie.mBoard.StageHasNoGrass())
         {
@@ -87,7 +87,7 @@ internal sealed class GravestoneNetworkComponent : ZombieNetworkComponent
         zombie.mController.m_shadowController.transform.localScale = new(1.15f, 1f, 1f);
     }
 
-    internal sealed override void OnDeath(Zombie? zombie, DeathReason deathReason)
+    public sealed override void OnDeath(Zombie? zombie, DeathReason deathReason)
     {
         if (zombie == null)
             return;

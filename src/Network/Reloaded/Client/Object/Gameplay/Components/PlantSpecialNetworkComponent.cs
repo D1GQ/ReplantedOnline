@@ -11,10 +11,12 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.Components;
 [RegisterNetworkComponent(SeedType.Doomshroom)]
 [RegisterNetworkComponent(SeedType.Iceshroom)]
 [RegisterNetworkComponent(SeedType.InstantCoffee)]
-internal class PlantSpecialNetworkComponent : PlantNetworkComponent
+public class PlantSpecialNetworkComponent : PlantNetworkComponent
 {
     private bool _isDoingSpecial;
-    internal override void OnUpdate(Plant plant)
+
+    /// <inheritdoc/>
+    public override void OnUpdate(Plant plant)
     {
         if (Net.AmOwner)
         {
@@ -33,8 +35,12 @@ internal class PlantSpecialNetworkComponent : PlantNetworkComponent
         }
     }
 
+    /// <summary>
+    /// Executes the plant's special attack across the network.
+    /// </summary>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcDoSpecial(MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcDoSpecial(MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (_isDoingSpecial)
         {
@@ -57,6 +63,9 @@ internal class PlantSpecialNetworkComponent : PlantNetworkComponent
         }
     }
 
+    /// <summary>
+    /// Performs the special behavior on non owning clients.
+    /// </summary>
     protected virtual void DoSpecial()
     {
         if (!Net.Dying)
@@ -66,5 +75,8 @@ internal class PlantSpecialNetworkComponent : PlantNetworkComponent
         }
     }
 
+    /// <summary>
+    /// Performs the special behavior on the owning client.
+    /// </summary>
     protected virtual void DoSpecial_PlantSide() { }
 }

@@ -15,7 +15,7 @@ internal sealed class DolphinRiderNetworkComponent : ZombieNetworkComponent
 {
     private bool _hasJumped;
     private bool _hasBeenBlocked;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (Net.AmOwner)
         {

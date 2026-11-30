@@ -15,7 +15,7 @@ namespace ReplantedOnline.Attributes.Register;
 /// <typeparam name="Id">The type used as a key for instance lookup.</typeparam>
 /// <param name="identifier">The specific identifier value to associate with this attribute.</param>
 [AttributeUsage(AttributeTargets.Class)]
-internal abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : AutoRegisterAttribute<T> where AT : AutoRegisterAttribute<T> where T : class where Id : notnull
+public abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : AutoRegisterAttribute<T> where AT : AutoRegisterAttribute<T> where T : class where Id : notnull
 {
     /// <summary>
     /// The identifier value associated with instances registered by this attribute.
@@ -36,7 +36,7 @@ internal abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : 
     /// Gets the identifier associated with this attribute instance for lookup purposes.
     /// </summary>
     /// <returns>The value that serves as the unique identifier for this registered instance.</returns>
-    internal override object GetIdentifier()
+    public override object GetIdentifier()
     {
         return _identifier;
     }
@@ -46,7 +46,7 @@ internal abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : 
     /// </summary>
     /// <param name="identifier">The identifier value to look up.</param>
     /// <returns>The instance associated with the specified identifier, or null if not found.</returns>
-    internal static T? GetInstanceFromLookup(Id identifier)
+    public static T? GetInstanceFromLookup(Id identifier)
     {
         if (InstanceLookup.TryGetValue(identifier, out var instanceLookup))
         {
@@ -64,7 +64,7 @@ internal abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : 
     /// <returns>
     /// <see langword="true"/> if the lookup dictionary contains an instance with the specified identifier; otherwise, <see langword="false"/>.
     /// </returns>
-    internal static bool TryGetInstanceFromLookup(Id identifier, out T instance)
+    public static bool TryGetInstanceFromLookup(Id identifier, out T instance)
     {
         if (InstanceLookup.TryGetValue(identifier, out var instanceLookup))
         {
@@ -81,7 +81,7 @@ internal abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : 
     /// </summary>
     /// <param name="instance">The instance value to look up.</param>
     /// <returns>The attribute associated with the specified instance, or null if not found.</returns>
-    internal static AT? GetAttributeFromLookup(T instance)
+    public static AT? GetAttributeFromLookup(T instance)
     {
         if (AttributeLookup.TryGetValue(instance, out var attributeLookup))
         {
@@ -99,7 +99,7 @@ internal abstract class AutoRegisterLookupAttribute<AT, T, Id>(Id identifier) : 
     /// <returns>
     /// <see langword="true"/> if the lookup dictionary contains an attribute with the specified instance; otherwise, <see langword="false"/>.
     /// </returns>
-    internal static bool TryGetAttributeFromLookup(T instance, out AT attribute)
+    public static bool TryGetAttributeFromLookup(T instance, out AT attribute)
     {
         if (AttributeLookup.TryGetValue(instance, out var attributeLookup))
         {
@@ -154,7 +154,7 @@ internal sealed class RegisterRpc(RpcType rpcType, bool logOnReceive = true)
     /// <summary>
     /// If the rpc should be logged on received.
     /// </summary>
-    internal readonly bool LogOnReceive = logOnReceive;
+    public readonly bool LogOnReceive = logOnReceive;
 }
 
 /// <summary>
@@ -167,20 +167,20 @@ internal sealed class RegisterPacket(PacketType packetHandlerType, bool logOnRec
     /// <summary>
     /// If the packet should be logged on received.
     /// </summary>
-    internal readonly bool LogOnReceive = logOnReceive;
+    public readonly bool LogOnReceive = logOnReceive;
 }
 
 /// <summary>
 /// Registers classes that implement IPlantLogic.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
-internal sealed class RegisterPlantLogic(SeedType seedType) : AutoRegisterLookupAttribute<RegisterPlantLogic, IPlantLogic, SeedType>(seedType);
+public sealed class RegisterPlantLogic(SeedType seedType) : AutoRegisterLookupAttribute<RegisterPlantLogic, IPlantLogic, SeedType>(seedType);
 
 /// <summary>
 /// Registers classes that implement IZombieLogic.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
-internal sealed class RegisterZombieLogic(ZombieType zombieType) : AutoRegisterLookupAttribute<RegisterZombieLogic, IZombieLogic, ZombieType>(zombieType);
+public sealed class RegisterZombieLogic(ZombieType zombieType) : AutoRegisterLookupAttribute<RegisterZombieLogic, IZombieLogic, ZombieType>(zombieType);
 
 /// <summary>
 /// Registers classes that implement IArena.

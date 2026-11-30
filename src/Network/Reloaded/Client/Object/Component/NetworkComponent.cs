@@ -9,7 +9,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Component;
 /// Abstract base class for network components that provide modular functionality to NetworkObjects.
 /// Components handle serialization, updates, and RPC communication for specific features.
 /// </summary>
-internal abstract class NetworkComponent : INetworkIdentifier, INetworkSerializable, ICatchedType
+public abstract class NetworkComponent : INetworkIdentifier, INetworkSerializable, ICatchedType
 {
     /// <inheritdoc/>
     public Type CatchedType
@@ -28,7 +28,7 @@ internal abstract class NetworkComponent : INetworkIdentifier, INetworkSerializa
     /// <summary>
     /// Gets or sets the NetworkObject that owns this component.
     /// </summary>
-    internal NetworkObject NetObj
+    public NetworkObject NetObj
     {
         get
         {
@@ -56,27 +56,27 @@ internal abstract class NetworkComponent : INetworkIdentifier, INetworkSerializa
     /// <summary>
     /// Gets or sets the index of this component within its parent NetworkObject's component collection.
     /// </summary>
-    internal int Index { get; set; }
+    public int Index { get; set; }
 
     /// <summary>
     /// Called after the network component is added to a network object.
     /// </summary>
-    internal virtual void Init() { }
+    public virtual void Init() { }
 
     /// <summary>
     /// Called after Network Object has been set active.
     /// </summary>
-    internal virtual void OnEnabled() { }
+    public virtual void OnEnabled() { }
 
     /// <summary>
     /// Called before Network Object gets destroyed.
     /// </summary>
-    internal virtual void OnDestroyed() { }
+    public virtual void OnDestroyed() { }
 
     /// <summary>
     /// Called every frame to update component logic.
     /// </summary>
-    internal virtual void Update() { }
+    public virtual void Update() { }
 
     /// <summary>
     /// Serializes component state into a packet for network transmission.

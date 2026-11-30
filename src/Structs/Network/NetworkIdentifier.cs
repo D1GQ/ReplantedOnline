@@ -6,12 +6,12 @@ namespace ReplantedOnline.Structs.Network;
 /// Represents a unique network identifier.
 /// Combines a client index and a local ID into a single 32-bit value.
 /// </summary>
-internal readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
+public readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
 {
     /// <summary>
     /// The maximum value that can be stored in the local ID portion (24 bits).
     /// </summary>
-    internal const uint MAX_LOCAL_ID = 0xFFFFFF;
+    public const uint MAX_LOCAL_ID = 0xFFFFFF;
 
     private NetworkIdentifier(byte clientIndex, uint localId)
     {
@@ -22,22 +22,22 @@ internal readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
     /// <summary>
     /// Gets a null/empty network identifier with default values.
     /// </summary>
-    internal static NetworkIdentifier Null => default;
+    public static NetworkIdentifier Null => default;
 
     /// <summary>
     /// Gets the index of the client that owns this identifier.
     /// </summary>
-    internal byte ClientIndex { get; }
+    public byte ClientIndex { get; }
 
     /// <summary>
     /// Gets the local identifier unique to the owning client.
     /// </summary>
-    internal uint LocalId { get; }
+    public uint LocalId { get; }
 
     /// <summary>
     /// Gets the combined 32-bit identifier value.
     /// </summary>
-    internal uint Id => ((uint)ClientIndex << 24) | LocalId;
+    public uint Id => ((uint)ClientIndex << 24) | LocalId;
 
     /// <summary>
     /// Creates a new network identifier for the local client.
@@ -45,7 +45,7 @@ internal readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
     /// <param name="localId">The local identifier value. Must be between 0 and MAX_LOCAL_ID (16,777,215).</param>
     /// <returns>A new <see cref="NetworkIdentifier"/> for the local client.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="localId"/> exceeds MAX_LOCAL_ID.</exception>
-    internal static NetworkIdentifier Create(uint localId)
+    public static NetworkIdentifier Create(uint localId)
     {
         if (localId > MAX_LOCAL_ID)
         {
@@ -60,7 +60,7 @@ internal readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
     /// </summary>
     /// <param name="id">The combined identifier value (8-bit client index + 24-bit local ID).</param>
     /// <returns>A <see cref="NetworkIdentifier"/> representing the provided ID.</returns>
-    internal static NetworkIdentifier Get(uint id)
+    public static NetworkIdentifier Get(uint id)
     {
         byte clientIndex = (byte)(id >> 24);
         uint localId = id & MAX_LOCAL_ID;
@@ -72,7 +72,7 @@ internal readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
     /// Returns the next sequential network identifier for the same client.
     /// </summary>
     /// <returns>A new <see cref="NetworkIdentifier"/> with <see cref="LocalId"/> incremented by 1.</returns>
-    internal NetworkIdentifier Next()
+    public NetworkIdentifier Next()
     {
         return new NetworkIdentifier(ClientIndex, LocalId + 1);
     }

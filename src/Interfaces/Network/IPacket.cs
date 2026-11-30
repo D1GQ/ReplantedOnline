@@ -3,7 +3,7 @@
 /// <summary>
 /// Represents a network packet that can be serialized to a byte buffer.
 /// </summary>
-internal interface IPacket
+public interface IPacket
 {
     /// <summary>
     /// Gets the current packet remaining bytes.

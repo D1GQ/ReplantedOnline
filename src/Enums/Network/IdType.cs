@@ -3,7 +3,7 @@
 /// <summary>
 /// Specifies the type of identifier used to represent something, such as a Steam ID, unsigned integer, or IP endpoint.
 /// </summary>
-internal enum IdType : byte
+public enum IdType : byte
 {
     /// <summary>
     /// Represents a null or invalid identifier with no value.

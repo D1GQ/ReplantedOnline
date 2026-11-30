@@ -17,7 +17,7 @@ namespace ReplantedOnline.Attributes.Network;
 /// serialized and sent to the corresponding instance on remote clients, where the original method is then executed locally.
 /// </summary>
 [AttributeUsage(AttributeTargets.Method)]
-internal sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIdentifier>
+public sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIdentifier>
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="MethodRpc"/> attribute.
@@ -30,7 +30,7 @@ internal sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIde
     /// Specifies whether the original method should run locally, and if so,
     /// whether it runs before or after the RPC is sent.
     /// </param>
-    internal MethodRpc(bool checkOwner, LocalExecution localExecution = LocalExecution.None)
+    public MethodRpc(bool checkOwner, LocalExecution localExecution = LocalExecution.None)
     {
         CheckOwner = checkOwner;
         LocalExecutionType = localExecution;
@@ -44,7 +44,7 @@ internal sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIde
     /// Specifies whether the original method should run locally, and if so,
     /// whether it runs before or after the RPC is sent.
     /// </param>
-    internal MethodRpc(LocalExecution localExecution)
+    public MethodRpc(LocalExecution localExecution)
     {
         CheckOwner = true;
         LocalExecutionType = localExecution;
@@ -53,44 +53,44 @@ internal sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIde
     /// <summary>
     /// Gets the mode that determines when the original method executes locally.
     /// </summary>
-    internal readonly LocalExecution LocalExecutionType;
+    public readonly LocalExecution LocalExecutionType;
 
     /// <summary>
     /// Gets a value indicating whether ownership of the network identifier is
     /// verified before sending or processing this RPC.
     /// </summary>
-    internal readonly bool CheckOwner;
+    public readonly bool CheckOwner;
 
     /// <summary>
     /// Carries per-invocation context for an RPC, such as whether the call is
     /// local and, if so, hooks that can cancel or react to the send.
     /// </summary>
-    internal sealed record RpcInfo(bool IsLocal, ReloadedClientData? Sender)
+    public sealed record RpcInfo(bool IsLocal, ReloadedClientData? Sender)
     {
         /// <summary>
         /// Holds state that is only relevant when the RPC is invoked locally.
         /// </summary>
-        internal readonly LocalRpcInfo Local = new();
+        public readonly LocalRpcInfo Local = new();
 
         /// <summary>
         /// Mutable state associated with a locally invoked RPC.
         /// </summary>
-        internal sealed class LocalRpcInfo
+        public sealed class LocalRpcInfo
         {
             /// <summary>
             /// The arguments passed to the rpc.
             /// </summary>
-            internal object[] Args = [];
+            public object[] Args = [];
 
             /// <summary>
             /// When set to <see langword="true"/>, prevents the RPC from being sent.
             /// </summary>
-            internal bool CancelSend;
+            public bool CancelSend;
 
             /// <summary>
             /// An optional callback invoked after the RPC has been sent.
             /// </summary>
-            internal Action? AfterSend = null;
+            public Action? AfterSend = null;
         }
     }
 
@@ -272,7 +272,7 @@ internal sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIde
     /// <param name="sender">The client that sent the RPC.</param>
     /// <param name="rpcId">The identifier of the RPC to invoke.</param>
     /// <param name="packetReader">The reader positioned at the serialized arguments.</param>
-    internal static void HandleRpc(INetworkIdentifier? networkIdentifier, ICatchedType? catchedType, ReloadedClientData sender, uint rpcId, PacketReader packetReader)
+    public static void HandleRpc(INetworkIdentifier? networkIdentifier, ICatchedType? catchedType, ReloadedClientData sender, uint rpcId, PacketReader packetReader)
     {
         if (!RpcMethodLookupById.TryGetValue(rpcId, out var rpc))
             return;

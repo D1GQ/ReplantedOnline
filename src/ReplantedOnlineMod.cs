@@ -1,6 +1,4 @@
-﻿#pragma warning disable CS0162
-
-using MelonLoader;
+﻿using MelonLoader;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Data;
 using ReplantedOnline.Managers.Modded;

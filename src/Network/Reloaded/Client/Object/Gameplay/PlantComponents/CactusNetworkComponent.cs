@@ -11,7 +11,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.PlantComponent
 internal sealed class CactusNetworkComponent : PlantNetworkComponent
 {
     private bool _isHigh;
-    internal sealed override void OnUpdate(Plant plant)
+    public sealed override void OnUpdate(Plant plant)
     {
         if (Net.AmOwner)
         {

@@ -24,7 +24,7 @@ internal sealed class YetiNetworkComponent : ZombieNetworkComponent
 
     private readonly ZombieConfig _yetiConfig = VersusGameplayManager.GetVersusModeConfig().GetZombieConfig(ZombieType.Yeti);
 
-    internal override void OnInit(Zombie zombie)
+    public override void OnInit(Zombie zombie)
     {
         zombie.mPhaseCounter = int.MaxValue;
         zombie.mBodyMaxHealth = 100000;
@@ -34,7 +34,7 @@ internal sealed class YetiNetworkComponent : ZombieNetworkComponent
     }
 
     internal YetiState CurrentState = YetiState.Curious;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         switch (CurrentState)
         {

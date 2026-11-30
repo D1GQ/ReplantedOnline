@@ -7,7 +7,7 @@ namespace ReplantedOnline.Data.Network;
 /// Represents a synchronized client-owned variable shared between lobby members.
 /// </summary>
 /// <typeparam name="T">The type of the client variable.</typeparam>
-internal sealed class ClientVar<T> : SerializableVar<T> where T : notnull
+public sealed class ClientVar<T> : SerializableVar<T> where T : notnull
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="ClientVar{T}"/> class with a default value.
@@ -15,7 +15,7 @@ internal sealed class ClientVar<T> : SerializableVar<T> where T : notnull
     /// <param name="clientId">The unique identifier of the client that owns this variable.</param>
     /// <param name="varName">The unique key used to identify this variable in the client data store. Spaces are converted to underscores.</param>
     /// <param name="defaultValue">The default value returned when no valid data is available or deserialization fails.</param>
-    internal ClientVar(ID clientId, string varName, T defaultValue)
+    public ClientVar(ID clientId, string varName, T defaultValue)
     {
         _clientId = clientId;
         _varName = "client_var:" + varName.ToLower().Replace(' ', '_').Replace("_", "");
@@ -28,7 +28,7 @@ internal sealed class ClientVar<T> : SerializableVar<T> where T : notnull
     /// <summary>
     /// Gets or sets the current value of the client variable.
     /// </summary>
-    internal T Value
+    public T Value
     {
         get
         {

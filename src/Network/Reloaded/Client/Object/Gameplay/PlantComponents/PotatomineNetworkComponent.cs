@@ -12,7 +12,7 @@ internal sealed class PotatomineNetworkComponent : PlantSpecialNetworkComponent
 {
     internal bool HasExploded;
     private bool _isWakingup = true;
-    internal sealed override void OnUpdate(Plant plant)
+    public sealed override void OnUpdate(Plant plant)
     {
         if (plant.mState == PlantState.Notready)
         {

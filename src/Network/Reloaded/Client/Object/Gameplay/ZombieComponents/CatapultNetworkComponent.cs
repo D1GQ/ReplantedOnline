@@ -13,7 +13,7 @@ internal sealed class CatapultNetworkComponent : ZombieNetworkComponent
 {
     private bool _driving;
     internal bool ReadyToFire;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (Net.AmOwner)
         {

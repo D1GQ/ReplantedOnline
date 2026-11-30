@@ -27,60 +27,73 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
 /// Represents a networked zombie on the board, handling synchronization of zombie state
 /// </summary>
 [RegisterTypeInIl2Cpp]
-internal sealed class ZombieNetworked : NetworkObject
+public sealed class ZombieNetworked : NetworkObject
 {
     /// <summary>
     /// Gets the current target zombie.
     /// </summary>
     [HideFromIl2Cpp]
-    internal Plant? Target { get; set; }
+    public Plant? Target { get; set; }
 
     internal readonly LazyReference<Zombie> _z = new();
 
     /// <summary>
     /// The underlying zombie instance that this networked object represents.
     /// </summary>
-    internal Zombie? Zombie => _z.Value;
+    public Zombie? Zombie => _z.Value;
 
     /// <summary>
     /// The type of zombie this networked object represents when spawning.
     /// </summary>
-    internal ZombieType ZombieType;
+    public ZombieType ZombieType;
 
     /// <summary>
     /// The spawn type of the zombie.
     /// </summary>
-    internal SpawnType SpawnType;
+    public SpawnType SpawnType;
 
     /// <summary>
     /// The grid X coordinate where this zombie is located when spawning.
     /// </summary>
-    internal BoardUnitX BoardUnitX;
+    public BoardUnitX BoardUnitX;
 
     /// <summary>
     /// The grid Y coordinate where this zombie is located when spawning.
     /// </summary>
-    internal BoardUnitY BoardUnitY;
+    public BoardUnitY BoardUnitY;
 
     /// <summary>
     /// The current event state the zombie is in.
     /// </summary>
-    internal EventState Event;
+    public EventState Event;
 
     /// <summary>
-    /// Gets or sets if the the zombie is currently dying on the network.
+    /// Gets if the the zombie is currently dying on the network.
     /// </summary>
-    internal bool Dying { get; set; }
+    public bool Dying { get; internal set; }
 
-    internal ZombieCustomPoolLogicNetworkComponent PoolComponent = default!;
-    internal ZombieNetworkComponent LogicComponent = default!;
-    internal bool EnteringHouse;
+    /// <summary>
+    /// The network component handling the zombie's custom pool logic.
+    /// </summary>
+    public ZombieCustomPoolLogicNetworkComponent PoolComponent = default!;
 
+    /// <summary>
+    /// The network component responsible for the zombie's logic and state synchronization.
+    /// </summary>
+    public ZombieNetworkComponent LogicComponent = default!;
+
+    /// <summary>
+    /// Whether the zombie is currently entering the house.
+    /// </summary>
+    public bool EnteringHouse;
+
+    /// <inheritdoc/>
     public sealed override string GetObjectName()
     {
         return $"{Enum.GetName(Zombie!.mZombieType)}Zombie ({NetworkId})";
     }
 
+    /// <inheritdoc/>
     [HideFromIl2Cpp]
     protected sealed override void OnClone(RuntimePrefab prefab)
     {
@@ -88,6 +101,7 @@ internal sealed class ZombieNetworked : NetworkObject
         networkedDebugger.Initialize(this);
     }
 
+    /// <inheritdoc/>
     public sealed override void OnInit()
     {
         LogicComponent = (ZombieNetworkComponent)RegisterNetworkComponent.TryCreateInstance(ZombieType, typeof(ZombieNetworkComponent))!;
@@ -104,7 +118,12 @@ internal sealed class ZombieNetworked : NetworkObject
     }
 
     private bool _waitingToDespawn;
-    internal void DespawnAndDestroyWhenNullOrDead(bool waitToBeReady = false)
+
+    /// <summary>
+    /// Begins waiting for the zombie to die or become null, then despawns and destroys the networked object.
+    /// </summary>
+    /// <param name="waitToBeReady">Whether to wait until the object is ready to despawn before destroying it.</param>
+    public void DespawnAndDestroyWhenNullOrDead(bool waitToBeReady = false)
     {
         if (!_waitingToDespawn)
         {
@@ -116,6 +135,7 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <inheritdoc/>
     public sealed override void OnRejected()
     {
         var zombie = Zombie;
@@ -128,6 +148,7 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <inheritdoc/>
     public sealed override void OnDestroyed()
     {
         this.RemoveNetworkedLookup();
@@ -151,8 +172,13 @@ internal sealed class ZombieNetworked : NetworkObject
         LogicComponent.Update();
     }
 
+    /// <summary>
+    /// Applies damage to the zombie across the network.
+    /// </summary>
+    /// <param name="theDamage">The amount of damage to apply.</param>
+    /// <param name="theDamageFlags">Flags describing the type of damage.</param>
     [MethodRpc(LocalExecution.None)]
-    internal void RpcTakeDamage(PackedInt theDamage, DamageFlags theDamageFlags)
+    public void RpcTakeDamage(PackedInt theDamage, DamageFlags theDamageFlags)
     {
         if (Zombie == null)
             return;
@@ -186,9 +212,14 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Kills the zombie across the network with a normal death.
+    /// </summary>
+    /// <param name="damageFlags">The damage flags associated with the death.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcDeath(DamageFlags damageFlags, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcDeath(DamageFlags damageFlags, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Dying)
         {
@@ -211,9 +242,14 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Kills the zombie across the network.
+    /// </summary>
+    /// <param name="withLoot">Whether the zombie should die with loot.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcDieLoot(bool withLoot, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcDieLoot(bool withLoot, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Dying)
         {
@@ -243,15 +279,22 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Drags the zombie under across the network.
+    /// </summary>
     [MethodRpc(LocalExecution.None)]
-    internal void RpcDragUnder()
+    public void RpcDragUnder()
     {
         Zombie?.DragUnderOriginal();
     }
 
+    /// <summary>
+    /// Mows down the zombie across the network.
+    /// </summary>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcMowDown(MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcMowDown(MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Dying)
         {
@@ -274,9 +317,14 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Sets the zombie's plant target across the network.
+    /// </summary>
+    /// <param name="target">The plant to target.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcSetPlantTarget(Plant target, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcSetPlantTarget(Plant target, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (rpcInfo.IsLocal && Target == target)
         {
@@ -287,9 +335,14 @@ internal sealed class ZombieNetworked : NetworkObject
         Target = target;
     }
 
+    /// <summary>
+    /// Notifies clients that the zombie is entering the house.
+    /// </summary>
+    /// <param name="xPos">The X position of the zombie when it entered the house.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcEnteringHouse(float xPos, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcEnteringHouse(float xPos, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (EnteringHouse)
         {
@@ -307,9 +360,13 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Marks the zombie as mind-controlled across the network.
+    /// </summary>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcMindControlled(MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcMindControlled(MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (State is ReplantedOnlineMod.Constants.Network.ObjectStates.ZOMBIE_MIND_CONTROLLED_STATE)
         {
@@ -329,9 +386,15 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Applies or removes the frozen/chilled state of the zombie across the network.
+    /// </summary>
+    /// <param name="hitIceTrap">Whether the zombie was hit by an ice trap.</param>
+    /// <param name="counter">The counter value to apply on remote clients.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcSetFrozen(bool hitIceTrap, PackedInt counter = default, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcSetFrozen(bool hitIceTrap, PackedInt counter = default, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (rpcInfo.IsLocal)
         {
@@ -366,9 +429,14 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Applies burn damage to the zombie across the network.
+    /// </summary>
+    /// <param name="reallyDead">Whether the burn is fatal on remote clients.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcApplyBurn(bool reallyDead = default, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcApplyBurn(bool reallyDead = default, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Zombie == null)
         {
@@ -411,9 +479,14 @@ internal sealed class ZombieNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Snaps the zombie to the given X position.
+    /// </summary>
+    /// <param name="posX">The X position to snap to.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(false, LocalExecution.None)]
-    internal void RpcSnapToPos(float posX, MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcSnapToPos(float posX, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (rpcInfo.Sender?.Team != PlayerTeam.Zombies)
         {
@@ -423,8 +496,12 @@ internal sealed class ZombieNetworked : NetworkObject
         Zombie?.mPosX = posX;
     }
 
+    /// <summary>
+    /// Sets the zombie's network state to the given value, or clears it if the null state is given.
+    /// </summary>
+    /// <param name="state">The state to set.</param>
     [MethodRpc(LocalExecution.None)]
-    internal void RpcSetState(string state)
+    public void RpcSetState(string state)
     {
         if (state == ReplantedOnlineMod.Constants.Network.ObjectStates.NULL_STATE)
         {
@@ -435,8 +512,12 @@ internal sealed class ZombieNetworked : NetworkObject
         State = state;
     }
 
+    /// <summary>
+    /// Moves the zombie to the given row across the network.
+    /// </summary>
+    /// <param name="row">The row to move the zombie to.</param>
     [MethodRpc(LocalExecution.None)]
-    internal void RpcMoveToRow(PackedInt row)
+    public void RpcMoveToRow(PackedInt row)
     {
         if (Zombie == null)
             return;
@@ -446,6 +527,7 @@ internal sealed class ZombieNetworked : NetworkObject
         PoolComponent.WhiteWaterEffect?.UpdateSortingOrder(Zombie.mController);
     }
 
+    /// <inheritdoc/>
     [HideFromIl2Cpp]
     public sealed override void Serialize(PacketWriter packetWriter, bool init)
     {
@@ -467,6 +549,7 @@ internal sealed class ZombieNetworked : NetworkObject
         ClearDirtyBits();
     }
 
+    /// <inheritdoc/>
     [HideFromIl2Cpp]
     public sealed override void Deserialize(PacketReader packetReader, bool init)
     {

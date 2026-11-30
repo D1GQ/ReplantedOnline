@@ -7,18 +7,18 @@ namespace ReplantedOnline.Attributes.Register;
 /// <summary>
 /// Base attribute class for automatically discovering and registering instances of specific types through reflection.
 /// </summary>
-internal abstract class AutoRegisterAttribute : Attribute
+public abstract class AutoRegisterAttribute : Attribute
 {
     /// <summary>
     /// Gets the identifier value associated with this attribute.
     /// </summary>
     /// <returns>The identifier value for this attribute instance.</returns>
-    internal virtual object? GetIdentifier() => null;
+    public virtual object? GetIdentifier() => null;
 
     /// <summary>
     /// Scans the entire assembly and registers all instances of classes marked with <see cref="AutoRegisterAttribute"/> subclasses.
     /// </summary>
-    internal static void RegisterAll()
+    public static void RegisterAll()
     {
         var types = ReplantedOnlineMod.ModInfo.Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(AutoRegisterAttribute)) && !t.IsAbstract && t.IsSealed).ToArray();
 
@@ -40,7 +40,7 @@ internal abstract class AutoRegisterAttribute : Attribute
 /// </summary>
 /// <typeparam name="T">The base type or interface that attributed classes must implement.</typeparam>
 [AttributeUsage(AttributeTargets.Class)]
-internal abstract class AutoRegisterAttribute<T> : AutoRegisterAttribute where T : class
+public abstract class AutoRegisterAttribute<T> : AutoRegisterAttribute where T : class
 {
     /// <summary>
     /// The collection of all discovered and registered instances of type <typeparamref name="T"/>.
@@ -50,14 +50,14 @@ internal abstract class AutoRegisterAttribute<T> : AutoRegisterAttribute where T
     /// <summary>
     /// Gets a read-only collection of all registered instances of type <typeparamref name="T"/>.
     /// </summary>
-    internal static IReadOnlyList<T> Instances => _instances.AsReadOnly();
+    public static IReadOnlyList<T> Instances => _instances.AsReadOnly();
 
     /// <summary>
     /// Retrieves a specific instance by its concrete type.
     /// </summary>
     /// <typeparam name="J">The concrete type of the instance to retrieve. Must inherit from or implement <typeparamref name="T"/>.</typeparam>
     /// <returns>The instance of type <typeparamref name="J"/> if found, otherwise null.</returns>
-    internal static J? GetInstance<J>() where J : T => (J?)_instances.FirstOrDefault(instance => instance.GetType() == typeof(J));
+    public static J? GetInstance<J>() where J : T => (J?)_instances.FirstOrDefault(instance => instance.GetType() == typeof(J));
 
     /// <inheritdoc/>
     protected override void RegisterInstances()
@@ -69,7 +69,7 @@ internal abstract class AutoRegisterAttribute<T> : AutoRegisterAttribute where T
             // Check if the type implements the interface or inherits from the base class
             if (typeof(T).IsAssignableFrom(type))
             {
-                // Try to get any parameterless constructor (public, private, or internal)
+                // Try to get any parameterless constructor (public, private, or public)
                 var constructor = type.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, Type.EmptyTypes, null);
 
                 if (constructor != null)

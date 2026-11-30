@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using Il2CppReloaded.Gameplay;
+using ReplantedOnline.Api;
 using ReplantedOnline.Modules.Reloaded.Versus;
 using ReplantedOnline.Network.Reloaded.Client;
 using ReplantedOnline.Utilities.Modded;
@@ -83,6 +84,12 @@ internal static class PlantSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
+                    var @event = ReplantedOnlineApi.EventManager.PlantDieEvent.Handle(new(plantNetworked));
+                    if (@event.Cancel)
+                    {
+                        return false;
+                    }
+
                     plantNetworked.RpcDie();
                 }
                 else

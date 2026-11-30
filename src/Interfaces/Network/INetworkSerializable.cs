@@ -5,7 +5,7 @@ namespace ReplantedOnline.Interfaces.Network;
 /// <summary>
 /// Represents an object that can be serialized and deserialized for network transmission.
 /// </summary>
-internal interface INetworkSerializable
+public interface INetworkSerializable
 {
     /// <summary>
     /// Serializes the network state into a packet for network transmission.

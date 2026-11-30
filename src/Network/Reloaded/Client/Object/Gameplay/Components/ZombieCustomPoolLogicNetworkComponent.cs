@@ -7,13 +7,20 @@ using UnityEngine;
 namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.Components;
 
 /// <inheritdoc/>
-internal sealed class ZombieCustomPoolLogicNetworkComponent : ZombieNetworkComponent
+public sealed class ZombieCustomPoolLogicNetworkComponent : ZombieNetworkComponent
 {
-    internal bool InPool;
+    /// <summary>
+    /// Whether the zombie is currently in the pool.
+    /// </summary>
+    public bool InPool;
 
-    internal WhiteWaterEffect? WhiteWaterEffect { get; private set; } = null;
+    /// <summary>
+    /// Gets the white water splash effect attached to the zombie, or <c>null</c> if none was created.
+    /// </summary>
+    public WhiteWaterEffect? WhiteWaterEffect { get; private set; } = null;
 
-    internal sealed override void OnInit(Zombie zombie)
+    /// <inheritdoc/>
+    public sealed override void OnInit(Zombie zombie)
     {
         if (!CanGoInWater())
         {
@@ -32,7 +39,8 @@ internal sealed class ZombieCustomPoolLogicNetworkComponent : ZombieNetworkCompo
         WhiteWaterEffect = WhiteWaterEffect.Create(zombie.mController, false);
     }
 
-    internal sealed override void OnDestroyed()
+    /// <inheritdoc/>
+    public sealed override void OnDestroyed()
     {
         if (WhiteWaterEffect != null)
         {
@@ -40,7 +48,8 @@ internal sealed class ZombieCustomPoolLogicNetworkComponent : ZombieNetworkCompo
         }
     }
 
-    internal sealed override void OnUpdate(Zombie zombie)
+    /// <inheritdoc/>
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (!CanGoInWater())
         {

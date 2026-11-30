@@ -9,65 +9,65 @@ namespace ReplantedOnline.Modules.Reloaded.Versus;
 /// <summary>
 /// Provides centralized access to versus mode multiplayer state information.
 /// </summary>
-internal static class VersusState
+public static class VersusState
 {
     /// <summary>
     /// Gets the current phase of the versus match.
     /// </summary>
-    internal static VersusPhase VersusPhase => Instances.GameplayActivity?.VersusMode?.Phase ?? VersusPhase.PickSides;
+    public static VersusPhase VersusPhase => Instances.GameplayActivity?.VersusMode?.Phase ?? VersusPhase.PickSides;
 
     /// <summary>
     /// Gets the amount of time the game mode has been going on, this vaule is synced between clients.
     /// </summary>
-    internal static float VersusTimeSynced => Instances.GameplayActivity?.VersusMode?.m_versusTime ?? 0f;
+    public static float VersusTimeSynced => Instances.GameplayActivity?.VersusMode?.m_versusTime ?? 0f;
 
     /// <summary>
     /// Determines if the local player is currently on the zombie team.
     /// </summary>
-    internal static bool AmZombieSide => ReloadedClientData.LocalClient?.Team == PlayerTeam.Zombies;
+    public static bool AmZombieSide => ReloadedClientData.LocalClient?.Team == PlayerTeam.Zombies;
 
     /// <summary>
     /// Determines if the local player is currently on the plant team.
     /// </summary>
-    internal static bool AmPlantSide => ReloadedClientData.LocalClient?.Team == PlayerTeam.Plants;
+    public static bool AmPlantSide => ReloadedClientData.LocalClient?.Team == PlayerTeam.Plants;
 
     /// <summary>
     /// Determines if the local player is currently spectating..
     /// </summary>
-    internal static bool AmSpectator => ReloadedClientData.LocalClient?.Team == PlayerTeam.Spectators;
+    public static bool AmSpectator => ReloadedClientData.LocalClient?.Team == PlayerTeam.Spectators;
 
     /// <summary>
     /// Gets the Steam ID of the player currently assigned to the plant team.
     /// </summary>
-    internal static ID PlantClientId => ReloadedClientData.GetPlantClient()?.ClientId ?? 0;
+    public static ID PlantClientId => ReloadedClientData.GetPlantClient()?.ClientId ?? 0;
 
     /// <summary>
     /// Gets the Steam ID of the player currently assigned to the zombie team.
     /// </summary>
-    internal static ID ZombieClientId => ReloadedClientData.GetZombieClient()?.ClientId ?? 0;
+    public static ID ZombieClientId => ReloadedClientData.GetZombieClient()?.ClientId ?? 0;
 
     /// <summary>
     /// Gets the current gamemode type.
     /// </summary>
-    internal static VersusGamemodeType GamemodeSynced => ReloadedLobby.LobbyData?.Gamemode ?? default;
+    public static VersusGamemodeType GamemodeSynced => ReloadedLobby.LobbyData?.Gamemode ?? default;
 
     /// <summary>
     /// Gets the current arena type.
     /// </summary>
-    internal static ArenaType ArenaSynced => ReloadedLobby.LobbyData?.Arena.Value ?? ArenaType.Day;
+    public static ArenaType ArenaSynced => ReloadedLobby.LobbyData?.Arena.Value ?? ArenaType.Day;
 
     /// <summary>
     /// Gets when Versus Mode is in its gameplay state.
     /// </summary>
-    internal static bool IsInGameplay => !IsInCountDown && VersusPhase is VersusPhase.Gameplay or VersusPhase.SuddenDeath;
+    public static bool IsInGameplay => !IsInCountDown && VersusPhase is VersusPhase.Gameplay or VersusPhase.SuddenDeath;
 
     /// <summary>
     /// Gets when Versus Mode is in ready, set, plant.
     /// </summary>
-    internal static bool IsInCountDown => VersusTimeSynced < 0f;
+    public static bool IsInCountDown => VersusTimeSynced < 0f;
 
     /// <summary>
     /// Gets when Versus Mode is before ready, set, plant.
     /// </summary>
-    internal static bool IsInPreCountDown => VersusTimeSynced + ReplantedOnlineMod.Constants.Reloaded.VERSUS_PRECOUNTDOWN_TIME < 1f;
+    public static bool IsInPreCountDown => VersusTimeSynced + ReplantedOnlineMod.Constants.Reloaded.VERSUS_PRECOUNTDOWN_TIME < 1f;
 }

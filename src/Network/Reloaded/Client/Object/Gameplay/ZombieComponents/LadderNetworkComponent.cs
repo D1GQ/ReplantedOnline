@@ -11,7 +11,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.ZombieComponen
 internal sealed class LadderNetworkComponent : ZombieNetworkComponent
 {
     private bool _donePlacingLadder;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (zombie.mZombiePhase == ZombiePhase.RisingFromGrave)
             return;

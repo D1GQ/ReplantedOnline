@@ -11,7 +11,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.ZombieComponen
 /// <inheritdoc/>
 internal sealed class BungeeDropZombieComponent : ZombieNetworkComponent
 {
-    internal sealed override void OnEnabled()
+    public sealed override void OnEnabled()
     {
         Net.StartCoroutine(CoBungeeDropZombie());
     }

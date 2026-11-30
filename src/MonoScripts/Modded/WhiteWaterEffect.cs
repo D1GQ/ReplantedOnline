@@ -8,7 +8,7 @@ namespace ReplantedOnline.MonoScripts.Modded;
 /// Creates and manages an animated white water effect using a sprite sheet.
 /// </summary>
 [RegisterTypeInIl2Cpp]
-internal sealed class WhiteWaterEffect : MonoBehaviour
+public sealed class WhiteWaterEffect : MonoBehaviour
 {
     private readonly int _fps = 10;
     private Sprite[] _sprites = default!;
@@ -23,7 +23,7 @@ internal sealed class WhiteWaterEffect : MonoBehaviour
     /// <param name="zombieController">The zombie controller that will parent this effect.</param>
     /// <param name="active">Whether the effect should be active immediately after creation.</param>
     /// <returns>The newly created WhiteWaterEffect component.</returns>
-    internal static WhiteWaterEffect Create(ZombieController zombieController, bool active)
+    public static WhiteWaterEffect Create(ZombieController zombieController, bool active)
     {
         var go = new GameObject("WhiteWaterEffect");
         go.transform.SetParent(zombieController.Renderer.transform);
@@ -62,7 +62,7 @@ internal sealed class WhiteWaterEffect : MonoBehaviour
         }
     }
 
-    internal void UpdateSortingOrder(ZombieController zombieController)
+    public void UpdateSortingOrder(ZombieController zombieController)
     {
         _sortingOrder = -14400 + (250 * zombieController.m_zombie.mRow);
     }

@@ -26,53 +26,58 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
 /// Represents a networked plant on the board, handling synchronization of plant state
 /// </summary>
 [RegisterTypeInIl2Cpp]
-internal sealed class PlantNetworked : NetworkObject
+public sealed class PlantNetworked : NetworkObject
 {
     /// <summary>
     /// Gets the current target zombie.
     /// </summary>
     [HideFromIl2Cpp]
-    internal Zombie? Target { get; set; }
+    public Zombie? Target { get; set; }
 
     internal readonly LazyReference<Plant> _p = new();
 
     /// <summary>
     /// The underlying plant instance that this networked object represents.
     /// </summary>
-    internal Plant? Plant => _p.Value;
+    public Plant? Plant => _p.Value;
 
     /// <summary>
     /// The type of seed used to plant this plant when spawning.
     /// </summary>
-    internal SeedType SeedType;
+    public SeedType SeedType;
 
     /// <summary>
     /// The spawn type of the plant.
     /// </summary>
-    internal SpawnType SpawnType;
+    public SpawnType SpawnType;
 
     /// <summary>
     /// The grid X coordinate where this plant is located when spawning.
     /// </summary>
-    internal BoardUnitX BoardUnitX;
+    public BoardUnitX BoardUnitX;
 
     /// <summary>
     /// The grid Y coordinate where this plant is located when spawning.
     /// </summary>
-    internal BoardUnitY BoardUnitY;
+    public BoardUnitY BoardUnitY;
 
     /// <summary>
-    /// Gets or sets if the the plant is currently dying on the network.
+    /// Gets if the the plant is currently dying on the network.
     /// </summary>
-    internal bool Dying { get; set; }
+    public bool Dying { get; internal set; }
 
-    internal PlantNetworkComponent LogicComponent = default!;
+    /// <summary>
+    /// The network component responsible for the plant's logic and state synchronization.
+    /// </summary>
+    public PlantNetworkComponent LogicComponent = default!;
 
+    /// <inheritdoc/>
     public sealed override string GetObjectName()
     {
         return $"{Enum.GetName(Plant!.mSeedType)}Plant ({NetworkId})";
     }
 
+    /// <inheritdoc/>
     [HideFromIl2Cpp]
     protected sealed override void OnClone(RuntimePrefab prefab)
     {
@@ -80,6 +85,7 @@ internal sealed class PlantNetworked : NetworkObject
         networkedDebugger.Initialize(this);
     }
 
+    /// <inheritdoc/>
     public sealed override void OnInit()
     {
         LogicComponent = (PlantNetworkComponent)RegisterNetworkComponent.TryCreateInstance(SeedType, typeof(PlantNetworkComponent))!;
@@ -102,7 +108,12 @@ internal sealed class PlantNetworked : NetworkObject
     }
 
     private bool _waitingToDespawn;
-    internal void DespawnAndDestroyWhenDeadOrNull(bool waitToBeReady = false)
+
+    /// <summary>
+    /// Begins waiting for the plant to die or become null, then despawns and destroys the networked object.
+    /// </summary>
+    /// <param name="waitToBeReady">Whether to wait until the object is ready to despawn before destroying it.</param>
+    public void DespawnAndDestroyWhenDeadOrNull(bool waitToBeReady = false)
     {
         if (!_waitingToDespawn)
         {
@@ -114,6 +125,7 @@ internal sealed class PlantNetworked : NetworkObject
         }
     }
 
+    /// <inheritdoc/>
     public sealed override void OnRejected()
     {
         var plant = Plant;
@@ -126,6 +138,7 @@ internal sealed class PlantNetworked : NetworkObject
         }
     }
 
+    /// <inheritdoc/>
     public sealed override void OnDestroyed()
     {
         this.RemoveNetworkedLookup();
@@ -148,9 +161,13 @@ internal sealed class PlantNetworked : NetworkObject
         LogicComponent.Update();
     }
 
+    /// <summary>
+    /// Kills the plant across the network.
+    /// </summary>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcDie(MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcDie(MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Dying)
         {
@@ -171,9 +188,13 @@ internal sealed class PlantNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Notifies clients that the plant has been shoveled.
+    /// </summary>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.After)]
-    internal void RpcShoveled(MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcShoveled(MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Dying)
         {
@@ -195,9 +216,13 @@ internal sealed class PlantNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Squashes the plant across the network.
+    /// </summary>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcSquashPlant(MethodRpc.RpcInfo rpcInfo = default!)
+    public void RpcSquashPlant(MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (Dying)
         {
@@ -218,9 +243,16 @@ internal sealed class PlantNetworked : NetworkObject
         }
     }
 
+    /// <summary>
+    /// Handles the plant being ready to fire across the network.
+    /// </summary>
+    /// <param name="row">The row the plant is firing in.</param>
+    /// <param name="plantWeapon">The weapon being fired.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
+    /// <returns>The weapon that was fired.</returns>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal PlantWeapon RpcReadyToFire(PackedInt row, PlantWeapon plantWeapon, MethodRpc.RpcInfo rpcInfo = default!)
+    public PlantWeapon RpcReadyToFire(PackedInt row, PlantWeapon plantWeapon, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (LogicComponent is KernelpultNetworkComponent component)
         {
@@ -244,9 +276,17 @@ internal sealed class PlantNetworked : NetworkObject
         return plantWeapon;
     }
 
+    /// <summary>
+    /// Fires the plant across the network at the given target.
+    /// </summary>
+    /// <param name="target">The zombie being targeted.</param>
+    /// <param name="row">The row the plant is firing in.</param>
+    /// <param name="plantWeapon">The weapon being fired.</param>
+    /// <param name="rpcInfo">The RPC metadata supplied by the network method dispatcher.</param>
+    /// <returns>The weapon that was fired.</returns>
     [HideFromIl2Cpp]
     [MethodRpc(LocalExecution.Before)]
-    internal PlantWeapon RpcFire(Zombie target, PackedInt row, PlantWeapon plantWeapon, MethodRpc.RpcInfo rpcInfo = default!)
+    public PlantWeapon RpcFire(Zombie target, PackedInt row, PlantWeapon plantWeapon, MethodRpc.RpcInfo rpcInfo = default!)
     {
         if (LogicComponent is KernelpultNetworkComponent component)
         {
@@ -269,14 +309,22 @@ internal sealed class PlantNetworked : NetworkObject
         return plantWeapon;
     }
 
+    /// <summary>
+    /// Sets the plant's target zombie across the network.
+    /// </summary>
+    /// <param name="target">The zombie to target.</param>
     [MethodRpc(LocalExecution.None)]
-    internal void RpcSetZombieTarget(Zombie target)
+    public void RpcSetZombieTarget(Zombie target)
     {
         Target = target;
     }
 
+    /// <summary>
+    /// Upgrades the plant to the given seed type across the network.
+    /// </summary>
+    /// <param name="upgrade">The seed type to upgrade to.</param>
     [MethodRpc(LocalExecution.Before)]
-    internal void RpcUpgrade(SeedType upgrade)
+    public void RpcUpgrade(SeedType upgrade)
     {
         if (Plant == null)
             return;
@@ -301,11 +349,7 @@ internal sealed class PlantNetworked : NetworkObject
         gameObject.name = GetObjectName();
     }
 
-    /// <summary>
-    /// Serializes the plant state for network transmission.
-    /// </summary>
-    /// <param name="packetWriter">The packet writer to write data to</param>
-    /// <param name="init">Whether this is initial synchronization data</param>
+    /// <inheritdoc/>
     [HideFromIl2Cpp]
     public sealed override void Serialize(PacketWriter packetWriter, bool init)
     {
@@ -327,11 +371,7 @@ internal sealed class PlantNetworked : NetworkObject
         ClearDirtyBits();
     }
 
-    /// <summary>
-    /// Deserializes the plant state from network data and spawns the plant instance.
-    /// </summary>
-    /// <param name="packetReader">The packet reader to read data from</param>
-    /// <param name="init">Whether this is initial synchronization data</param>
+    /// <inheritdoc/>
     [HideFromIl2Cpp]
     public sealed override void Deserialize(PacketReader packetReader, bool init)
     {
