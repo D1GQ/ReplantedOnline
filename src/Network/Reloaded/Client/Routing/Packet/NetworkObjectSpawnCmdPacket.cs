@@ -1,6 +1,5 @@
 ﻿using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Api;
-using ReplantedOnline.Api.Events;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Enums.Versus;
@@ -77,12 +76,7 @@ internal sealed class NetworkObjectSpawnCmdPacket : IPacketMessage<NetworkObject
             if (Plant.IsUpgrade(seedType))
                 return false;
 
-            var @args = new ROEventManager.PlantSpawningCmdEventArgs
-            {
-                SeedType = seedType,
-                SpawnType = spawnType
-            };
-            var @event = ReplantedOnlineApi.EventManager.PlantSpawningCmdEvent.Handle(@args);
+            var @event = ReplantedOnlineApi.EventManager.PlantSpawningCmdEvent.Handle(new(seedType, spawnType));
 
             if (@event.Cancel)
                 return false;
@@ -92,12 +86,7 @@ internal sealed class NetworkObjectSpawnCmdPacket : IPacketMessage<NetworkObject
             ZombieType zombieType = packet.ReadEnum<ZombieType>();
             SpawnType spawnType = packet.ReadEnum<SpawnType>();
 
-            var @args = new ROEventManager.ZombieSpawningCmdEventArgs
-            {
-                ZombieType = zombieType,
-                SpawnType = spawnType
-            };
-            var @event = ReplantedOnlineApi.EventManager.ZombieSpawningCmdEvent.Handle(@args);
+            var @event = ReplantedOnlineApi.EventManager.ZombieSpawningCmdEvent.Handle(new(zombieType, spawnType));
 
             if (@event.Cancel)
                 return false;

@@ -1,7 +1,6 @@
 ﻿using HarmonyLib;
 using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Api;
-using ReplantedOnline.Api.Events;
 using ReplantedOnline.Modules.Reloaded.Versus;
 using ReplantedOnline.Network.Reloaded.Client;
 using ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
@@ -131,12 +130,7 @@ internal static class ZombieSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
-                    var @arg = new ROEventManager.ZombieDieEventArgs(zombieNetworked)
-                    {
-                        IsDeathAnimation = true
-                    };
-                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(@arg);
-
+                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(new(zombieNetworked, true));
                     if (@event.Cancel)
                     {
                         return false;
@@ -176,11 +170,7 @@ internal static class ZombieSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
-                    var @arg = new ROEventManager.ZombieDieEventArgs(zombieNetworked)
-                    {
-                        IsDeathAnimation = false
-                    };
-                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(@arg);
+                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(new(zombieNetworked, false));
 
                     if (@event.Cancel)
                     {
@@ -221,12 +211,7 @@ internal static class ZombieSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
-                    var @arg = new ROEventManager.ZombieDieEventArgs(zombieNetworked)
-                    {
-                        IsDeathAnimation = false
-                    };
-                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(@arg);
-
+                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(new(zombieNetworked, false));
                     if (@event.Cancel)
                     {
                         return false;
