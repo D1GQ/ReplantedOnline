@@ -16,11 +16,11 @@ public abstract class AutoRegisterAttribute : Attribute
     public virtual object? GetIdentifier() => null;
 
     /// <summary>
-    /// Scans the entire assembly and registers all instances of classes marked with <see cref="AutoRegisterAttribute"/> subclasses.
+    /// Scans the assembly and registers all instances of classes marked with <see cref="AutoRegisterAttribute"/> subclasses.
     /// </summary>
-    public static void RegisterAll()
+    internal static void RegisterFrom(Assembly assembly)
     {
-        var types = ReplantedOnlineMod.ModInfo.Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(AutoRegisterAttribute)) && !t.IsAbstract && t.IsSealed).ToArray();
+        var types = assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(AutoRegisterAttribute)) && !t.IsAbstract && t.IsSealed).ToArray();
 
         foreach (var type in types)
         {

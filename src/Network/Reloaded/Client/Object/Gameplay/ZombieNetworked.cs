@@ -1,6 +1,7 @@
 ﻿using Il2CppInterop.Runtime.Attributes;
 using Il2CppReloaded.Gameplay;
 using MelonLoader;
+using ReplantedOnline.Api;
 using ReplantedOnline.Attributes.Network;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
@@ -115,6 +116,8 @@ public sealed class ZombieNetworked : NetworkObject
         }
 
         Zombie?.AddNetworkedLookup(this);
+
+        ReplantedOnlineApi.EventManager.ZombieSpawnedEvent.Handle(new(this));
     }
 
     private bool _waitingToDespawn;

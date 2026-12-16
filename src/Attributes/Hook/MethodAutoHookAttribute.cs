@@ -8,7 +8,7 @@ using System.Runtime.Serialization;
 namespace ReplantedOnline.Attributes.Hook;
 
 /// <summary>
-/// Non-generic base for all auto-hook attributes. It exists so that <see cref="InstallAll"/> can find and
+/// Non-generic base for all auto-hook attributes. It exists so that <see cref="InstallFrom"/> can find and
 /// install every concrete hook attribute without knowing the generic arguments of
 /// <see cref="MethodAutoHookAttribute{T, InstanceT}"/>.
 /// </summary>
@@ -21,11 +21,11 @@ public abstract class MethodAutoHookAttribute : Attribute
         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
     /// <summary>
-    /// Finds every concrete hook attribute type in the mod assembly and installs the hooks for each.
+    /// Finds every concrete hook attribute type in the assembly and installs the hooks for each.
     /// </summary>
-    public static void InstallAll()
+    internal static void InstallFrom(Assembly assembly)
     {
-        var types = ReplantedOnlineMod.ModInfo.Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(MethodAutoHookAttribute)) && !t.IsAbstract && t.IsSealed).ToArray();
+        var types = assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(MethodAutoHookAttribute)) && !t.IsAbstract && t.IsSealed).ToArray();
 
         foreach (var type in types)
         {
@@ -36,7 +36,7 @@ public abstract class MethodAutoHookAttribute : Attribute
 
     /// <summary>
     /// When overridden in a derived attribute, discovers all methods decorated with that attribute and installs their hooks.
-    /// Called once per concrete attribute type by <see cref="InstallAll"/>.
+    /// Called once per concrete attribute type by <see cref="InstallFrom"/>.
     /// </summary>
     protected abstract void Install();
 }
@@ -267,7 +267,7 @@ public abstract class MethodAutoHookAttribute<T, InstanceT> : MethodAutoHookAttr
     /// <param name="instance">The instance the method was called on, or <see langword="null"/> for static methods.</param>
     /// <param name="args">The arguments passed to the method.</param>
     /// <returns>The value returned by the hook implementation.</returns>
-    public static object? Dispatch(int id, InstanceT? instance, object[] args)
+    internal static object? Dispatch(int id, InstanceT? instance, object[] args)
     {
         var info = Hooks[id];
         return info.Entry.Attribute.Hook(info.Entry, instance, args, info.Original);

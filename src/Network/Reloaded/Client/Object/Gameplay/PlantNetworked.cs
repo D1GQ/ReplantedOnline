@@ -1,6 +1,7 @@
 ﻿using Il2CppInterop.Runtime.Attributes;
 using Il2CppReloaded.Gameplay;
 using MelonLoader;
+using ReplantedOnline.Api;
 using ReplantedOnline.Attributes.Network;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
@@ -105,6 +106,8 @@ public sealed class PlantNetworked : NetworkObject
         {
             LogicComponent = AddNewNetworkComponent<ChinaJalapenoNetworkComponent>();
         }
+
+        ReplantedOnlineApi.EventManager.PlantSpawnedEvent.Handle(new(this));
     }
 
     private bool _waitingToDespawn;

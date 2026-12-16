@@ -161,7 +161,7 @@ internal sealed class RegisterRpc(RpcType rpcType, bool logOnReceive = true)
 /// Registers classes that implement IBasePacketMessage.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
-internal sealed class RegisterPacket(PacketType packetHandlerType, bool logOnReceive = true)
+public sealed class RegisterPacket(PacketType packetHandlerType, bool logOnReceive = true)
     : AutoRegisterLookupAttribute<RegisterPacket, IBasePacketMessage, PacketType>(packetHandlerType)
 {
     /// <summary>

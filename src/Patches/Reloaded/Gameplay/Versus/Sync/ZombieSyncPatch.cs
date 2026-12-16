@@ -1,5 +1,7 @@
 ﻿using HarmonyLib;
 using Il2CppReloaded.Gameplay;
+using ReplantedOnline.Api;
+using ReplantedOnline.Api.Events;
 using ReplantedOnline.Modules.Reloaded.Versus;
 using ReplantedOnline.Network.Reloaded.Client;
 using ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
@@ -129,6 +131,17 @@ internal static class ZombieSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
+                    var @arg = new ROEventManager.ZombieDieEventArgs(zombieNetworked)
+                    {
+                        IsDeathAnimation = true
+                    };
+                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(@arg);
+
+                    if (@event.Cancel)
+                    {
+                        return false;
+                    }
+
                     zombieNetworked.RpcDeath(theDamageFlags);
                 }
                 else
@@ -163,6 +176,17 @@ internal static class ZombieSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
+                    var @arg = new ROEventManager.ZombieDieEventArgs(zombieNetworked)
+                    {
+                        IsDeathAnimation = false
+                    };
+                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(@arg);
+
+                    if (@event.Cancel)
+                    {
+                        return false;
+                    }
+
                     zombieNetworked.RpcDieLoot(true);
                 }
                 else
@@ -197,6 +221,17 @@ internal static class ZombieSyncPatch
             {
                 if (VersusState.AmPlantSide)
                 {
+                    var @arg = new ROEventManager.ZombieDieEventArgs(zombieNetworked)
+                    {
+                        IsDeathAnimation = false
+                    };
+                    var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(@arg);
+
+                    if (@event.Cancel)
+                    {
+                        return false;
+                    }
+
                     zombieNetworked.RpcDieLoot(false);
                 }
                 else

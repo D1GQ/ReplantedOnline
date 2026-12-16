@@ -1,7 +1,7 @@
 ﻿namespace ReplantedOnline;
 
 /// <inheritdoc/>
-internal partial class ReplantedOnlineMod
+public partial class ReplantedOnlineMod
 {
     /// <summary>
     /// Provides constant values used throughout Replanted Online.

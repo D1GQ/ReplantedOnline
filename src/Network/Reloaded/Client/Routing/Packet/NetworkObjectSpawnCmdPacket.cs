@@ -1,4 +1,6 @@
 ﻿using Il2CppReloaded.Gameplay;
+using ReplantedOnline.Api;
+using ReplantedOnline.Api.Events;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Enums.Versus;
@@ -59,47 +61,60 @@ internal sealed class NetworkObjectSpawnCmdPacket : IPacketMessage<NetworkObject
     private static bool Validate(ReloadedClientData sender, NetworkObjectSpawnMessage message, PacketReader packet)
     {
         if (sender.GetClientIndex() != message.NetworkId.ClientIndex)
-        {
             return false;
-        }
 
-        if (NetworkObject.NetworkPrefabs.TryGetValue(message.PrefabId, out var prefab))
+        if (!NetworkObject.NetworkPrefabs.TryGetValue(message.PrefabId, out var prefab))
+            return false;
+
+        if (prefab is PlantNetworked)
         {
-            if (prefab is PlantNetworked)
+            if (sender.Team != PlayerTeam.Plants)
+                return false;
+
+            SeedType seedType = packet.ReadEnum<SeedType>();
+            SpawnType spawnType = packet.ReadEnum<SpawnType>();
+
+            if (Plant.IsUpgrade(seedType))
+                return false;
+
+            var @args = new ROEventManager.PlantSpawningCmdEventArgs
             {
-                SeedType seedType = packet.ReadEnum<SeedType>();
-                if (Plant.IsUpgrade(seedType))
-                {
-                    return false;
-                }
-            }
+                SeedType = seedType,
+                SpawnType = spawnType
+            };
+            var @event = ReplantedOnlineApi.EventManager.PlantSpawningCmdEvent.Handle(@args);
+
+            if (@event.Cancel)
+                return false;
+        }
+        else if (prefab is ZombieNetworked)
+        {
+            ZombieType zombieType = packet.ReadEnum<ZombieType>();
+            SpawnType spawnType = packet.ReadEnum<SpawnType>();
+
+            var @args = new ROEventManager.ZombieSpawningCmdEventArgs
+            {
+                ZombieType = zombieType,
+                SpawnType = spawnType
+            };
+            var @event = ReplantedOnlineApi.EventManager.ZombieSpawningCmdEvent.Handle(@args);
+
+            if (@event.Cancel)
+                return false;
 
             if (sender.Team == PlayerTeam.Plants)
             {
-                if (prefab is ZombieNetworked)
-                {
-                    ZombieType zombieType = packet.ReadEnum<ZombieType>();
-                    if (zombieType is not (ZombieType.Imp or ZombieType.BackupDancer or ZombieType.Bobsled))
-                    {
-                        return false;
-                    }
-                }
-            }
-            else if (sender.Team == PlayerTeam.Zombies)
-            {
-                if (prefab is PlantNetworked)
-                {
+                if (zombieType is not (ZombieType.Imp or ZombieType.BackupDancer or ZombieType.Bobsled))
                     return false;
-                }
             }
-            else
+            else if (sender.Team != PlayerTeam.Zombies)
             {
                 return false;
             }
         }
         else
         {
-            return false;
+            return false; // unknown prefab type
         }
 
         return true;
