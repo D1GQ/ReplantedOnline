@@ -1,150 +1,151 @@
-<h1 align="center">Replanted Online</h1>
-<h3 align="center">A P2P multiplayer mod for <b>Plants vs. Zombies: Replanted<b> on Steam.</h3>
-
----
-
-<img width="2560" height="1440" alt="PVZR-Online-Promo" src="/assets/PVZR-Online-Promo-Logo.png" />
-
 <div align="center">
-  <table>
-    <tr>
-      <td>
-        <a href="https://gamebanana.com/wips/96467">
-          <img src="https://img.shields.io/badge/GameBanana-Visit-orange?logo=gamebanana&logoColor=white&style=for-the-badge" width="300" height="50">
-        </a>
-      </td>
-      <td>
-        <a href="https://discord.gg/9PN4gxHC4B">
-          <img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white&style=for-the-badge" width="250" height="50">
-        </a>
-      </td>
-    </tr>
-  </table>
+
+# Replanted Online
+**A peer-to-peer multiplayer mod for _Plants vs. Zombies: Replanted_ on Steam.**
+
+[![License](https://img.shields.io/github/license/D1GQ/ReplantedOnline?style=flat-square)](https://github.com/D1GQ/ReplantedOnline/blob/HEAD/LICENSE)
+[![Stars](https://img.shields.io/github/stars/D1GQ/ReplantedOnline?style=flat-square&logo=github)](https://github.com/D1GQ/ReplantedOnline/stargazers)
+[![Issues](https://img.shields.io/github/issues/D1GQ/ReplantedOnline?style=flat-square)](https://github.com/D1GQ/ReplantedOnline/issues)
+[![Last commit](https://img.shields.io/github/last-commit/D1GQ/ReplantedOnline?style=flat-square)](https://github.com/D1GQ/ReplantedOnline/commits)
+
+[![MelonLoader](https://img.shields.io/badge/MelonLoader-0.7.2-brightgreen?style=flat-square)](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
+[![.NET SDK](https://img.shields.io/badge/.NET_SDK-8.0.102%2B-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/8.0)
+[![Platform](https://img.shields.io/badge/platform-Steam-1b2838?style=flat-square&logo=steam&logoColor=white)](#installation)
+
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/9PN4gxHC4B)
+[![GameBanana](https://img.shields.io/badge/GameBanana-Visit-FFD800?style=for-the-badge)](https://gamebanana.com/mods/747249)
+
+<img alt="Replanted Online" src="/assets/PVZR-Online-Promo-Logo.png" width="100%" />
+
+[About](#about) · [Installation](#installation) · [Building](#building-from-source) · [Project structure](#project-structure) · [Support](#support) · [Legal Inquiries](#legal-inquiries)
+
 </div>
 
 ---
 
 ## About
 
-Replanted Online adds balance changes and lets you play Versus Mode using direct peer-to-peer connections, so you don't need to use Parsec or Steam Remote Play!
+Replanted Online adds balance changes and lets you play **Versus Mode** over direct peer-to-peer connections, with no need for Parsec or Steam Remote Play.
 
+> [!IMPORTANT]
 > You must own a legitimate Steam copy of Plants vs. Zombies: Replanted to use this mod.
 
----
+## Installation
 
-## Installation Requirements
+### Requirements
 
-- [MelonLoader v0.7.2](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2)
-- [BloomEngine](https://gamebanana.com/mods/640948)
+| Dependency | Version |
+| --- | --- |
+| [MelonLoader](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2) | 0.7.2 |
+| [BloomEngine](https://gamebanana.com/mods/640948) | See GameBanana |
 
-Launch the game once after installing MelonLoader so required assemblies are generated.
+> [!NOTE]
+> Launch the game once after installing MelonLoader so the required assemblies are generated.
 
----
+## Building from source
 
-## Compiling
+### Prerequisites
 
-### Development Requirements
+- [Microsoft Visual Studio](https://visualstudio.microsoft.com/) with the .NET desktop development tools
+- .NET SDK 8.0.102 or newer
 
-- [Microsoft Visual Studio](https://visualstudio.microsoft.com/)
-- .NET SDK 8.0.102+
-- .NET desktop development tools
+### Steps
 
-### Clone the Repository
+1. Clone the repository:
 
-```bash
-git clone https://github.com/D1GQ/ReplantedOnline.git
-cd ReplantedOnline
-```
+   ```bash
+   git clone https://github.com/D1GQ/ReplantedOnline.git
+   cd ReplantedOnline
+   ```
 
-### Setup
+2. Run the setup script to configure all required dependencies:
 
-Run the setup script to automatically configure all required dependencies:
+   ```bat
+   setup.bat
+   ```
 
-```bat
-setup.bat
-```
+3. When prompted, enter your game's MelonLoader directory, for example:
 
-When prompted, enter your game's MelonLoader directory.
+   ```text
+   C:\Program Files (x86)\Steam\steamapps\common\PVZ Replanted\MelonLoader
+   ```
 
-Example:
-```text
-C:\Program Files (x86)\Steam\steamapps\common\PVZ Replanted\MelonLoader
-```
+4. Open `ReplantedOnline.sln` in Visual Studio and build in the `Release` configuration.
 
-### Build
+## Project structure
 
-Open:
+<details>
+<summary><b>Gameplay</b></summary>
 
-```text
-ReplantedOnline.sln
-```
+| Path | Contents |
+| --- | --- |
+| `src/Modules/Reloaded/Versus/Configs` | Plant and zombie configurations |
+| `src/Modules/Reloaded/Versus/Gamemodes` | Gamemode setup and logic |
+| `src/Modules/Reloaded/Versus/Arenas` | Arena setup and logic |
+| `src/Managers/Reloaded/VersusLobbyManager.cs` | Lobby logic and states |
+| `src/Managers/Reloaded/VersusGameplayManager.cs` | Gameplay logic and states |
+| `src/Managers/Reloaded/VersusEndGameManager.cs` | Endgame logic and states |
 
-in Visual Studio and build the solution in `Release` configuration.
+</details>
 
----
+<details>
+<summary><b>Networking</b></summary>
 
-## Project Structure
+**Client**
 
-### Gameplay
-- `src/Modules/Reloaded/Versus/Configs` — contains configurations for plants/zombies
-- `src/Modules/Reloaded/Versus/Gamemodes` — contains gamemode setup and logic
-- `src/Modules/Reloaded/Versus/Arenas` — contains arena setup and logic
-- `src/Managers/Reloaded/VersusLobbyManager.cs` — handles lobby logic and states
-- `src/Managers/Reloaded/VersusGameplayManager.cs` — handles gameplay logic and states
-- `src/Managers/Reloaded/VersusEndGameManager.cs` — handles endgame logic and states
+| Path | Contents |
+| --- | --- |
+| `Client/ReloadedMatchmaking.cs` | Steamworks matchmaking |
+| `Client/ReplantedLobby.cs` | Steamworks and LAN lobbies |
+| `Client/ReplantedLobbyData.cs` | Lobby data |
+| `Client/Packet` | Handlers for routed packets |
+| `Client/RPC` | Handlers for static RPCs |
+| `Client/Object/Gameplay` | Synced gameplay network objects |
 
-### Networking
-#### Client
-- `src/Network/Reloaded/Client/ReloadedMatchmaking.cs` — handles Steamworks matchmaking
-- `src/Network/Reloaded/Client/ReplantedLobby.cs` — handles Steamworks/LAN lobbies
-- `src/Network/Reloaded/Client/ReplantedLobbyData.cs` — handles lobby data
-- `src/Network/Reloaded/Client/Packet` — contains packet handlers for routed packets
-- `src/Network/Reloaded/Client/RPC` — contains remote procedure call handlers for static RPCs
-- `src/Network/Reloaded/Client/Object/Gameplay` — contains synced network objects for gameplay
+**Server and transport**
 
-#### Server / Transport
-- `src/Network/Reloaded/Client/Routing/Transport` — contains networking transports
-- `src/Network/Reloaded/Client/Routing/NetworkManager.cs` — handles packet routing and dispatching
-- `src/Network/Reloaded/Server/Lan` — contains LAN testing server logic
+| Path | Contents |
+| --- | --- |
+| `Client/Routing/Transport` | Networking transports |
+| `Client/Routing/NetworkManager.cs` | Packet routing and dispatching |
+| `Server/Lan` | LAN testing server |
 
-#### Serialization
-- `src/Network/Reloaded/Serialization/PacketWriter.cs` — handles binary serialization
-- `src/Network/Reloaded/Serialization/PacketReader.cs` — handles binary deserialization
-- `src/Network/Reloaded/Serialization/Messages` — contains serialized packet message types
-- `src/Network/Reloaded/Serialization/FastResolvers` — contains fast serialization resolvers
+**Serialization**
 
-### Harmony Patches
-#### Other
-- `src/Patches/Reloaded/Client` - contains patches for local client code for replanted
-- `src/Patches/Steam` - contains patches for steam client
-- `src/Patches/Misc` - contains miscellaneous patches
-#### Versus
-- `src/Patches/Reloaded/Gameplay` - contains patches for versus gameplay related code
-- `src/Patches/Reloaded/Gameplay/UI` - contains patches for versus ui related code
-- `src/Patches/Reloaded/Gameplay/Versus` - contains patches for versus logic related code
-- `src/Patches/Reloaded/Gameplay/Networked` - contains patches for syncing versus logic across the network
-- `src/Patches/Reloaded/Gameplay/Plants` - contains patches for syncing specific plant logic across the network
-- `src/Patches/Reloaded/Gameplay/Zombies` - contains patches for syncing specific zombie logic across the network
-- `src/Patches/Reloaded/Gameplay/Arenas` - contains patches for arena specific logic
-#### Hooks
-- `src/Patches/Hooks` - contains hooks for code harmony has trouble patching
+| Path | Contents |
+| --- | --- |
+| `Serialization/PacketWriter.cs` | Binary serialization |
+| `Serialization/PacketReader.cs` | Binary deserialization |
+| `Serialization/Messages` | Serialized packet message types |
+| `Serialization/FastResolvers` | Fast serialization resolvers |
 
----
+</details>
 
-## Reporting Issues
+<details>
+<summary><b>Harmony patches and hooks</b></summary>
 
-Please report bugs or issues here:
+| Path | Contents |
+| --- | --- |
+| `src/Patches/Reloaded/Client` | Local client code |
+| `src/Patches/Steam` | Steam client |
+| `src/Patches/Misc` | Miscellaneous |
+| `src/Patches/Reloaded/Gameplay` | Versus gameplay |
+| `src/Patches/Reloaded/Gameplay/UI` | Versus UI |
+| `src/Patches/Reloaded/Gameplay/Versus` | Versus logic |
+| `src/Patches/Reloaded/Gameplay/Networked` | Syncing Versus logic across the network |
+| `src/Patches/Reloaded/Gameplay/Plants` | Syncing plant-specific logic |
+| `src/Patches/Reloaded/Gameplay/Zombies` | Syncing zombie-specific logic |
+| `src/Patches/Reloaded/Gameplay/Arenas` | Arena-specific logic |
+| `src/Patches/Hooks` | Hooks for code Harmony has trouble patching |
 
-https://github.com/D1GQ/ReplantedOnline/issues
+</details>
 
----
+## Support
 
-## Contact
+- **Bugs:** [open an issue](https://github.com/D1GQ/ReplantedOnline/issues)
+- **Community:** [join the Discord](https://discord.gg/9PN4gxHC4B)
 
-replantedonlineofficial@gmail.com
+## Legal Inquiries
+- **Email:** replantedonlineofficial@gmail.com
 
----
-
-## Disclaimer
-
-This is an unofficial Mod permitted under the Plants vs. Zombies Mod Policy. Plant vs. Zombies game materials, copyrights, and trademarks are the property of Electronic Arts Inc. Electronic Arts and PopCap have not endorsed and are not responsible for the operation or content of this Mod.
+<sub>This is an unofficial mod permitted under the Plants vs. Zombies Mod Policy. Plants vs. Zombies game materials, copyrights, and trademarks are the property of Electronic Arts Inc. Electronic Arts and PopCap have not endorsed and are not responsible for the operation or content of this mod.</sub>
