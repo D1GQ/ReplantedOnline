@@ -36,8 +36,8 @@ Replanted Online adds balance changes and lets you play **Versus Mode** over dir
 
 | Dependency | Version |
 | --- | --- |
-| [MelonLoader](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2) | 0.7.2 |
-| [BloomEngine](https://gamebanana.com/mods/640948) | See GameBanana |
+| [MelonLoader](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.2) | v0.7.2 |
+| [BloomEngine](https://gamebanana.com/mods/640948) | v0.4.1-beta |
 
 > [!NOTE]
 > Launch the game once after installing MelonLoader so the required assemblies are generated.
