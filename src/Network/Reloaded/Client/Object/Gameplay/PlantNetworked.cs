@@ -199,6 +199,17 @@ public sealed class PlantNetworked : NetworkObject
     [MethodRpc(LocalExecution.After)]
     public void RpcShoveled(MethodRpc.RpcInfo rpcInfo = default!)
     {
+        var @event = ReplantedOnlineApi.EventManager.PlantShoveledEvent.Handle(new(this));
+        if (@event.Cancel)
+        {
+            if (rpcInfo.IsLocal)
+            {
+                rpcInfo.Local.CancelSend = true;
+            }
+
+            return;
+        }
+
         if (Dying)
         {
             return;

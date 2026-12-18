@@ -78,6 +78,11 @@ public sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIdent
         public sealed class LocalRpcInfo
         {
             /// <summary>
+            /// The associated method info.
+            /// </summary>
+            public MethodInfo MethodInfo = null!;
+
+            /// <summary>
             /// The arguments passed to the rpc.
             /// </summary>
             public object[] Args = [];
@@ -196,7 +201,7 @@ public sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIdent
             {
                 rpcInfo = new RpcInfo(true, null)
                 {
-                    Local = { Args = args }
+                    Local = { MethodInfo = hookEntry.MethodInfo, Args = args }
                 };
                 args[i] = rpcInfo;
             }

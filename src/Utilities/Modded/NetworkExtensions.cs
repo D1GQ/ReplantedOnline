@@ -12,7 +12,7 @@ namespace ReplantedOnline.Utilities.Modded;
 /// <summary>
 /// Provides helper methods for managing network object lookups and associations.
 /// </summary>
-internal static class NetworkExtensions
+public static class NetworkExtensions
 {
     /// <summary>
     /// Lock object for thread-safe access to NetworkedLookups dictionary.
@@ -95,7 +95,7 @@ internal static class NetworkExtensions
     /// <typeparam name="T">The type of NetworkObject to retrieve.</typeparam>
     /// <param name="parent">The reloaded object instance to look up.</param>
     /// <returns>The associated NetworkObject instance, or null if not found.</returns>
-    internal static T? GetNetworked<T>(this ReloadedObject parent) where T : NetworkObject
+    public static T? GetNetworked<T>(this ReloadedObject parent) where T : NetworkObject
     {
         if (parent == null)
         {
@@ -118,7 +118,7 @@ internal static class NetworkExtensions
     /// </summary>
     /// <param name="zombie">The zombie instance to look up.</param>
     /// <returns>The associated ZombieNetworked instance, or null if not found.</returns>
-    internal static ZombieNetworked? GetNetworked(this Zombie zombie)
+    public static ZombieNetworked? GetNetworked(this Zombie zombie)
     {
         return zombie.GetNetworked<ZombieNetworked>();
     }
@@ -128,7 +128,7 @@ internal static class NetworkExtensions
     /// </summary>
     /// <param name="plant">The plant instance to look up.</param>
     /// <returns>The associated PlantNetworked instance, or null if not found.</returns>
-    internal static PlantNetworked? GetNetworked(this Plant plant)
+    public static PlantNetworked? GetNetworked(this Plant plant)
     {
         return plant.GetNetworked<PlantNetworked>();
     }
@@ -141,7 +141,7 @@ internal static class NetworkExtensions
     /// <param name="networkObject">When this method returns, contains the associated NetworkObject instance if found; otherwise, null.</param>
     /// <returns>true if a network object was successfully retrieved for the specified reloaded object; otherwise, false.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="parent"/> is null.</exception>
-    internal static bool TryGetNetworked<T>(this ReloadedObject parent, out T networkObject) where T : NetworkObject
+    public static bool TryGetNetworked<T>(this ReloadedObject parent, out T networkObject) where T : NetworkObject
     {
         if (parent == null)
         {
@@ -165,7 +165,7 @@ internal static class NetworkExtensions
     /// Checks if the reloaded object has a network look up.
     /// </summary>
     /// <param name="parent">The reloaded object instance to look up.</param>
-    internal static bool HasNetworked(this ReloadedObject parent)
+    public static bool HasNetworked(this ReloadedObject parent)
     {
         if (parent == null)
         {
