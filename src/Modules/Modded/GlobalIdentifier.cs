@@ -81,7 +81,7 @@ public class GlobalIdentifier : IEquatable<GlobalIdentifier>, IComparable<Global
     /// </summary>
     /// <param name="other">The identifier to compare against.</param>
     /// <returns>A signed integer indicating relative order.</returns>
-    public int CompareTo(GlobalIdentifier other) => Value.CompareTo(other.Value);
+    public int CompareTo(GlobalIdentifier? other) => Value.CompareTo(other?.Value);
 
     /// <summary>
     /// Determines equality via <see cref="Equals(GlobalIdentifier)"/>.
