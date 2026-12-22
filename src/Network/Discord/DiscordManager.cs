@@ -222,12 +222,6 @@ internal static class DiscordManager
                 return;
             }
 
-            if (secret.VersionFormatted != ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED)
-            {
-                CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_VERSION_MISMATCH", secret.VersionFormatted);
-                return;
-            }
-
             ReloadedMatchmaking.JoinSteamLobbyByGameCode(secret.GameCode);
         });
     }
@@ -269,7 +263,6 @@ internal static class DiscordManager
         Presence.Secrets.Join = new DiscordLobbySecret
         {
             ModSignatureHash = ReplantedOnlineMod.ModInfo.ModSignature.SignatureHash,
-            VersionFormatted = ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED,
             GameCode = ReloadedLobby.GetCurrentLobbyGameCode()
         }.Serialize();
 

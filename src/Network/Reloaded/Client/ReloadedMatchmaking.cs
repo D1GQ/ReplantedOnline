@@ -1,6 +1,7 @@
 ﻿using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using Il2CppSteamworks;
 using Il2CppSteamworks.Data;
+using ReplantedOnline.Api;
 using ReplantedOnline.Enums.Modded;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Managers.Modded;
@@ -66,17 +67,32 @@ internal static class ReloadedMatchmaking
 
                             if (foundGameCode == gameCode)
                             {
-                                // Verify mod version
-                                string modVersion = lobby.GetData(ReplantedOnlineMod.Constants.Network.MOD_VERSION_KEY);
+                                // Verify mods
+                                ModList mods = ModList.Deserialize(lobby.GetData(ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY));
 
-                                if (modVersion != ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED)
+                                if (ReplantedOnlineApi.ModList.TryCompareMods(mods, out var missing, out var versionMismatch))
                                 {
-                                    ReplantedOnlineMod.Logger.Warning(typeof(ReloadedMatchmaking), $"Mod version mismatch. Expected: v{ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED}, Found: {modVersion}");
-                                    Transitions.ToMainMenu(() =>
+                                    if (missing.Count > 0)
                                     {
-                                        CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_VERSION_MISMATCH", modVersion);
-                                    });
-                                    return;
+                                        var list = string.Join(", ", missing.Select(m => $"{m}"));
+                                        ReplantedOnlineMod.Logger.Warning(typeof(ReloadedMatchmaking), $"Missing mods: {list}");
+                                        Transitions.ToMainMenu(() =>
+                                        {
+                                            CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_MODS_MISSING", list);
+                                        });
+                                        return;
+                                    }
+
+                                    if (versionMismatch.Count > 0)
+                                    {
+                                        var list = string.Join("\n", versionMismatch.Select(m => $"{m.Mod.Name}: v{m.Mod.Version}, Lobby: {m.Other.Version}"));
+                                        ReplantedOnlineMod.Logger.Warning(typeof(ReloadedMatchmaking), $"Mod version mismatch: {list}");
+                                        Transitions.ToMainMenu(() =>
+                                        {
+                                            CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_MODS_VERSION_MISMATCH", list);
+                                        });
+                                        return;
+                                    }
                                 }
 
                                 ReplantedOnlineMod.Logger.Msg(typeof(ReloadedMatchmaking), $"Found matching lobby: {lobby.Id} with code {gameCode}");

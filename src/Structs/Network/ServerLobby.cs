@@ -1,4 +1,5 @@
 ﻿using Il2CppSteamworks.Data;
+using ReplantedOnline.Api;
 using ReplantedOnline.Utilities.Modded;
 
 namespace ReplantedOnline.Structs.Network;
@@ -36,7 +37,7 @@ internal struct ServerLobby
     /// <summary>
     /// Gets or sets the mod version string for compatibility checking.
     /// </summary>
-    internal string ModVersion;
+    internal ModList Mods;
 
     /// <summary>
     /// Gets or sets the game code used for lobby identification and password protection.
@@ -58,7 +59,7 @@ internal struct ServerLobby
         OwnerId = lobby.Owner.Id.AsID();
         IsJoinable = true;
         MaxPlayers = lobby.MaxMembers;
-        ModVersion = lobby.GetData(ReplantedOnlineMod.Constants.Network.MOD_VERSION_KEY);
+        Mods = ModList.Deserialize(lobby.GetData(ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY));
         GameCode = lobby.GetData(ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY);
         Name = string.Empty;
     }
@@ -70,16 +71,16 @@ internal struct ServerLobby
     /// <param name="ownerId">The unique identifier of the lobby owner.</param>
     /// <param name="isJoinable">Whether the lobby is joinable.</param>
     /// <param name="maxPlayers">Maximum number of players allowed.</param>
-    /// <param name="modVersion">Mod version for compatibility.</param>
+    /// <param name="mods">List of mods for compatibility.</param>
     /// <param name="gameCode">Game code for lobby access.</param>
     /// <param name="name">Display name of the lobby.</param>
-    internal ServerLobby(ID lobbyId, ID ownerId, bool isJoinable = true, int maxPlayers = 2, string modVersion = "", string gameCode = "", string name = "")
+    internal ServerLobby(ID lobbyId, ID ownerId, bool isJoinable = true, int maxPlayers = 2, ModList? mods = null, string gameCode = "", string name = "")
     {
         Id = lobbyId;
         OwnerId = ownerId;
         IsJoinable = isJoinable;
         MaxPlayers = maxPlayers;
-        ModVersion = modVersion;
+        Mods = mods ?? new();
         GameCode = gameCode;
         Name = name;
     }

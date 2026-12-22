@@ -1,4 +1,5 @@
 ﻿using Il2CppSteamworks;
+using ReplantedOnline.Api;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.MonoScripts.Unity;
@@ -163,7 +164,7 @@ internal sealed class ReloadedServer : IDisposable
         Server.ServerData.SetMaxPlayerCount(maxPlayers);
         Server.ServerData.SetPlayerCount(1);
         Server.ServerData.SetIsJoinable(true);
-        Server.ServerData.SetModVersion(ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED);
+        Server.ServerData.SetMods(ReplantedOnlineApi.ModList);
         Server.ServerData.SetGameCode(ReloadedMatchmaking.GenerateGameCode(Server.ServerData.LobbyId));
 
         Task.Run(Server.ListenForP2P, Server.P2PCTS.Token);

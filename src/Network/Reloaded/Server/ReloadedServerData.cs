@@ -1,4 +1,5 @@
-﻿using ReplantedOnline.Enums.Network;
+﻿using ReplantedOnline.Api;
+using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Network.Reloaded.Serialization;
 using ReplantedOnline.Structs.Network;
 using ReplantedOnline.Utilities.Modded;
@@ -17,7 +18,7 @@ internal sealed class ReloadedServerData : IDisposable
     internal const string PLAYER_COUNT_KEY = "player_count";
     internal const string MAX_PLAYER_COUNT_KEY = "max_player_count";
     internal const string IS_JOINABLE_KEY = "is_joinable";
-    internal const string MOD_VERSION_KEY = "mod_version";
+    internal const string MODS_KEY = "mods";
     internal const string GAME_CODE_KEY = "game_code";
 
     internal ReloadedServerData() { }
@@ -102,8 +103,8 @@ internal sealed class ReloadedServerData : IDisposable
     internal void SetIsJoinable(bool isJoinable) => Data[IS_JOINABLE_KEY] = isJoinable.ToString();
     internal bool GetIsJoinable() => Data.TryGetValue(IS_JOINABLE_KEY, out var value) && bool.TryParse(value, out var joinable) && joinable;
 
-    internal void SetModVersion(string modVersion) => Data[MOD_VERSION_KEY] = modVersion;
-    internal string GetModVersion() => Data.TryGetValue(MOD_VERSION_KEY, out var value) ? value : string.Empty;
+    internal void SetMods(ModList modList) => Data[MODS_KEY] = modList.Serialize();
+    internal ModList GetMods() => Data.TryGetValue(MODS_KEY, out var value) ? ModList.Deserialize(value) : new();
 
     internal void SetGameCode(string gameCode) => Data[GAME_CODE_KEY] = gameCode;
     internal string GetGameCode() => Data.TryGetValue(GAME_CODE_KEY, out var value) ? value : string.Empty;
@@ -174,7 +175,7 @@ internal sealed class ReloadedServerData : IDisposable
             ownerId: HostId,
             isJoinable: GetIsJoinable(),
             maxPlayers: GetMaxPlayerCount(),
-            modVersion: GetModVersion(),
+            mods: GetMods(),
             gameCode: GetGameCode(),
             name: GetServerName()
         );

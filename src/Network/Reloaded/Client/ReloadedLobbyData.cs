@@ -1,4 +1,5 @@
 ﻿using Il2CppSteamworks;
+using ReplantedOnline.Api;
 using ReplantedOnline.Data;
 using ReplantedOnline.Data.Json.Config.Reloaded;
 using ReplantedOnline.Data.Network;
@@ -300,7 +301,7 @@ internal sealed class ReloadedLobbyData : IDisposable
             {
                 VersusModeConfig = DataManager.VersusModeConfig;
                 ReloadedLobby.NetworkTransport!.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_KEY, ReplantedOnlineMod.ModInfo.MOD_GUID);
-                ReloadedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_VERSION_KEY, ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED);
+                ReloadedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY, ReplantedOnlineApi.ModList.Serialize());
                 LobbyCode = ReloadedMatchmaking.GenerateGameCode(LobbyId);
                 ReloadedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, LobbyCode);
                 ReloadedLobby.NetworkTransport.SetLobbyType(LobbyId, LobbyType.Public);

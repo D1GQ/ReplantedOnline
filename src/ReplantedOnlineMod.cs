@@ -203,17 +203,17 @@ public partial class ReplantedOnlineMod : MelonMod
         }
     }
 
-    private static readonly string[] _authorizedMods = [ModInfo.MOD_NAME, ModInfo.BloomEngine.BLOOM_ENGINE_NAME];
+    internal static readonly HashSet<string> AuthorizedMods = [ModInfo.MOD_NAME, ModInfo.BloomEngine.BLOOM_ENGINE_NAME];
+
     internal static bool HasUnauthorizedMod(out MelonMod melonMod)
     {
 #if DEBUG
         melonMod = null!;
         return false;
-#endif
-
+#else
         foreach (var mod in RegisteredMelons)
         {
-            if (!_authorizedMods.Contains(mod.Info.Name))
+            if (!AuthorizedMods.Contains(mod.Info.Name))
             {
                 melonMod = mod;
                 return true;
@@ -222,5 +222,6 @@ public partial class ReplantedOnlineMod : MelonMod
 
         melonMod = null!;
         return false;
+#endif
     }
 }

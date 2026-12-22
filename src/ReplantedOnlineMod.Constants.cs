@@ -19,7 +19,7 @@ public partial class ReplantedOnlineMod
             internal const int NULL_NETWORK_COMPONENT_INDEX = -1;
             internal const int MAX_NETWORK_CHILDREN = 5;
             internal const string MOD_KEY = "mod";
-            internal const string MOD_VERSION_KEY = "mod_version";
+            internal const string MOD_MODS_KEY = "mods";
             internal const string GAME_CODE_KEY = "game_code";
 
             internal static class ObjectStates

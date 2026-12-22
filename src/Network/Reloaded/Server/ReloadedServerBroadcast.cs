@@ -1,4 +1,5 @@
-﻿using ReplantedOnline.Network.Reloaded.Serialization;
+﻿using ReplantedOnline.Api;
+using ReplantedOnline.Network.Reloaded.Serialization;
 using ReplantedOnline.Structs.Network;
 using ReplantedOnline.Utilities.MelonLoader;
 using System.Net;
@@ -189,7 +190,8 @@ internal sealed class ReloadedServerBroadcast : IDisposable
 
                 if (serverData.LobbyId == _server.ServerData.LobbyId) continue;
 
-                if (serverData.GetModVersion() != ReplantedOnlineMod.ModInfo.MOD_VERSION_FORMATTED)
+                var otherMods = serverData.GetMods();
+                if (!ReplantedOnlineApi.ModList.TryCompareMods(otherMods, out _, out _))
                 {
                     continue;
                 }

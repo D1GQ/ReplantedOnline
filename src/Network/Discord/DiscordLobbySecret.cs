@@ -16,24 +16,19 @@ internal sealed class DiscordLobbySecret
     internal uint ModSignatureHash { get; init; }
 
     /// <summary>
-    /// Gets the formatted version string associated with the lobby secret.
-    /// </summary>
-    internal string VersionFormatted { get; init; } = string.Empty;
-
-    /// <summary>
     /// Gets the game code to be included in the lobby secret.
     /// </summary>
     internal string GameCode { get; init; } = string.Empty;
 
     /// <summary>
-    /// Serializes this lobby secret to the format <c>{hash}->{base64("{version}|{base64(scrambled code)}")}</c>.
+    /// Serializes this lobby secret to the format <c>{hash}->{base64("{base64(scrambled code)}")}</c>.
     /// </summary>
     internal string Serialize()
     {
         byte[] codeBytes = Encoding.UTF8.GetBytes(GameCode);
         ReplantedOnlineMod.ModInfo.ModSignature.ScrambleBytes(codeBytes);
 
-        string payload = $"{VersionFormatted}{PayloadSeparator}{Convert.ToBase64String(codeBytes)}";
+        string payload = $"{PayloadSeparator}{Convert.ToBase64String(codeBytes)}";
         string encodedPayload = Convert.ToBase64String(Encoding.UTF8.GetBytes(payload));
 
         return $"{ModSignatureHash}{HashSeparator}{encodedPayload}";
@@ -65,7 +60,7 @@ internal sealed class DiscordLobbySecret
         string payload = Encoding.UTF8.GetString(payloadBytes);
 
         int versionEnd = payload.IndexOf(PayloadSeparator);
-        if (versionEnd <= 0 || versionEnd >= payload.Length - 1)
+        if (versionEnd < 0 || versionEnd >= payload.Length - 1)
             return false;
 
         if (!TryDecodeBase64(payload[(versionEnd + 1)..], out byte[] codeBytes))
@@ -76,7 +71,6 @@ internal sealed class DiscordLobbySecret
         secret = new DiscordLobbySecret
         {
             ModSignatureHash = modSignatureHash,
-            VersionFormatted = payload[..versionEnd],
             GameCode = Encoding.UTF8.GetString(codeBytes)
         };
 
