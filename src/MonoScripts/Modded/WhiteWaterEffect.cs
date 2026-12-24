@@ -62,7 +62,7 @@ public sealed class WhiteWaterEffect : MonoBehaviour
         }
     }
 
-    public void UpdateSortingOrder(ZombieController zombieController)
+    internal void UpdateSortingOrder(ZombieController zombieController)
     {
         _sortingOrder = -14400 + (250 * zombieController.m_zombie.mRow);
     }

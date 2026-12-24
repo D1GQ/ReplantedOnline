@@ -11,6 +11,7 @@ public partial class ReplantedOnlineMod
         internal static class Assets
         {
             internal const string CUSTOM_ASSET_REF_GUID_PREFIX = "replant-online:";
+            internal const int REGISTERED_MELON_MOD_GID_TYPE = 0;
         }
 
         internal static class Network

@@ -46,6 +46,7 @@ public enum ArenaType
     China,
 
 #if DEBUG
+    /// <inheritdoc/>
     Debug
 #endif
 }
