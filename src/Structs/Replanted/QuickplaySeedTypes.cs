@@ -35,7 +35,7 @@ internal readonly struct QuickplaySeedTypes(SeedType[] seedTypes)
     /// Clears the specified seed bank and repopulates it with this set's seed types.
     /// </summary>
     /// <param name="seedBankInfo">The seed bank information whose seed bank will be cleared and repopulated.</param>
-    internal void SetSeedPacketsFromBank(SeedChooserScreen.SeedBankInfo seedBankInfo)
+    internal void SetSeedsInSeedBank(SeedChooserScreen.SeedBankInfo seedBankInfo)
     {
         seedBankInfo.ClearAllSeedsInSeedBack();
         foreach (var seedType in SeedTypes)

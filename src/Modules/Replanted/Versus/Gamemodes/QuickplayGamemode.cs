@@ -28,8 +28,8 @@ internal sealed class QuickplayGamemode : IVersusGamemode
         var arena = IArena.GetCurrentArena();
         var plantSeedBankInfo = PvZRUtils.GetPlantSeedBankInfo();
         var zombieSeedBankInfo = PvZRUtils.GetZombieSeedBankInfo();
-        arena.QuickPlayPlants.SetSeedPacketsFromBank(plantSeedBankInfo);
-        arena.QuickPlayZombies.SetSeedPacketsFromBank(zombieSeedBankInfo);
+        arena.QuickPlayPlants.SetSeedsInSeedBank(plantSeedBankInfo);
+        arena.QuickPlayZombies.SetSeedsInSeedBank(zombieSeedBankInfo);
     }
 
     /// <inheritdoc/>
