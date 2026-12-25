@@ -1,5 +1,5 @@
-﻿using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Network.Reloaded.Serialization;
+﻿using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Serialization;
 
 namespace ReplantedOnline.Interfaces.Network;
 
@@ -15,7 +15,7 @@ public interface IBasePacketMessage
     /// <param name="packetReader">The packet reader containing the raw packet data
     /// to be deserialized and processed by the handler.</param>
     /// <param name="local">Whether if this packet is from the local client.</param>
-    void Receive(ReloadedClientData sender, PacketReader packetReader, bool local);
+    void Receive(ReplantedClientData sender, PacketReader packetReader, bool local);
 }
 
 /// <summary>

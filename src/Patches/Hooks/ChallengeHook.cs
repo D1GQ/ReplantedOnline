@@ -1,6 +1,6 @@
 ﻿using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Attributes.Hook;
-using ReplantedOnline.Structs.Reloaded;
+using ReplantedOnline.Structs.Replanted;
 
 namespace ReplantedOnline.Patches.Hooks;
 

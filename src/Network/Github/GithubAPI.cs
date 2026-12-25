@@ -2,7 +2,7 @@
 using MelonLoader;
 using ReplantedOnline.Data;
 using ReplantedOnline.Data.Json;
-using ReplantedOnline.Data.Json.Config.Reloaded;
+using ReplantedOnline.Data.Json.Config.Replanted;
 using ReplantedOnline.Modules.Modded;
 using ReplantedOnline.Utilities.Unity;
 using System.Collections;

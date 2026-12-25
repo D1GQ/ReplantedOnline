@@ -1,5 +1,5 @@
 ﻿using Il2CppReloaded.Gameplay;
-using ReplantedOnline.Structs.Reloaded;
+using ReplantedOnline.Structs.Replanted;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;

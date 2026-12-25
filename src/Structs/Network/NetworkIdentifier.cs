@@ -1,4 +1,4 @@
-﻿using ReplantedOnline.Network.Reloaded.Client;
+﻿using ReplantedOnline.Network.Replanted.Client;
 
 namespace ReplantedOnline.Structs.Network;
 
@@ -52,7 +52,7 @@ public readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
             throw new ArgumentOutOfRangeException(nameof(localId));
         }
 
-        return new NetworkIdentifier(ReloadedClientData.LocalClient!.GetClientIndex(), localId);
+        return new NetworkIdentifier(ReplantedClientData.LocalClient!.GetClientIndex(), localId);
     }
 
     /// <summary>

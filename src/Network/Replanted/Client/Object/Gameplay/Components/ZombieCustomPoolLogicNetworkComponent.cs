@@ -1,0 +1,189 @@
+﻿using Il2CppReloaded.Gameplay;
+using ReplantedOnline.Enums.Versus;
+using ReplantedOnline.Modules.Replanted;
+using ReplantedOnline.MonoScripts.Modded;
+using UnityEngine;
+
+namespace ReplantedOnline.Network.Replanted.Client.Object.Gameplay.Components;
+
+/// <inheritdoc/>
+public sealed class ZombieCustomPoolLogicNetworkComponent : ZombieNetworkComponent
+{
+    /// <summary>
+    /// Whether the zombie is currently in the pool.
+    /// </summary>
+    public bool InPool;
+
+    /// <summary>
+    /// Gets the white water splash effect attached to the zombie, or <c>null</c> if none was created.
+    /// </summary>
+    public WhiteWaterEffect? WhiteWaterEffect { get; private set; } = null;
+
+    /// <inheritdoc/>
+    public sealed override void OnInit(Zombie zombie)
+    {
+        if (!CanGoInWater())
+        {
+            return;
+        }
+
+        var groundType = zombie.mBoard.mPlantRow[zombie.mRow];
+        if (groundType == PlantRowType.Pool)
+        {
+            zombie.mController.AssignRenderGroupToTrack("Zombie_duckytube", 1);
+
+            // remove arms overlay to appear over the water
+            zombie.mController.SetImageOverride(Animations.WHITEWATER_OBJECT.Slot, Animations.WHITEWATER_OBJECT.Image);
+        }
+
+        WhiteWaterEffect = WhiteWaterEffect.Create(zombie.mController, false);
+    }
+
+    /// <inheritdoc/>
+    public sealed override void OnDestroyed()
+    {
+        if (WhiteWaterEffect != null)
+        {
+            UnityEngine.Object.Destroy(WhiteWaterEffect.gameObject);
+        }
+    }
+
+    /// <inheritdoc/>
+    public sealed override void OnUpdate(Zombie zombie)
+    {
+        if (!CanGoInWater())
+        {
+            return;
+        }
+
+        if (zombie == null)
+            return;
+
+        if (zombie.mBoard == null)
+            return;
+
+        if (zombie.mController == null)
+            return;
+
+        var groundType = zombie.mBoard.mPlantRow[zombie.mRow];
+        if (groundType != PlantRowType.Pool)
+        {
+            return;
+        }
+
+        bool onPool = zombie.mPosX > 0f && zombie.mPosX < 680f;
+
+        if (Net.Event == EventState.PushBack)
+        {
+            onPool = false;
+        }
+
+        if (!InPool && onPool)
+        {
+            InPool = true;
+            zombie.mZombieHeight = ZombieHeight.InToPool;
+            zombie.StartWalkAnim(0);
+            zombie.PoolSplash(true);
+        }
+        else if (InPool && !onPool)
+        {
+            zombie.mZombieHeight = ZombieHeight.OutOfPool;
+            zombie.PoolSplash(true);
+            InPool = false;
+        }
+
+        if (InPool || zombie.mAltitude < 5)
+        {
+            zombie.mController.ClipRect(new(-500, -500, 1000, 615));
+            zombie.mController.m_shadowController.m_spriteRenderer.color = Color.clear;
+        }
+        else
+        {
+            zombie.mController.ClearClipRect();
+            zombie.mController.m_shadowController.m_spriteRenderer.color = Color.white;
+        }
+
+        UpdateWhiteWaterEffect(zombie, onPool);
+    }
+
+    private void UpdateWhiteWaterEffect(Zombie zombie, bool onPool)
+    {
+        if (WhiteWaterEffect == null)
+            return;
+
+        var active = InPool && !zombie.mDead && zombie.mZombiePhase != ZombiePhase.RisingFromGrave && onPool && zombie.mAltitude < -30f;
+        WhiteWaterEffect.gameObject.SetActive(active);
+
+        switch (Net.ZombieType)
+        {
+            case ZombieType.TrashCan:
+                if (zombie.mShieldType != ShieldType.None)
+                {
+                    WhiteWaterEffect.transform.localPosition = new(-15f, 110f, 0f);
+                    WhiteWaterEffect.transform.localScale = new(1.05f, 1f, 1f);
+                    return;
+                }
+                break;
+            case ZombieType.Door:
+                if (zombie.mShieldType != ShieldType.None)
+                {
+                    WhiteWaterEffect.transform.localPosition = new(-25f, 110f, 0f);
+                    WhiteWaterEffect.transform.localScale = new(1.1f, 1f, 1f);
+                    return;
+                }
+                break;
+            case ZombieType.Newspaper:
+                if (zombie.mShieldType != ShieldType.None)
+                {
+                    WhiteWaterEffect.transform.localPosition = new(-30f, 114f, 0f);
+                    WhiteWaterEffect.transform.localScale = new(1.2f, 1f, 1f);
+                }
+                else
+                {
+                    WhiteWaterEffect.transform.localPosition = new(-20f, 114f, 0f);
+                    WhiteWaterEffect.transform.localScale = new(1.1f, 1f, 1f);
+                }
+                return;
+            case ZombieType.JackInTheBox:
+                WhiteWaterEffect.transform.localPosition = new(-5.9f, 114f, 0f);
+                WhiteWaterEffect.transform.localScale = new(zombie.mZombieRect.width * 0.020f, 1f, 1f);
+                return;
+            case ZombieType.Football:
+                WhiteWaterEffect.transform.localPosition = new(0f, 105f, 0f);
+                WhiteWaterEffect.transform.localScale = new(1.25f, 1f, 1f);
+                return;
+            case ZombieType.Yeti:
+                WhiteWaterEffect.transform.localPosition = new(15f, 155f, 0f);
+                WhiteWaterEffect.transform.localScale = new(1.7f, 1f, 1f);
+                return;
+            case ZombieType.Dancer:
+            case ZombieType.BackupDancer:
+                WhiteWaterEffect.transform.localPosition = new(5f, 128f, 0f);
+                WhiteWaterEffect.transform.localScale = new(0.9f, 1f, 1f);
+                return;
+            default:
+                break;
+        }
+
+        WhiteWaterEffect.transform.localPosition = new(5f, 110f, 0f);
+        WhiteWaterEffect.transform.localScale = new(zombie.mZombieRect.width * 0.020f, 1f, 1f);
+    }
+
+    private bool CanGoInWater()
+    {
+        var zombie = Net.Zombie;
+        if (zombie == null)
+            return false;
+
+        if (zombie.mController?.gameObject.active != true)
+            return false;
+
+        if (zombie.mZombieType is ZombieType.Gravestone or ZombieType.Bungee or ZombieType.DolphinRider or ZombieType.Snorkel)
+            return false;
+
+        if (zombie.mZombiePhase is ZombiePhase.BalloonFlying or ZombiePhase.BalloonPopping or ZombiePhase.ImpGettingThrown or ZombiePhase.ImpLanding)
+            return false;
+
+        return true;
+    }
+}

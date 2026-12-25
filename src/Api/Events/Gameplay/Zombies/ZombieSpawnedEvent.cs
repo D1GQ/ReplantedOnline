@@ -1,4 +1,4 @@
-﻿using ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
+﻿using ReplantedOnline.Network.Replanted.Client.Object.Gameplay;
 
 namespace ReplantedOnline.Api.Events.Gameplay.Zombies;
 

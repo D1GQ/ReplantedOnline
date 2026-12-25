@@ -1,4 +1,4 @@
-﻿using ReplantedOnline.Network.Reloaded.Client;
+﻿using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Structs.Network;
 
 namespace ReplantedOnline.Data.Network;
@@ -33,22 +33,22 @@ public sealed class ClientVar<T> : SerializableVar<T> where T : notnull
         get
         {
             return (T)Deserialize(
-                ReloadedLobby.NetworkTransport!.GetLobbyMemberData(
-                    ReloadedLobby.LobbyData!.LobbyId,
+                ReplantedLobby.NetworkTransport!.GetLobbyMemberData(
+                    ReplantedLobby.LobbyData!.LobbyId,
                     _clientId,
                     _varName),
                 typeof(T));
         }
         set
         {
-            if (ReloadedClientData.LocalClient?.ClientId == _clientId)
+            if (ReplantedClientData.LocalClient?.ClientId == _clientId)
             {
-                ReloadedLobby.NetworkTransport!.SetLobbyMemberData(
-                    ReloadedLobby.LobbyData!.LobbyId,
+                ReplantedLobby.NetworkTransport!.SetLobbyMemberData(
+                    ReplantedLobby.LobbyData!.LobbyId,
                     _varName,
                     Serialize(value!, typeof(T)));
 
-                ReloadedLobby.LobbyData.UpdateLobbyStates();
+                ReplantedLobby.LobbyData.UpdateLobbyStates();
             }
         }
     }

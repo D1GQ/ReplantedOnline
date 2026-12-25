@@ -1,4 +1,4 @@
-﻿using ReplantedOnline.Network.Reloaded.Client;
+﻿using ReplantedOnline.Network.Replanted.Client;
 
 namespace ReplantedOnline.Data.Network;
 
@@ -29,21 +29,21 @@ public sealed class LobbyVar<T> : SerializableVar<T> where T : notnull
         get
         {
             return (T)Deserialize(
-                ReloadedLobby.NetworkTransport!.GetLobbyData(
-                    ReloadedLobby.LobbyData!.LobbyId,
+                ReplantedLobby.NetworkTransport!.GetLobbyData(
+                    ReplantedLobby.LobbyData!.LobbyId,
                     _varName),
                 typeof(T));
         }
         set
         {
-            if (ReloadedLobby.AmLobbyHost())
+            if (ReplantedLobby.AmLobbyHost())
             {
-                ReloadedLobby.NetworkTransport!.SetLobbyData(
-                    ReloadedLobby.LobbyData!.LobbyId,
+                ReplantedLobby.NetworkTransport!.SetLobbyData(
+                    ReplantedLobby.LobbyData!.LobbyId,
                     _varName,
                     Serialize(value, typeof(T)));
 
-                ReloadedLobby.LobbyData.UpdateLobbyStates();
+                ReplantedLobby.LobbyData.UpdateLobbyStates();
             }
         }
     }

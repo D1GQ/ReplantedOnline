@@ -2,8 +2,8 @@
 using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Structs.Reloaded;
+using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Structs.Replanted;
 
 namespace ReplantedOnline.Interfaces.Versus;
 
@@ -20,7 +20,7 @@ public interface ICharacterLogic
     /// <param name="boardUnitY">The board unit for the Y axis.</param>
     public static void OnPlantPlanted(Plant plant, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
     {
-        if (!ReloadedLobby.AmInLobby())
+        if (!ReplantedLobby.AmInLobby())
             return;
 
         if (RegisterPlantLogic.TryGetInstanceFromLookup(plant.mSeedType, out var config))
@@ -37,7 +37,7 @@ public interface ICharacterLogic
     /// <param name="boardUnitY">The board unit for the Y axis.</param>
     public static void OnZombiePlanted(Zombie zombie, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
     {
-        if (!ReloadedLobby.AmInLobby())
+        if (!ReplantedLobby.AmInLobby())
             return;
 
         if (RegisterZombieLogic.TryGetInstanceFromLookup(zombie.mZombieType, out var config))

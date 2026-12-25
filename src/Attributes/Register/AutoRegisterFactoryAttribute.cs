@@ -1,4 +1,4 @@
-﻿using ReplantedOnline.Network.Reloaded.Client.Object.Component;
+﻿using ReplantedOnline.Network.Replanted.Client.Object.Component;
 
 namespace ReplantedOnline.Attributes.Register;
 

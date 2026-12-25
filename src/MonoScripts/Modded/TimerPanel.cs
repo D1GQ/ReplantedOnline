@@ -2,7 +2,7 @@
 using Il2CppTMPro;
 using MelonLoader;
 using ReplantedOnline.Modules.Modded.Instance;
-using ReplantedOnline.Modules.Reloaded.Versus;
+using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.Utilities.Il2Cpp;
 using ReplantedOnline.Utilities.Modded;
 using ReplantedOnline.Utilities.Unity;

@@ -4,8 +4,8 @@ using Il2CppSteamworks;
 using MelonLoader;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.MonoScripts.Unity;
-using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Network.Reloaded.Client.Routing;
+using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Client.Routing;
 using ReplantedOnline.Utilities.Modded;
 using System.Text;
 using UnityEngine;
@@ -75,7 +75,7 @@ internal sealed class InfoDisplay : MonoBehaviour
                 Color.black
             );
 
-            if (ReloadedLobby.AmInLobby() && NetworkManager.NetworkHeartbeat != null)
+            if (ReplantedLobby.AmInLobby() && NetworkManager.NetworkHeartbeat != null)
             {
                 int estimatedPing = NetworkManager.NetworkHeartbeat.GetEstimatedPing();
                 string ping = $"Ping: {estimatedPing}ms";
@@ -159,20 +159,20 @@ internal sealed class InfoDisplay : MonoBehaviour
 
         sb.AppendLine($" Prefabs: {RuntimePrefab.Prefabs.Count}");
 
-        if (ReloadedLobby.LobbyData != null)
+        if (ReplantedLobby.LobbyData != null)
         {
             sb.AppendLine("Lobby Info >");
 
-            if (!ReloadedLobby.LobbyData.ReadyForNetworkObjects)
+            if (!ReplantedLobby.LobbyData.ReadyForNetworkObjects)
             {
                 sb.AppendLine($" Not Ready For Network Objects!");
             }
             else
             {
-                sb.AppendLine($" Network Objects: {ReloadedLobby.LobbyData.NetworkObjectsSpawned.Count}");
+                sb.AppendLine($" Network Objects: {ReplantedLobby.LobbyData.NetworkObjectsSpawned.Count}");
             }
 
-            if (!ReloadedLobby.LobbyData.HasStarted.Value)
+            if (!ReplantedLobby.LobbyData.HasStarted.Value)
             {
                 sb.AppendLine(" Versus Phase: Lobby");
             }
@@ -181,9 +181,9 @@ internal sealed class InfoDisplay : MonoBehaviour
                 sb.AppendLine($" Versus Phase: {Enum.GetName(Instances.GameplayActivity.VersusMode.Phase)}");
             }
 
-            sb.AppendLine($" Clients: {ReloadedLobby.LobbyData.AllClients.Count}");
+            sb.AppendLine($" Clients: {ReplantedLobby.LobbyData.AllClients.Count}");
 
-            foreach (var client in ReloadedLobby.LobbyData.AllClients.Values)
+            foreach (var client in ReplantedLobby.LobbyData.AllClients.Values)
             {
                 sb.AppendLine($"{client.Name} Client Info >");
 

@@ -1,8 +1,8 @@
 ﻿using Il2CppInterop.Runtime.Attributes;
 using MelonLoader;
 using ReplantedOnline.MonoScripts.Modded;
-using ReplantedOnline.Network.Reloaded.Client.Object;
-using ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
+using ReplantedOnline.Network.Replanted.Client.Object;
+using ReplantedOnline.Network.Replanted.Client.Object.Gameplay;
 using ReplantedOnline.Utilities.Modded;
 using UnityEngine;
 

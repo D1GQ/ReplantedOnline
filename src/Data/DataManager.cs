@@ -1,5 +1,5 @@
 ﻿using ReplantedOnline.Data.Asset.Resource;
-using ReplantedOnline.Data.Json.Config.Reloaded;
+using ReplantedOnline.Data.Json.Config.Replanted;
 
 namespace ReplantedOnline.Data;
 

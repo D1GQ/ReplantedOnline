@@ -1,7 +1,7 @@
 ﻿using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Modules.Reloaded.Versus;
+using ReplantedOnline.Modules.Replanted.Versus;
 
 namespace ReplantedOnline.Interfaces.Versus;
 

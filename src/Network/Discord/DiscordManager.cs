@@ -3,10 +3,10 @@ using DiscordRPC.Message;
 using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Modules.Modded.Instance;
-using ReplantedOnline.Modules.Reloaded.Panel;
-using ReplantedOnline.Modules.Reloaded.Versus;
+using ReplantedOnline.Modules.Replanted.Panel;
+using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.MonoScripts.Unity;
-using ReplantedOnline.Network.Reloaded.Client;
+using ReplantedOnline.Network.Replanted.Client;
 using UnityEngine.SceneManagement;
 
 namespace ReplantedOnline.Network.Discord;
@@ -67,7 +67,7 @@ internal static class DiscordManager
             {
                 ID = string.Empty,
                 Size = 0,
-                Max = ReloadedLobby.MAX_LOBBY_SIZE,
+                Max = ReplantedLobby.MAX_LOBBY_SIZE,
                 Privacy = Party.PrivacySetting.Public
             }
         };
@@ -105,10 +105,10 @@ internal static class DiscordManager
 
     private static void UpdatePartySize()
     {
-        if (!ReloadedLobby.AmInLobby() || !Presence.HasParty())
+        if (!ReplantedLobby.AmInLobby() || !Presence.HasParty())
             return;
 
-        int size = ReloadedLobby.GetLobbyClientCount();
+        int size = ReplantedLobby.GetLobbyClientCount();
         if (size == LastPartySize)
             return;
 
@@ -139,7 +139,7 @@ internal static class DiscordManager
 
     private static (string Details, string State, ActivityType Type) GetActivity()
     {
-        return ReloadedLobby.AmInLobby() ? GetLobbyActivity() : GetOfflineActivity();
+        return ReplantedLobby.AmInLobby() ? GetLobbyActivity() : GetOfflineActivity();
     }
 
     private static (string Details, string State, ActivityType Type) GetOfflineActivity()
@@ -162,7 +162,7 @@ internal static class DiscordManager
 
     private static (string Details, string State, ActivityType Type) GetLobbyActivity()
     {
-        string prefix = ReloadedLobby.TransportMode == TransportMode.Lan ? "LAN: " : string.Empty;
+        string prefix = ReplantedLobby.TransportMode == TransportMode.Lan ? "LAN: " : string.Empty;
         string versus = $"{prefix}Versus Mode";
 
         return VersusState.VersusPhase switch
@@ -207,7 +207,7 @@ internal static class DiscordManager
     {
         MainThreadDispatcher.Execute(() =>
         {
-            if (ReloadedLobby.AmInLobby())
+            if (ReplantedLobby.AmInLobby())
                 return;
 
             if (!DiscordLobbySecret.TryDeserialize(args.Secret, out var secret))
@@ -222,16 +222,16 @@ internal static class DiscordManager
                 return;
             }
 
-            ReloadedMatchmaking.JoinSteamLobbyByGameCode(secret.GameCode);
+            ReplantedMatchmaking.JoinSteamLobbyByGameCode(secret.GameCode);
         });
     }
 
     private static void OnJoinRequested(object sender, JoinRequestMessage args)
     {
-        if (ReloadedLobby.LobbyData == null)
+        if (ReplantedLobby.LobbyData == null)
             return;
 
-        bool accept = ReloadedLobby.LobbyData.LobbyJoinable.Value;
+        bool accept = ReplantedLobby.LobbyData.LobbyJoinable.Value;
         Client.Respond(args, accept);
 
         if (accept)
@@ -243,7 +243,7 @@ internal static class DiscordManager
     /// </summary>
     internal static void OnLobbyRestart()
     {
-        if (ReloadedLobby.TransportMode != TransportMode.Steam)
+        if (ReplantedLobby.TransportMode != TransportMode.Steam)
             return;
 
         RefreshPartyId();
@@ -255,7 +255,7 @@ internal static class DiscordManager
     /// </summary>
     internal static void OnJoinLobby()
     {
-        if (ReloadedLobby.TransportMode != TransportMode.Steam)
+        if (ReplantedLobby.TransportMode != TransportMode.Steam)
             return;
 
         RefreshPartyId();
@@ -263,7 +263,7 @@ internal static class DiscordManager
         Presence.Secrets.Join = new DiscordLobbySecret
         {
             ModSignatureHash = ReplantedOnlineMod.ModInfo.ModSignature.SignatureHash,
-            GameCode = ReloadedLobby.GetCurrentLobbyGameCode()
+            GameCode = ReplantedLobby.GetCurrentLobbyGameCode()
         }.Serialize();
 
         LastPartySize = -1;

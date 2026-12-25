@@ -1,5 +1,5 @@
 ﻿using ReplantedOnline.Enums.Network;
-using ReplantedOnline.Network.Reloaded.Serialization;
+using ReplantedOnline.Network.Replanted.Serialization;
 
 namespace ReplantedOnline.Structs.Network;
 

@@ -1,10 +1,10 @@
 ﻿using Il2CppSource.Controllers;
 using Il2CppSteamworks;
-using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Network.Reloaded.Client.Object;
-using ReplantedOnline.Network.Reloaded.Serialization;
+using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Client.Object;
+using ReplantedOnline.Network.Replanted.Serialization;
 using ReplantedOnline.Structs.Network;
-using ReplantedOnline.Structs.Reloaded;
+using ReplantedOnline.Structs.Replanted;
 using ReplantedOnline.Utilities.MelonLoader;
 using System.Net;
 using UnityEngine;
@@ -43,12 +43,12 @@ internal static class PacketExtensions
             return default!;
         }
 
-        if (ReloadedLobby.LobbyData == null)
+        if (ReplantedLobby.LobbyData == null)
         {
             return default!;
         }
 
-        if (ReloadedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(NetworkIdentifier.Get(netId), out var networkObj))
+        if (ReplantedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(NetworkIdentifier.Get(netId), out var networkObj))
         {
             return networkObj;
         }

@@ -1,5 +1,5 @@
 ﻿using ReplantedOnline.Attributes.Register;
-using ReplantedOnline.Network.Reloaded.Serialization;
+using ReplantedOnline.Network.Replanted.Serialization;
 
 namespace ReplantedOnline.Interfaces.Network;
 

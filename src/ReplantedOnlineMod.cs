@@ -2,18 +2,18 @@
 using ReplantedOnline.Api;
 using ReplantedOnline.Data;
 using ReplantedOnline.Managers.Modded;
-using ReplantedOnline.Managers.Reloaded;
+using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded;
-using ReplantedOnline.Modules.Reloaded;
-using ReplantedOnline.Modules.Reloaded.Panel;
-using ReplantedOnline.Modules.Reloaded.Versus;
+using ReplantedOnline.Modules.Replanted;
+using ReplantedOnline.Modules.Replanted.Panel;
+using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.Modules.Unity;
 using ReplantedOnline.MonoScripts.Modded;
 using ReplantedOnline.MonoScripts.Unity;
 using ReplantedOnline.Network.Discord;
 using ReplantedOnline.Network.Github;
-using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Network.Reloaded.Client.Object;
+using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Client.Object;
 using ReplantedOnline.Patches;
 using ReplantedOnline.Utilities.MelonLoader;
 using UnityEngine;
@@ -143,7 +143,7 @@ public partial class ReplantedOnlineMod : MelonMod
             LevelEntries.Initialize();
             SeedPacketDefinitions.Initialize();
             ContentManager.Initialize();
-            ReloadedLobby.Initialize();
+            ReplantedLobby.Initialize();
             DiscordManager.ReadyToJoin();
         }
         catch (Exception ex)
@@ -172,9 +172,9 @@ public partial class ReplantedOnlineMod : MelonMod
     /// <inheritdoc/>
     public override void OnApplicationQuit()
     {
-        if (ReloadedLobby.AmInLobby())
+        if (ReplantedLobby.AmInLobby())
         {
-            ReloadedLobby.LeaveLobby();
+            ReplantedLobby.LeaveLobby();
         }
 
         DiscordManager.Dispose();
@@ -190,9 +190,9 @@ public partial class ReplantedOnlineMod : MelonMod
         if (sceneName == "Frontend")
         {
             // If the game some how goes to main menu while in the lobby leave it
-            if (ReloadedLobby.AmInLobby())
+            if (ReplantedLobby.AmInLobby())
             {
-                ReloadedLobby.LeaveLobby();
+                ReplantedLobby.LeaveLobby();
             }
 
             if (loaded)

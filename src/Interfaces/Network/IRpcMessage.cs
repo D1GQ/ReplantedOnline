@@ -1,5 +1,5 @@
-﻿using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Network.Reloaded.Serialization;
+﻿using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Serialization;
 
 namespace ReplantedOnline.Interfaces.Network;
 
@@ -13,7 +13,7 @@ internal interface IBaseRpcMessage
     /// </summary>
     /// <param name="sender">The client that sent the RPC request.</param>
     /// <param name="packetReader">The packet reader containing the RPC data to process.</param>
-    void Receive(ReloadedClientData sender, PacketReader packetReader);
+    void Receive(ReplantedClientData sender, PacketReader packetReader);
 }
 
 /// <summary>

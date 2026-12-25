@@ -4,12 +4,12 @@ using Il2CppReloaded.Utils;
 using Il2CppSource.Controllers;
 using Il2CppSpine.Unity;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Managers.Reloaded;
+using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded.Instance;
-using ReplantedOnline.Modules.Reloaded;
-using ReplantedOnline.Modules.Reloaded.Versus;
-using ReplantedOnline.Patches.Reloaded.Gameplay.UI;
-using ReplantedOnline.Structs.Reloaded;
+using ReplantedOnline.Modules.Replanted;
+using ReplantedOnline.Modules.Replanted.Versus;
+using ReplantedOnline.Patches.Replanted.Gameplay.UI;
+using ReplantedOnline.Structs.Replanted;
 using UnityEngine;
 using UnityEngine.Rendering;
 

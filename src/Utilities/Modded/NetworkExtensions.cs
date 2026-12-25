@@ -1,9 +1,9 @@
 ﻿using Il2CppReloaded.Gameplay;
 using Il2CppSteamworks;
 using ReplantedOnline.Enums.Network;
-using ReplantedOnline.Network.Reloaded.Client;
-using ReplantedOnline.Network.Reloaded.Client.Object;
-using ReplantedOnline.Network.Reloaded.Client.Object.Gameplay;
+using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Client.Object;
+using ReplantedOnline.Network.Replanted.Client.Object.Gameplay;
 using ReplantedOnline.Structs.Network;
 using System.Net;
 
@@ -183,9 +183,9 @@ public static class NetworkExtensions
     /// </summary>
     /// <param name="clientId">The Client ID to search for.</param>
     /// <returns>The ReloadedClientData instance if found in the current lobby, otherwise null.</returns>
-    internal static ReloadedClientData? GetClientData(this ID clientId)
+    internal static ReplantedClientData? GetClientData(this ID clientId)
     {
-        if (ReloadedLobby.LobbyData?.AllClients.TryGetValue(clientId, out var client) == true)
+        if (ReplantedLobby.LobbyData?.AllClients.TryGetValue(clientId, out var client) == true)
         {
             return client;
         }
@@ -199,9 +199,9 @@ public static class NetworkExtensions
     /// <param name="clientId">The Client ID to search for.</param>
     /// <param name="client">When this method returns, contains the ReloadedClientData instance if found; otherwise, the default value.</param>
     /// <returns>true if the ReloadedClientData was found in the current lobby; otherwise, false.</returns>
-    internal static bool TryGetClientData(this ID clientId, out ReloadedClientData client)
+    internal static bool TryGetClientData(this ID clientId, out ReplantedClientData client)
     {
-        if (ReloadedLobby.LobbyData?.AllClients.TryGetValue(clientId, out var clientData) == true)
+        if (ReplantedLobby.LobbyData?.AllClients.TryGetValue(clientId, out var clientData) == true)
         {
             client = clientData;
             return true;
