@@ -8,7 +8,7 @@ namespace ReplantedOnline.Network.Reloaded.Serialization;
 /// Provides a pooled packet reader for efficient network packet parsing.
 /// Handles reading various data types from a byte buffer with object pooling to reduce GC pressure.
 /// </summary>
-internal sealed class PacketReader : IPacket
+public sealed class PacketReader : IPacket
 {
     private byte[] _data = [];
     private int _position = 0;
@@ -18,19 +18,19 @@ internal sealed class PacketReader : IPacket
     /// <summary>
     /// Gets the number of bytes remaining to be read in the packet.
     /// </summary>
-    internal int Remaining => _end - _position;
+    public int Remaining => _end - _position;
 
     /// <summary>
     /// Gets the tag identifier for the current subpacket.
     /// </summary>
-    internal byte SubTag { get; private set; }
+    public byte SubTag { get; private set; }
 
     /// <summary>
     /// Retrieves a PacketReader instance from the pool or creates a new one, initialized with the provided data.
     /// </summary>
     /// <param name="data">The byte array containing packet data to read from.</param>
     /// <returns>A PacketReader instance ready for reading the provided data.</returns>
-    internal static PacketReader Get(byte[] data)
+    public static PacketReader Get(byte[] data)
     {
         var reader = _pool.Get();
         reader._data = data;
@@ -44,7 +44,7 @@ internal sealed class PacketReader : IPacket
     /// Moves to the next sub-packet in the current packet stream and returns a new PacketReader for its payload.
     /// </summary>
     /// <returns>A new PacketReader positioned at the sub-packet payload, or null if no more sub-packets are available.</returns>
-    internal PacketReader NextSubpacket()
+    public PacketReader NextSubpacket()
     {
         if (Remaining < 3)
             throw new InvalidDataException("Not enough bytes remaining to read Subpacket.");
@@ -74,7 +74,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The decoded string value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read the string.</exception>
-    internal string ReadString()
+    public string ReadString()
     {
         int length = (int)ReadPackedUInt();
         if (Remaining < length)
@@ -90,7 +90,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The integer value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read an integer.</exception>
-    internal int ReadInt()
+    public int ReadInt()
     {
         if (Remaining < 4)
             throw new IndexOutOfRangeException("Not enough data to read int");
@@ -105,7 +105,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The unsigned integer value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read an unsigned integer.</exception>
-    internal uint ReadUInt()
+    public uint ReadUInt()
     {
         if (Remaining < 4)
             throw new IndexOutOfRangeException("Not enough data to read uint");
@@ -120,7 +120,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The decoded signed integer value.</returns>
     /// <exception cref="InvalidDataException">Thrown when the encoded length exceeds the remaining packet data.</exception>
-    internal int ReadPackedInt()
+    public int ReadPackedInt()
     {
         uint zigzag = ReadPackedUInt();
         return (int)(zigzag >> 1) ^ -(int)(zigzag & 1);
@@ -165,7 +165,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <param name="offset">Value added to the unpacked float. Defaults to 0.</param>
     /// <returns>The unpacked float value plus <paramref name="offset"/>.</returns>
-    internal float ReadPackedFloat(float offset = 0f)
+    public float ReadPackedFloat(float offset = 0f)
     {
         return (float)BitConverter.UInt16BitsToHalf(ReadUShort()) + offset;
     }
@@ -175,7 +175,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The float value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read a float.</exception>
-    internal float ReadFloat()
+    public float ReadFloat()
     {
         if (Remaining < 4)
             throw new IndexOutOfRangeException("Not enough data to read float");
@@ -190,7 +190,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The boolean value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read a boolean.</exception>
-    internal bool ReadBool()
+    public bool ReadBool()
     {
         if (Remaining < 1)
             throw new IndexOutOfRangeException("Not enough data to read bool");
@@ -203,7 +203,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The byte value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read a byte.</exception>
-    internal byte ReadByte()
+    public byte ReadByte()
     {
         if (Remaining < 1)
             throw new IndexOutOfRangeException("Not enough data to read byte");
@@ -216,7 +216,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The byte array.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read the byte array.</exception>
-    internal byte[] ReadBytes()
+    public byte[] ReadBytes()
     {
         int length = ReadPackedInt();
         if (Remaining < length)
@@ -233,7 +233,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The short value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read a short.</exception>
-    internal short ReadShort()
+    public short ReadShort()
     {
         if (Remaining < 2)
             throw new IndexOutOfRangeException("Not enough data to read short");
@@ -248,7 +248,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The ushort value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read a ushort.</exception>
-    internal ushort ReadUShort()
+    public ushort ReadUShort()
     {
         if (Remaining < 2)
             throw new IndexOutOfRangeException("Not enough data to read ushort");
@@ -263,7 +263,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The long value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read a long.</exception>
-    internal long ReadLong()
+    public long ReadLong()
     {
         if (Remaining < 8)
             throw new IndexOutOfRangeException("Not enough data to read long");
@@ -278,7 +278,7 @@ internal sealed class PacketReader : IPacket
     /// </summary>
     /// <returns>The unsigned long value.</returns>
     /// <exception cref="IndexOutOfRangeException">Thrown when there's not enough data to read an unsigned long.</exception>
-    internal ulong ReadULong()
+    public ulong ReadULong()
     {
         if (Remaining < 8)
             throw new IndexOutOfRangeException("Not enough data to read ulong");
@@ -307,7 +307,7 @@ internal sealed class PacketReader : IPacket
     /// Recycles this PacketReader instance back to the pool for reuse.
     /// Clears the current data and resets position, then adds the instance to the pool if under maximum size.
     /// </summary>
-    internal void Recycle()
+    public void Recycle()
     {
         _data = [];
         _position = 0;
@@ -319,7 +319,7 @@ internal sealed class PacketReader : IPacket
     /// <summary>
     /// CLear all data in the PacketReader
     /// </summary>
-    internal void Clear()
+    public void Clear()
     {
         _data = [];
         _position = 0;

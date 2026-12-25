@@ -3,7 +3,7 @@
 namespace ReplantedOnline;
 
 /// <inheritdoc/>
-internal partial class ReplantedOnlineMod
+public partial class ReplantedOnlineMod
 {
     /// <summary>
     /// Provides access to custom assets including sprites and sounds for Replanted Online.

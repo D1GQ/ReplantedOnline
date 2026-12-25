@@ -4,7 +4,7 @@
 /// A lightweight wrapper around an <see cref="int"/> that behaves like a normal integer
 /// </summary>
 /// <param name="value">The underlying integer value.</param>
-internal readonly struct PackedInt(int value)
+public readonly struct PackedInt(int value)
 {
     private readonly int _value = value;
 

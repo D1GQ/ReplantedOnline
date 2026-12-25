@@ -58,7 +58,7 @@ internal abstract class JsonObject : ICatchedType
     /// Serializes the current instance to a JSON string.
     /// </summary>
     /// <returns>A JSON string representation of the current instance.</returns>
-    internal string Serialize()
+    internal virtual string Serialize()
     {
         OnSerialize();
         return JsonSerializer.Serialize(this, CatchedType, SerializerOptions);
@@ -68,7 +68,7 @@ internal abstract class JsonObject : ICatchedType
     /// Deserializes the specified JSON string into the current instance.
     /// </summary>
     /// <param name="json">The JSON string to deserialize.</param>
-    internal void Deserialize(string json)
+    internal virtual void Deserialize(string json)
     {
         if (string.IsNullOrWhiteSpace(json))
         {

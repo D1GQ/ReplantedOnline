@@ -8,7 +8,7 @@ namespace ReplantedOnline.Network.Reloaded.Serialization;
 /// Provides a pooled packet writer for efficient network packet construction.
 /// Handles writing various data types to a byte buffer with object pooling to reduce GC pressure.
 /// </summary>
-internal sealed class PacketWriter : IPacket
+public sealed class PacketWriter : IPacket
 {
     private List<byte> _data = [];
     private static readonly PoolableObjects<PacketWriter> _pool = new(10);
@@ -17,13 +17,13 @@ internal sealed class PacketWriter : IPacket
     /// <summary>
     /// Gets the current length of the packet data in bytes.
     /// </summary>
-    internal int Length => _data.Count;
+    public int Length => _data.Count;
 
     /// <summary>
     /// Retrieves a PacketWriter instance from the pool or creates a new one if the pool is empty.
     /// </summary>
     /// <returns>A PacketWriter instance ready for use.</returns>
-    internal static PacketWriter Get()
+    public static PacketWriter Get()
     {
         return _pool.Get();
     }
@@ -33,7 +33,7 @@ internal sealed class PacketWriter : IPacket
     /// </summary>
     /// <param name="data">The byte array containing initial packet data to write from.</param>
     /// <returns>A PacketWriter instance initialized with the specified data.</returns>
-    internal static PacketWriter Get(byte[] data)
+    public static PacketWriter Get(byte[] data)
     {
         var writer = _pool.Get();
         writer._data = [.. data];
@@ -44,7 +44,7 @@ internal sealed class PacketWriter : IPacket
     /// Starts a sub-packet with the specified tag flag.
     /// </summary>
     /// <param name="tag">The tag flag for the sub-packet.</param>
-    internal void StartSubpacket(byte tag)
+    public void StartSubpacket(byte tag)
     {
         var messageStart = _data.Count;
         _messageStarts.Push(messageStart);
@@ -57,7 +57,7 @@ internal sealed class PacketWriter : IPacket
     /// <summary>
     /// Ends the current sub-packet, updating its length.
     /// </summary>
-    internal void EndSubpacket()
+    public void EndSubpacket()
     {
         if (_messageStarts.Count == 0)
             throw new InvalidOperationException("No subpacket to end");
@@ -80,7 +80,7 @@ internal sealed class PacketWriter : IPacket
     /// <summary>
     /// Cancels the current sub-packet, removing it from the buffer.
     /// </summary>
-    internal void CancelSubpacket()
+    public void CancelSubpacket()
     {
         if (_messageStarts.Count == 0)
             throw new InvalidOperationException("No subpacket to cancel");
@@ -93,7 +93,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a string to the packet with UTF-8 encoding, prefixed by its length.
     /// </summary>
     /// <param name="value">The string value to write.</param>
-    internal void WriteString(string value)
+    public void WriteString(string value)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(value);
         WritePackedUInt((uint)bytes.Length);
@@ -104,7 +104,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a 4-byte signed integer to the packet.
     /// </summary>
     /// <param name="value">The integer value to write.</param>
-    internal void WriteInt(int value)
+    public void WriteInt(int value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -113,7 +113,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a 4-byte unsigned integer to the packet.
     /// </summary>
     /// <param name="value">The unsigned integer value to write.</param>
-    internal void WriteUInt(uint value)
+    public void WriteUInt(uint value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -123,7 +123,7 @@ internal sealed class PacketWriter : IPacket
     /// Small-magnitude values (positive or negative) encode to fewer bytes than a fixed int.
     /// </summary>
     /// <param name="value">The signed integer value to write.</param>
-    internal void WritePackedInt(int value)
+    public void WritePackedInt(int value)
     {
         uint zigzag = (uint)((value << 1) ^ (value >> 31));
         WritePackedUInt(zigzag);
@@ -133,7 +133,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a 4-byte unsigned integer to the packet using 7-bit packed encoding (LEB128).
     /// </summary>
     /// <param name="value">The unsigned integer value to write.</param>
-    internal void WritePackedUInt(uint value)
+    public void WritePackedUInt(uint value)
     {
         do
         {
@@ -154,7 +154,7 @@ internal sealed class PacketWriter : IPacket
     /// </summary>
     /// <param name="value">The float value to write.</param>
     /// <param name="offset">Value subtracted from <paramref name="value"/> before packing. Defaults to 0.</param>
-    internal void WritePackedFloat(float value, float offset = 0f)
+    public void WritePackedFloat(float value, float offset = 0f)
     {
         WriteUShort(BitConverter.HalfToUInt16Bits((Half)(value - offset)));
     }
@@ -163,7 +163,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a 4-byte floating-point value to the packet.
     /// </summary>
     /// <param name="value">The float value to write.</param>
-    internal void WriteFloat(float value)
+    public void WriteFloat(float value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -172,7 +172,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a boolean value to the packet as a single byte (1 for true, 0 for false).
     /// </summary>
     /// <param name="value">The boolean value to write.</param>
-    internal void WriteBool(bool value)
+    public void WriteBool(bool value)
     {
         _data.Add(value ? (byte)1 : (byte)0);
     }
@@ -181,7 +181,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a single byte to the packet.
     /// </summary>
     /// <param name="value">The byte value to write.</param>
-    internal void WriteByte(byte value)
+    public void WriteByte(byte value)
     {
         _data.Add(value);
     }
@@ -190,7 +190,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a byte array to the packet, prefixed by its length.
     /// </summary>
     /// <param name="bytes">The byte array to write.</param>
-    internal void WriteBytes(byte[] bytes)
+    public void WriteBytes(byte[] bytes)
     {
         WritePackedInt(bytes.Length);
         _data.AddRange(bytes);
@@ -200,7 +200,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a 2-byte signed integer (short) to the packet.
     /// </summary>
     /// <param name="value">The short value to write.</param>
-    internal void WriteShort(short value)
+    public void WriteShort(short value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -209,7 +209,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes a 2-byte unsigned integer (ushort) to the packet.
     /// </summary>
     /// <param name="value">The ushort value to write.</param>
-    internal void WriteUShort(ushort value)
+    public void WriteUShort(ushort value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -218,7 +218,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes an 8-byte signed integer to the packet.
     /// </summary>
     /// <param name="value">The long value to write.</param>
-    internal void WriteLong(long value)
+    public void WriteLong(long value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -227,7 +227,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes an 8-byte unsigned integer to the packet.
     /// </summary>
     /// <param name="value">The unsigned long value to write.</param>
-    internal void WriteULong(ulong value)
+    public void WriteULong(ulong value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -236,7 +236,7 @@ internal sealed class PacketWriter : IPacket
     /// Writes an 8-byte double-precision floating-point value to the packet.
     /// </summary>
     /// <param name="value">The double value to write.</param>
-    internal void WriteDouble(double value)
+    public void WriteDouble(double value)
     {
         _data.AddRange(BitConverter.GetBytes(value));
     }
@@ -245,7 +245,7 @@ internal sealed class PacketWriter : IPacket
     /// Adds a byte array to the packet buffer.
     /// </summary>
     /// <param name="bytes">The byte array to add.</param>
-    internal void AddBytesToBuffer(byte[] bytes)
+    public void AddBytesToBuffer(byte[] bytes)
     {
         _data.AddRange(bytes);
     }
@@ -254,7 +254,7 @@ internal sealed class PacketWriter : IPacket
     /// Recycles this PacketWriter instance back to the pool for reuse.
     /// Clears the current data and adds the instance to the pool if under maximum size.
     /// </summary>
-    internal void Recycle()
+    public void Recycle()
     {
         _data.Clear();
         _messageStarts.Clear();
@@ -264,7 +264,7 @@ internal sealed class PacketWriter : IPacket
     /// <summary>
     /// CLear all data in the PacketWriter
     /// </summary>
-    internal void Clear()
+    public void Clear()
     {
         _data.Clear();
         _messageStarts.Clear();

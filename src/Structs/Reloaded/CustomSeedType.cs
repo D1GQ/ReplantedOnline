@@ -6,81 +6,81 @@ namespace ReplantedOnline.Structs.Reloaded;
 /// Represents a custom seed type that extends the base SeedType enumeration
 /// with additional zombie and reanimation type associations.
 /// </summary>
-internal readonly struct CustomSeedType
+public readonly struct CustomSeedType
 {
     /// <summary>
     /// Readonly list of all CustomSeedTypes.
     /// </summary>
-    internal static IReadOnlyList<CustomSeedType> CustomSeedTypes => _lookup.Values.ToList().AsReadOnly();
+    public static IReadOnlyList<CustomSeedType> CustomSeedTypes => _lookup.Values.ToList().AsReadOnly();
 
     private static readonly Dictionary<SeedType, CustomSeedType> _lookup = [];
 
     /// <summary>
     /// Contains constant seed type values used for custom seed type definitions.
     /// </summary>
-    internal static class ReloadedSeedTypes
+    public static class ReloadedSeedTypes
     {
         /// <summary>
         /// Represents an invalid seed type value used as a sentinel.
         /// </summary>
-        internal const SeedType InvalidSeedType = (SeedType)int.MinValue;
+        public const SeedType InvalidSeedType = (SeedType)int.MinValue;
 
         /// <summary>
         /// The base seed type value for the Hidden seedpacket.
         /// </summary>
-        internal const SeedType HiddenSeedType = (SeedType)10000;
+        public const SeedType HiddenSeedType = (SeedType)10000;
 
         /// <summary>
         /// The base seed type value for the Dolphin Rider zombie.
         /// </summary>
-        internal const SeedType DolphinRiderSeedType = (SeedType)20000;
+        public const SeedType DolphinRiderSeedType = (SeedType)20000;
 
         /// <summary>
         /// The base seed type value for the Snorkel zombie.
         /// </summary>
-        internal const SeedType SnorkelSeedType = (SeedType)30000;
+        public const SeedType SnorkelSeedType = (SeedType)30000;
 
         /// <summary>
         /// The base seed type value for the Backup Dancer zombie.
         /// </summary>
-        internal const SeedType BackupDancerSeedType = (SeedType)40000;
+        public const SeedType BackupDancerSeedType = (SeedType)40000;
 
         /// <summary>
         /// The base seed type value for the Yeti zombie.
         /// </summary>
-        internal const SeedType YetiSeedType = (SeedType)50000;
+        public const SeedType YetiSeedType = (SeedType)50000;
     }
 
     // Custom SeedTypes
     /// <summary>
     /// Represents an invalid or uninitialized custom seed type.
     /// </summary>
-    internal static CustomSeedType Invalid { get; } = new(ReloadedSeedTypes.InvalidSeedType);
+    public static CustomSeedType Invalid { get; } = new(ReloadedSeedTypes.InvalidSeedType);
 
     /// <summary>
     /// Custom seed type for the Hidden seedpacket.
     /// </summary>
-    internal static CustomSeedType HiddenSeedPacket { get; } = new(ReloadedSeedTypes.HiddenSeedType, ZombieType.Invalid, ReanimationType.None);
+    public static CustomSeedType HiddenSeedPacket { get; } = new(ReloadedSeedTypes.HiddenSeedType, ZombieType.Invalid, ReanimationType.None);
 
     /// <summary>
     /// Custom seed type for the Dolphin Rider zombie.
     /// </summary>
-    internal static CustomSeedType ZombieDolphinRider { get; } = new(ReloadedSeedTypes.DolphinRiderSeedType, ZombieType.DolphinRider, ReanimationType.ZombieDolphinrider);
+    public static CustomSeedType ZombieDolphinRider { get; } = new(ReloadedSeedTypes.DolphinRiderSeedType, ZombieType.DolphinRider, ReanimationType.ZombieDolphinrider);
 
     /// <summary>
     /// Custom seed type for the Snorkel zombie.
     /// </summary>
-    internal static CustomSeedType ZombieSnorkel { get; } = new(ReloadedSeedTypes.SnorkelSeedType, ZombieType.Snorkel, ReanimationType.Snorkel);
+    public static CustomSeedType ZombieSnorkel { get; } = new(ReloadedSeedTypes.SnorkelSeedType, ZombieType.Snorkel, ReanimationType.Snorkel);
 
     /// <summary>
     /// Custom seed type for the Backup Dancer zombie.
     /// </summary>
-    internal static CustomSeedType ZombieBackupDancer { get; } = new(ReloadedSeedTypes.BackupDancerSeedType, ZombieType.BackupDancer, ReanimationType.ZombieBackup);
+    public static CustomSeedType ZombieBackupDancer { get; } = new(ReloadedSeedTypes.BackupDancerSeedType, ZombieType.BackupDancer, ReanimationType.ZombieBackup);
 
     /// <summary>
     /// Custom seed type for the Yeti zombie.
     /// </summary>
-    internal static CustomSeedType ZombieYeti { get; } = new(ReloadedSeedTypes.YetiSeedType, ZombieType.Yeti, ReanimationType.Yeti);
+    public static CustomSeedType ZombieYeti { get; } = new(ReloadedSeedTypes.YetiSeedType, ZombieType.Yeti, ReanimationType.Yeti);
 
     /// <summary>
     /// Checks if a <see cref="SeedType"/> is a CustomSeedType.
@@ -89,7 +89,7 @@ internal readonly struct CustomSeedType
     /// <returns>
     /// <c>true</c> if the <see cref="SeedType"/> is custom <see cref="ZombieType.Invalid"/>; otherwise, <c>false</c>.
     /// </returns>
-    internal static bool IsCustomSeedType(SeedType seedType)
+    public static bool IsCustomSeedType(SeedType seedType)
     {
         return _lookup.ContainsKey(seedType);
     }
@@ -118,7 +118,7 @@ internal readonly struct CustomSeedType
     /// <returns>
     /// <c>true</c> if the custom seed type is not <see cref="Invalid"/>; otherwise, <c>false</c>.
     /// </returns>
-    internal bool IsValid()
+    public bool IsValid()
     {
         return this != Invalid;
     }
@@ -129,7 +129,7 @@ internal readonly struct CustomSeedType
     /// <returns>
     /// <c>true</c> if the zombie type is not <see cref="ZombieType.Invalid"/>; otherwise, <c>false</c>.
     /// </returns>
-    internal bool HasValidZombieType()
+    public bool HasValidZombieType()
     {
         return _zombieType != ZombieType.Invalid;
     }
@@ -140,7 +140,7 @@ internal readonly struct CustomSeedType
     /// <returns>
     /// <c>true</c> if the reanimation type is not <see cref="ReanimationType.None"/>; otherwise, <c>false</c>.
     /// </returns>
-    internal bool HasValidReanimationType()
+    public bool HasValidReanimationType()
     {
         return _reanimationType != ReanimationType.None;
     }

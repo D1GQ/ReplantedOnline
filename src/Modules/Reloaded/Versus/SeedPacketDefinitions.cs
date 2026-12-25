@@ -19,12 +19,12 @@ namespace ReplantedOnline.Modules.Reloaded.Versus;
 /// Handles seed packet definition modifications including versus costs, refresh times,
 /// and spawning logic for both plants and zombies in versus mode.
 /// </summary>
-internal static class SeedPacketDefinitions
+public static class SeedPacketDefinitions
 {
     /// <summary>
     /// Gets a collection of seed types that are not considered valid or real seeds.
     /// </summary>
-    internal static readonly SeedType[] NoneSeedTypes = [
+    public static readonly SeedType[] NoneSeedTypes = [
         SeedType.NumSeedsInChooser,
         SeedType.NumSeedTypes,
         SeedType.LastZombieIndex,
@@ -34,7 +34,7 @@ internal static class SeedPacketDefinitions
     /// <summary>
     /// Gets a collection of seed types that are disabled and cannot be used in gameplay.
     /// </summary>
-    internal static readonly SeedType[] HideInChooserSeedTypes = [
+    public static readonly SeedType[] HideInChooserSeedTypes = [
         // Plants
         SeedType.Marigold
     ];
@@ -42,7 +42,7 @@ internal static class SeedPacketDefinitions
     /// <summary>
     /// Gets a collection of seed types that produce currency (sun for plants or brains for zombies).
     /// </summary>
-    internal static readonly SeedType[] CurrencyProducingSeedTypes = [
+    public static readonly SeedType[] CurrencyProducingSeedTypes = [
         // Plants
         SeedType.Sunflower,
         SeedType.Sunshroom,
@@ -54,7 +54,7 @@ internal static class SeedPacketDefinitions
     /// <summary>
     /// Gets a lookup dictionary that maps an upgraded seed type back to its original seed type.
     /// </summary>
-    internal static readonly Dictionary<SeedType, SeedType> UpgradeToSeedTypeLookup = new()
+    public static readonly Dictionary<SeedType, SeedType> UpgradeToSeedTypeLookup = new()
     {
         { SeedType.Twinsunflower, SeedType.Sunflower }
     };
@@ -62,7 +62,7 @@ internal static class SeedPacketDefinitions
     /// <summary>
     /// Gets a collection of seed types that are asleep by default and require waking.
     /// </summary>
-    internal static readonly SeedType[] SleepingPlants = [.. Enum.GetValues<SeedType>().Where(Plant.IsNocturnal)];
+    public static readonly SeedType[] SleepingPlants = [.. Enum.GetValues<SeedType>().Where(Plant.IsNocturnal)];
 
     /// <summary>
     /// Gets a lookup of base plant definitions containing original values for cost, refresh time, and sudden death refresh time.

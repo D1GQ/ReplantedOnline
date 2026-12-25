@@ -20,7 +20,7 @@ internal class JsonSeedTypeConverter : JsonConverter<SeedType>
     /// </summary>
     static JsonSeedTypeConverter()
     {
-        var properties = typeof(CustomSeedType).GetProperties(BindingFlags.NonPublic | BindingFlags.Static);
+        var properties = typeof(CustomSeedType).GetProperties(BindingFlags.Public | BindingFlags.Static);
 
         foreach (var property in properties)
         {

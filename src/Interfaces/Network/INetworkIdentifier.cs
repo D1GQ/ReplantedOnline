@@ -5,7 +5,7 @@ namespace ReplantedOnline.Interfaces.Network;
 /// <summary>
 /// Represents an object that can be identified on the network.
 /// </summary>
-internal interface INetworkIdentifier
+public interface INetworkIdentifier
 {
     /// <summary>
     /// Gets the unique identifier of the client that owns this object.

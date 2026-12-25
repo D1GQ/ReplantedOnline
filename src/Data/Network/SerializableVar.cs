@@ -6,7 +6,7 @@ namespace ReplantedOnline.Data.Network;
 /// Provides base functionality for serializing and deserializing values for network transmission.
 /// </summary>
 /// <typeparam name="T">The type of the serializable value. Must be a non-nullable type.</typeparam>
-internal abstract class SerializableVar<T> where T : notnull
+public abstract class SerializableVar<T> where T : notnull
 {
     /// <summary>
     /// Gets the default value used when deserialization fails or data is empty.

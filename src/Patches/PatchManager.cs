@@ -30,7 +30,6 @@ internal static class PatchManager
             Il2CppInteropExceptionLogPatch.Patch(harmony);
             DetourHookAttribute.InstallAll();
             NativeDetourHookAttribute.InstallAll();
-            MethodAutoHookAttribute.InstallAll();
         }
         catch (Exception ex)
         {

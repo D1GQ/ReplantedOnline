@@ -3,7 +3,7 @@
 /// <summary>
 /// Represents the different gamemode types available in versus mode.
 /// </summary>
-internal enum VersusGamemodeType
+public enum VersusGamemodeType
 {
     /// <summary>
     /// Quickplay mode, Players select from predefined seed banks.

@@ -3,7 +3,7 @@
 /// <summary>
 /// Specifies the reason for a zombie or plant death in versus mode.
 /// </summary>
-internal enum DeathReason
+public enum DeathReason
 {
     /// <summary>
     /// Zombie or plant died through normal gameplay means.

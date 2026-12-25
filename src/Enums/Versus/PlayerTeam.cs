@@ -3,7 +3,7 @@
 /// <summary>
 /// Represents the team affiliation of a player in the game.
 /// </summary>
-internal enum PlayerTeam
+public enum PlayerTeam
 {
     /// <summary>
     /// Unassigned.

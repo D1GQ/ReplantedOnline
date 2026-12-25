@@ -18,7 +18,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object;
 /// Provides core functionality for ownership, synchronization, and remote procedure calls.
 /// </summary>
 [RegisterTypeInIl2Cpp]
-internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetworkSerializable, ICatchedType
+public abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetworkSerializable, ICatchedType
 {
     /// <inheritdoc/>
     [HideFromIl2Cpp]
@@ -39,25 +39,25 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Gets the parent network object associated with this instance.
     /// </summary>
     [HideFromIl2Cpp]
-    internal NetworkObject? ParentNetworkObject { get; private set; }
+    public NetworkObject? ParentNetworkObject { get; private set; }
 
     /// <summary>
     /// if this NetworkObject is a child of another NetworkObject
     /// </summary>
-    internal bool AmChild { get; private set; }
+    public bool AmChild { get; private set; }
 
     /// <summary>
     /// Contains the collection of child network objects associated with this instance.
     /// </summary>
     [HideFromIl2Cpp]
-    internal List<NetworkObject> ChildNetworkObjects { get; } = [];
+    public List<NetworkObject> ChildNetworkObjects { get; } = [];
 
 
     /// <summary>
     /// Contains the collection of network object components associated with this instance.
     /// </summary>
     [HideFromIl2Cpp]
-    internal List<NetworkComponent> NetworkComponents { get; } = [];
+    public List<NetworkComponent> NetworkComponents { get; } = [];
 
     /// <summary>
     /// Contains the lookups of network object components associated with this instance.
@@ -68,18 +68,18 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Dictionary of registered network prefabs that can be spawned across the network.
     /// Key is the prefab ID, value is the NetworkObject prefab reference.
     /// </summary>
-    internal static readonly Dictionary<byte, NetworkObject> NetworkPrefabs = [];
+    public static readonly Dictionary<byte, NetworkObject> NetworkPrefabs = [];
 
     /// <summary>
     /// Dictionary of registered network prefabs that can be spawned across the network.
     /// Key is the prefab ID, value is the NetworkObject prefab reference.
     /// </summary>
-    internal static readonly Dictionary<Type, byte> PrefabIdTypeLookup = [];
+    public static readonly Dictionary<Type, byte> PrefabIdTypeLookup = [];
 
     /// <summary>
     /// Constant value representing no prefab ID, used for dynamically created network objects.
     /// </summary>
-    internal const byte NO_PREFAB_ID = byte.MinValue;
+    public const byte NO_PREFAB_ID = byte.MinValue;
 
     /// <summary>
     /// Gets or sets the synchronization bits tracker for this network object.
@@ -98,7 +98,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Gets whether the local client is the owner of this network object.
     /// Determines if this client has authority to modify the object's state.
     /// </summary>
-    internal bool AmOwner => ReloadedLobby.NetworkTransport!.LocalClientId == OwnerId;
+    public bool AmOwner => ReloadedLobby.NetworkTransport!.LocalClientId == OwnerId;
 
     /// <summary>
     /// Gets or sets the Steam ID of the client who owns this network object.
@@ -110,12 +110,12 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Gets or sets whether this network object has been successfully spawned across the network.
     /// Indicates if the object is currently active and synchronized with other clients.
     /// </summary>
-    internal bool IsOnNetwork { get; set; }
+    public bool IsOnNetwork { get; set; }
 
     /// <summary>
     /// Gets or sets whether this network object is ready to despawn locally.
     /// </summary>
-    internal bool IsReadyToDespawn { get; set; }
+    public bool IsReadyToDespawn { get; set; }
 
     /// <summary>
     /// Gets or sets the unique network identifier for this object.
@@ -127,20 +127,20 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Gets or sets the dirty bits flag indicating modified properties.
     /// Each bit represents whether a specific property has changed since last sync.
     /// </summary>
-    internal uint DirtyBits { get; private set; }
+    public uint DirtyBits { get; private set; }
 
     /// <summary>
     /// Gets whether any properties are dirty and need synchronization.
     /// Returns true if any bits in DirtyBits are set.
     /// </summary>
-    internal bool IsDirty => DirtyBits > 0U;
+    public bool IsDirty => DirtyBits > 0U;
 
     /// <summary>
     /// Checks if a specific dirty bit is set at the given index.
     /// </summary>
     /// <param name="idx">The zero-based index of the bit to check.</param>
     /// <returns>True if the bit at the specified index is set.</returns>
-    internal bool IsDirtyBitSet(int idx)
+    public bool IsDirtyBitSet(int idx)
     {
         return (DirtyBits & 1U << idx) > 0U;
     }
@@ -148,7 +148,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// <summary>
     /// Clears all dirty bits, marking all properties as synchronized.
     /// </summary>
-    internal void ClearDirtyBits()
+    public void ClearDirtyBits()
     {
         DirtyBits = 0U;
     }
@@ -158,7 +158,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Marks a property as no longer needing synchronization.
     /// </summary>
     /// <param name="idx">The zero-based index of the bit to unset.</param>
-    internal void UnsetDirtyBit(int idx)
+    public void UnsetDirtyBit(int idx)
     {
         DirtyBits &= ~(1U << idx);
 
@@ -174,7 +174,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// </summary>
     /// <param name="idx">The zero-based index of the bit to set (0-31).</param>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when index is outside 0-31 range.</exception>
-    internal void SetDirtyBit(int idx)
+    public void SetDirtyBit(int idx)
     {
         if (idx < 0 || idx >= 32)
         {
@@ -192,7 +192,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// <summary>
     /// Marks the object as dirty by setting a default dirty bit.
     /// </summary>
-    new internal void MarkDirty()
+    new public void MarkDirty()
     {
         SetDirtyBit(1);
     }
@@ -272,7 +272,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// This operation is only permitted before the object has been spawned in the network.
     /// </summary>
     [HideFromIl2Cpp]
-    internal void AddChild(NetworkObject child)
+    public void AddChild(NetworkObject child)
     {
         if (IsOnNetwork)
             return;
@@ -286,7 +286,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Adds a network component to this instance's collection of network components.
     /// </summary>
     [HideFromIl2Cpp]
-    internal void AddNetworkComponent(NetworkComponent networkComponent)
+    public void AddNetworkComponent(NetworkComponent networkComponent)
     {
         var type = networkComponent.CatchedType;
         if (_networkComponentsLookup.ContainsKey(type))
@@ -306,7 +306,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// </summary>
     /// <typeparam name="T">The type of NetworkComponent to create and add.</typeparam>
     [HideFromIl2Cpp]
-    internal T AddNewNetworkComponent<T>() where T : NetworkComponent
+    public T AddNewNetworkComponent<T>() where T : NetworkComponent
     {
         var type = typeof(T);
         if (_networkComponentsLookup.ContainsKey(type))
@@ -323,7 +323,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Gets network component from this instance's collection of network components by its type.
     /// </summary>
     /// <typeparam name="T">The type of  NetworkComponent to get.</typeparam>
-    internal T? GetNetworkComponent<T>() where T : NetworkComponent
+    public T? GetNetworkComponent<T>() where T : NetworkComponent
     {
         var type = typeof(T);
         if (_networkComponentsLookup.TryGetValue(type, out var component))
@@ -338,7 +338,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// Trys to get network component from this instance's collection of network components by its type.
     /// </summary>
     /// <typeparam name="T">The type of  NetworkComponent to get.</typeparam>
-    internal bool TryGetNetworkComponent<T>(out T component) where T : NetworkComponent
+    public bool TryGetNetworkComponent<T>(out T component) where T : NetworkComponent
     {
         component = GetNetworkComponent<T>()!;
         return component != null;
@@ -407,7 +407,7 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// This method sets up predefined prefab templates that can be instantiated and synchronized
     /// between clients during multiplayer sessions.
     /// </summary>
-    internal static void InitializePrefabs()
+    public static void InitializePrefabs()
     {
         CreateNetworkPrefab<PlantNetworked>(1);
         CreateNetworkPrefab<ZombieNetworked>(2);
@@ -431,19 +431,19 @@ internal abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetw
     /// <summary>
     /// Manages state tracking using bit flags.
     /// </summary>
-    internal sealed class SyncedDirtyBits
+    public sealed class SyncedDirtyBits
     {
         /// <summary>
         /// Gets or sets the current state of dirty bits as a bitmask.
         /// </summary>
-        internal uint DirtyBits { get; set; }
+        public uint DirtyBits { get; set; }
 
         /// <summary>
         /// Checks if a specific dirty bit is set at the given index.
         /// </summary>
         /// <param name="idx">The zero-based index of the bit to check.</param>
         /// <returns>True if the bit at the specified index is set, indicating the item is dirty.</returns>
-        internal bool IsDirtyBitSet(int idx)
+        public bool IsDirtyBitSet(int idx)
         {
             return (DirtyBits & 1U << idx) > 0U;
         }

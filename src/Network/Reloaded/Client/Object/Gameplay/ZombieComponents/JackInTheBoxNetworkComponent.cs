@@ -14,7 +14,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.ZombieComponen
 internal sealed class JackInTheBoxNetworkComponent : ZombieNetworkComponent
 {
     private bool _isExploding;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (Net.AmOwner)
         {
@@ -44,7 +44,7 @@ internal sealed class JackInTheBoxNetworkComponent : ZombieNetworkComponent
         }
     }
 
-    internal sealed override void OnDestroyed()
+    public sealed override void OnDestroyed()
     {
         int jackInTheBoxCount = 0;
         foreach (var zombie in Instances.GameplayActivity.Board.GetZombies())

@@ -9,7 +9,7 @@ namespace ReplantedOnline.Structs.Network;
 /// Unified identifier supporting SteamId (Steam), ulong (simplified IDs), and IPEndPoint (LAN).
 /// Provides type-safe storage and comparison between different ID types.
 /// </summary>
-internal readonly struct ID : IEquatable<ID>, IComparable<ID>
+public readonly struct ID : IEquatable<ID>, IComparable<ID>
 {
     private readonly object _id;
     private readonly IdType _type;
@@ -17,14 +17,14 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// <summary>
     /// Gets a null/empty ID instance.
     /// </summary>
-    internal static ID Null { get; } = new ID(null!, IdType.Null);
+    public static ID Null { get; } = new ID(null!, IdType.Null);
 
     /// <summary>
     /// Initializes a new instance of the ID struct with the specified value and type.
     /// </summary>
     /// <param name="id">The underlying ID value.</param>
     /// <param name="type">The type of ID being stored.</param>
-    internal ID(object id, IdType type)
+    public ID(object id, IdType type)
     {
         _id = id;
         _type = type;
@@ -34,7 +34,7 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// Creates a new ID instance with a randomly generated 64-bit unsigned integer value.
     /// </summary>
     /// <returns></returns>
-    internal static ID CreateRandomULong()
+    public static ID CreateRandomULong()
     {
         ulong randomId;
         using (var rng = RandomNumberGenerator.Create())
@@ -49,34 +49,34 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// <summary>
     /// Gets a value indicating whether this ID represents a null/empty value.
     /// </summary>
-    internal bool IsNull => _type == IdType.Null;
+    public bool IsNull => _type == IdType.Null;
 
     /// <summary>
     /// Gets a value indicating whether this ID represents a Steam ID.
     /// </summary>
-    internal bool IsSteamId => _type == IdType.SteamId;
+    public bool IsSteamId => _type == IdType.SteamId;
 
     /// <summary>
     /// Gets a value indicating whether this ID represents a 64-bit unsigned integer ID.
     /// </summary>
-    internal bool IsULong => _type == IdType.ULong;
+    public bool IsULong => _type == IdType.ULong;
 
     /// <summary>
     /// Gets a value indicating whether this ID represents an IP endpoint (LAN).
     /// </summary>
-    internal bool IsIPEndPoint => _type == IdType.IPEndPoint;
+    public bool IsIPEndPoint => _type == IdType.IPEndPoint;
 
     /// <summary>
     /// Gets a value indicating whether this ID has a non-null value.
     /// </summary>
-    internal bool HasValue => _type != IdType.Null;
+    public bool HasValue => _type != IdType.Null;
 
     /// <summary>
     /// Attempts to retrieve the ID as a Steam ID.
     /// </summary>
     /// <param name="steamId">When this method returns, contains the Steam ID if successful; otherwise, default.</param>
     /// <returns>true if the ID is a Steam ID; otherwise, false.</returns>
-    internal bool TryGetSteamId(out SteamId steamId)
+    public bool TryGetSteamId(out SteamId steamId)
     {
         if (_type == IdType.SteamId && _id != null)
         {
@@ -99,7 +99,7 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// </summary>
     /// <param name="id">When this method returns, contains the ulong ID if successful; otherwise, 0.</param>
     /// <returns>true if the ID is a ulong; otherwise, false.</returns>
-    internal bool TryGetULong(out ulong id)
+    public bool TryGetULong(out ulong id)
     {
         if (_type == IdType.ULong && _id != null)
         {
@@ -122,7 +122,7 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// </summary>
     /// <param name="endpoint">When this method returns, contains the IP endpoint if successful; otherwise, default.</param>
     /// <returns>true if the ID is an IP endpoint; otherwise, false.</returns>
-    internal bool TryGetIPEndPoint(out IPEndPoint endpoint)
+    public bool TryGetIPEndPoint(out IPEndPoint endpoint)
     {
         if (_type == IdType.IPEndPoint && _id != null)
         {
@@ -138,7 +138,7 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// </summary>
     /// <returns>The Steam ID value.</returns>
     /// <exception cref="InvalidCastException">Thrown when the ID cannot be converted to a Steam ID.</exception>
-    internal SteamId AsSteamId()
+    public SteamId AsSteamId()
     {
         if (TryGetSteamId(out var id))
             return id;
@@ -150,7 +150,7 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// </summary>
     /// <returns>The ulong value.</returns>
     /// <exception cref="InvalidCastException">Thrown when the ID cannot be converted to a ulong.</exception>
-    internal ulong AsULong()
+    public ulong AsULong()
     {
         if (TryGetULong(out var id))
             return id;
@@ -162,7 +162,7 @@ internal readonly struct ID : IEquatable<ID>, IComparable<ID>
     /// </summary>
     /// <returns>The IP endpoint value.</returns>
     /// <exception cref="InvalidCastException">Thrown when the ID is not an IP endpoint.</exception>
-    internal IPEndPoint AsIPEndPoint()
+    public IPEndPoint AsIPEndPoint()
     {
         if (TryGetIPEndPoint(out var endpoint))
             return endpoint;

@@ -16,7 +16,7 @@ internal sealed class SquashNetworkComponent : PlantNetworkComponent
 {
     private bool _looking;
     private bool _jump;
-    internal sealed override void OnUpdate(Plant plant)
+    public sealed override void OnUpdate(Plant plant)
     {
         if (Net.AmOwner)
         {

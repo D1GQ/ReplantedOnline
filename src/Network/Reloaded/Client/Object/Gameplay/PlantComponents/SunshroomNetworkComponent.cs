@@ -12,7 +12,7 @@ internal sealed class SunshroomNetworkComponent : PlantNetworkComponent
 {
     private bool _hasGrown;
 
-    internal override void OnUpdate(Plant plant)
+    public override void OnUpdate(Plant plant)
     {
         if (Net.AmOwner)
         {

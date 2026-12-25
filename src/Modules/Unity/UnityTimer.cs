@@ -13,12 +13,12 @@ internal sealed class UnityTimer
     /// Gets the total time elapsed since the timer was created or last reset
     /// </summary>
     /// <returns>The time in seconds since the start reference point</returns>
-    public float AccumulatedTime => Time.time - _startTime;
+    internal float AccumulatedTime => Time.time - _startTime;
 
     /// <summary>
     /// Resets the timer to start counting from the current moment
     /// </summary>
-    public void Reset()
+    internal void Reset()
     {
         _startTime = Time.time;
     }
@@ -27,7 +27,7 @@ internal sealed class UnityTimer
     /// Sets the timer by skipping forward a specified number of seconds
     /// </summary>
     /// <param name="startSeconds">The number of seconds to skip forward</param>
-    public void Set(float startSeconds)
+    internal void Set(float startSeconds)
     {
         _startTime = Time.time - startSeconds;
     }
@@ -37,7 +37,7 @@ internal sealed class UnityTimer
     /// </summary>
     /// <param name="startMinutes">The minutes to skip forward</param>
     /// <param name="startSeconds">The seconds to skip forward (additional to the minutes)</param>
-    public void Set(int startMinutes, float startSeconds)
+    internal void Set(int startMinutes, float startSeconds)
     {
         float totalSeconds = (startMinutes * 60f) + startSeconds;
         _startTime = Time.time - totalSeconds;
@@ -48,7 +48,7 @@ internal sealed class UnityTimer
     /// </summary>
     /// <param name="seconds">The duration in seconds to check against</param>
     /// <returns>True if the accumulated time is greater than or equal to the duration, otherwise false</returns>
-    public bool HasElapsed(float seconds)
+    internal bool HasElapsed(float seconds)
     {
         return AccumulatedTime >= seconds;
     }
@@ -59,7 +59,7 @@ internal sealed class UnityTimer
     /// <param name="minutes">The minutes portion of the duration</param>
     /// <param name="seconds">The seconds portion of the duration (additional to the minutes)</param>
     /// <returns>True if the accumulated time is greater than or equal to the total duration, otherwise false</returns>
-    public bool HasElapsed(int minutes, float seconds)
+    internal bool HasElapsed(int minutes, float seconds)
     {
         float totalSeconds = (minutes * 60f) + seconds;
         return AccumulatedTime >= totalSeconds;

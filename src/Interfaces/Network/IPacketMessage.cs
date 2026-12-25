@@ -6,7 +6,7 @@ namespace ReplantedOnline.Interfaces.Network;
 /// <summary>
 /// Defines the contract for handling Network Packets.
 /// </summary>
-internal interface IBasePacketMessage
+public interface IBasePacketMessage
 {
     /// <summary>
     /// Processes an incoming network packet from a connected client.
@@ -22,7 +22,7 @@ internal interface IBasePacketMessage
 /// Represents a packet handler that can dispatch messages without additional arguments.
 /// Extends <see cref="IBasePacketMessage"/> with a parameterless send capability.
 /// </summary>
-internal interface IPacketMessage : IBasePacketMessage
+public interface IPacketMessage : IBasePacketMessage
 {
     /// <summary>
     /// Sends the packet message without any additional arguments.
@@ -34,7 +34,7 @@ internal interface IPacketMessage : IBasePacketMessage
 /// Represents a packet handler that can dispatch messages with a single additional argument.
 /// </summary>
 /// <typeparam name="Arg1">The type of the argument used when sending the packet message.</typeparam>
-internal interface IPacketMessage<Arg1> : IBasePacketMessage
+public interface IPacketMessage<Arg1> : IBasePacketMessage
 {
     /// <summary>
     /// Sends the packet message with the specified argument.
@@ -48,7 +48,7 @@ internal interface IPacketMessage<Arg1> : IBasePacketMessage
 /// </summary>
 /// <typeparam name="Arg1">The type of the first argument used when sending the packet message.</typeparam>
 /// <typeparam name="Arg2">The type of the second argument used when sending the packet message.</typeparam>
-internal interface IPacketMessage<Arg1, Arg2> : IBasePacketMessage
+public interface IPacketMessage<Arg1, Arg2> : IBasePacketMessage
 {
     /// <summary>
     /// Sends the packet message with the specified arguments.
@@ -64,7 +64,7 @@ internal interface IPacketMessage<Arg1, Arg2> : IBasePacketMessage
 /// <typeparam name="Arg1">The type of the first argument used when sending the packet message.</typeparam>
 /// <typeparam name="Arg2">The type of the second argument used when sending the packet message.</typeparam>
 /// <typeparam name="Arg3">The type of the third argument used when sending the packet message.</typeparam>
-internal interface IPacketMessage<Arg1, Arg2, Arg3> : IBasePacketMessage
+public interface IPacketMessage<Arg1, Arg2, Arg3> : IBasePacketMessage
 {
     /// <summary>
     /// Sends the packet message with the specified arguments.
@@ -82,7 +82,7 @@ internal interface IPacketMessage<Arg1, Arg2, Arg3> : IBasePacketMessage
 /// <typeparam name="Arg2">The type of the second argument used when sending the packet message.</typeparam>
 /// <typeparam name="Arg3">The type of the third argument used when sending the packet message.</typeparam>
 /// <typeparam name="Arg4">The type of the fourth argument used when sending the packet message.</typeparam>
-internal interface IPacketMessage<Arg1, Arg2, Arg3, Arg4> : IBasePacketMessage
+public interface IPacketMessage<Arg1, Arg2, Arg3, Arg4> : IBasePacketMessage
 {
     /// <summary>
     /// Sends the packet message with the specified arguments.

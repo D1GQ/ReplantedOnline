@@ -13,7 +13,7 @@ internal sealed class PogoNetworkComponent : ZombieNetworkComponent
 {
     private bool _inJump;
 
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (zombie.mZombiePhase == ZombiePhase.RisingFromGrave)
             return;

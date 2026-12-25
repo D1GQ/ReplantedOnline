@@ -1,7 +1,5 @@
-﻿#pragma warning disable CS0162
-
-using MelonLoader;
-using ReplantedOnline.Attributes.Register;
+﻿using MelonLoader;
+using ReplantedOnline.Api;
 using ReplantedOnline.Data;
 using ReplantedOnline.Managers.Modded;
 using ReplantedOnline.Managers.Reloaded;
@@ -25,7 +23,7 @@ namespace ReplantedOnline;
 /// <summary>
 /// The main class for the Replanted Online mod.
 /// </summary>
-internal partial class ReplantedOnlineMod : MelonMod
+public partial class ReplantedOnlineMod : MelonMod
 {
     internal static MelonLogger.Instance Logger { get; } = new(ModInfo.MOD_NAME.Replace(" ", ""),
         MelonLoader.Logging.ColorARGB.FromArgb(ModInfo.ModColor.R, ModInfo.ModColor.G, ModInfo.ModColor.B));
@@ -53,6 +51,7 @@ internal partial class ReplantedOnlineMod : MelonMod
         }
     }
 
+    /// <inheritdoc/>
     public override void OnInitializeMelon()
     {
         if (LoadFailed == true)
@@ -96,10 +95,15 @@ internal partial class ReplantedOnlineMod : MelonMod
                 return;
             }
 
+            if (!ReplantedOnlineApi.TryRegisterMod(this, out _))
+            {
+                LoadFailed = true;
+                return;
+            }
+
             Assets.PreloadAssets();
             DataManager.Initialize();
             LocalizationManager.Initialize();
-            AutoRegisterAttribute.RegisterAll();
             NetworkObject.InitializePrefabs();
             BloomEngineManager.InitializeBloom(this);
             MonoSingleton<InfoDisplay>.CreateInstance();
@@ -117,6 +121,7 @@ internal partial class ReplantedOnlineMod : MelonMod
         }
     }
 
+    /// <inheritdoc/>
     public override void OnLateInitializeMelon()
     {
         if (LoadFailed == true)
@@ -148,6 +153,7 @@ internal partial class ReplantedOnlineMod : MelonMod
         }
     }
 
+    /// <inheritdoc/>
     public override void OnUpdate()
     {
         if (LoadFailed == true)
@@ -163,6 +169,7 @@ internal partial class ReplantedOnlineMod : MelonMod
         DirectIpPanel.ValidateText();
     }
 
+    /// <inheritdoc/>
     public override void OnApplicationQuit()
     {
         if (ReloadedLobby.AmInLobby())
@@ -176,6 +183,8 @@ internal partial class ReplantedOnlineMod : MelonMod
     // Delayed initialized for BootStrap sequence...
     // For some reason the game likes to occasionally black screen if not delayed ¯\_(ツ)_/¯
     private bool loaded;
+
+    /// <inheritdoc/>
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)
     {
         if (sceneName == "Frontend")
@@ -194,17 +203,17 @@ internal partial class ReplantedOnlineMod : MelonMod
         }
     }
 
-    private static readonly string[] _authorizedMods = [ModInfo.MOD_NAME, ModInfo.BloomEngine.BLOOM_ENGINE_NAME];
+    internal static readonly HashSet<string> AuthorizedMods = [ModInfo.MOD_NAME, ModInfo.BloomEngine.BLOOM_ENGINE_NAME];
+
     internal static bool HasUnauthorizedMod(out MelonMod melonMod)
     {
 #if DEBUG
         melonMod = null!;
         return false;
-#endif
-
+#else
         foreach (var mod in RegisteredMelons)
         {
-            if (!_authorizedMods.Contains(mod.Info.Name))
+            if (!AuthorizedMods.Contains(mod.Info.Name))
             {
                 melonMod = mod;
                 return true;
@@ -213,5 +222,6 @@ internal partial class ReplantedOnlineMod : MelonMod
 
         melonMod = null!;
         return false;
+#endif
     }
 }

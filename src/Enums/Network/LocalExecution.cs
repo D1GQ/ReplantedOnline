@@ -4,7 +4,7 @@
 /// Specifies when the original method of an RPC should be executed locally
 /// relative to sending the RPC to remote clients.
 /// </summary>
-internal enum LocalExecution
+public enum LocalExecution
 {
     /// <summary>
     /// The original method is not executed locally. Only remote clients will run it.

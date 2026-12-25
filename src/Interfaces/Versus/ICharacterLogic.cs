@@ -10,7 +10,7 @@ namespace ReplantedOnline.Interfaces.Versus;
 /// <summary>
 /// Base marker interface for all character logic types.
 /// </summary>
-internal interface ICharacterLogic
+public interface ICharacterLogic
 {
     /// <summary>
     /// Called when a plant is placed on the board. Routes the event to the appropriate plant logic.
@@ -18,7 +18,7 @@ internal interface ICharacterLogic
     /// <param name="plant">The plant instance that was planted</param>
     /// <param name="boardUnitX">The board unit for the X axis.</param>
     /// <param name="boardUnitY">The board unit for the Y axis.</param>
-    internal static void OnPlantPlanted(Plant plant, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
+    public static void OnPlantPlanted(Plant plant, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
     {
         if (!ReloadedLobby.AmInLobby())
             return;
@@ -35,7 +35,7 @@ internal interface ICharacterLogic
     /// <param name="zombie">The zombie instance that was planted</param>
     /// <param name="boardUnitX">The board unit for the X axis.</param>
     /// <param name="boardUnitY">The board unit for the Y axis.</param>
-    internal static void OnZombiePlanted(Zombie zombie, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
+    public static void OnZombiePlanted(Zombie zombie, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
     {
         if (!ReloadedLobby.AmInLobby())
             return;
@@ -55,7 +55,7 @@ internal interface ICharacterLogic
     /// <param name="boardUnitX">The board unit for the X axis.</param>
     /// <param name="boardUnitY">The board unit for the Y axis.</param>
     /// <returns>True if the seed can be placed at the specified location; false if any matching logic disallows placement</returns>
-    internal static bool CanBePlacedAt(SeedType seedType, ArenaType arena, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
+    public static bool CanBePlacedAt(SeedType seedType, ArenaType arena, BoardUnitX boardUnitX, BoardUnitY boardUnitY)
     {
         if (!Challenge.IsZombieSeedType(seedType))
         {
@@ -88,7 +88,7 @@ internal interface ICharacterLogic
 /// </summary>
 /// <typeparam name="DefinitionType">The definition type containing character data (e.g., ZombieDefinition, PlantDefinition)</typeparam>
 /// <typeparam name="CharacterType">The runtime character type (e.g., Zombie, Plant)</typeparam>
-internal interface ICharacterLogic<DefinitionType, CharacterType> : ICharacterLogic
+public interface ICharacterLogic<DefinitionType, CharacterType> : ICharacterLogic
 {
     /// <summary>
     /// Determines whether the character can be placed at the specified grid coordinates in the given arena.
@@ -112,10 +112,10 @@ internal interface ICharacterLogic<DefinitionType, CharacterType> : ICharacterLo
 /// Logic interface specifically for zombies.
 /// Implements the generic character logic with zombie-specific types.
 /// </summary>
-internal interface IZombieLogic : ICharacterLogic<ZombieDefinition, Zombie>;
+public interface IZombieLogic : ICharacterLogic<ZombieDefinition, Zombie>;
 
 /// <summary>
 /// Logic interface specifically for plants.
 /// Implements the generic character logic with plant-specific types.
 /// </summary>
-internal interface IPlantLogic : ICharacterLogic<PlantDefinition, Plant>;
+public interface IPlantLogic : ICharacterLogic<PlantDefinition, Plant>;

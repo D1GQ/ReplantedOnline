@@ -3,7 +3,7 @@
 /// <summary>
 /// Defines the spawn behavior types for zombies in versus mode.
 /// </summary>
-internal enum SpawnType
+public enum SpawnType
 {
     /// <summary>
     /// No spawn behavior.

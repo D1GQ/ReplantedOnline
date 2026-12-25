@@ -8,14 +8,15 @@ using ReplantedOnline.Utilities.Modded;
 namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.Components;
 
 /// <inheritdoc/>
-internal class PlantNetworkComponent : NetworkComponent
+public class PlantNetworkComponent : NetworkComponent
 {
     /// <summary>
     /// Gets the NetworkObject that owns this component.
     /// </summary>
     protected PlantNetworked Net { get; private set; } = default!;
 
-    internal sealed override void Init()
+    /// <inheritdoc/>
+    public sealed override void Init()
     {
         Net = (NetObj as PlantNetworked)!;
         var plant = Net.Plant;
@@ -25,11 +26,22 @@ internal class PlantNetworkComponent : NetworkComponent
         }
     }
 
-    internal virtual void OnInit(Plant plant) { }
+    /// <summary>
+    /// Called during <see cref="Init"/> once the owning plant has been resolved.
+    /// Override to perform component-specific initialization.
+    /// </summary>
+    /// <param name="plant">The plant owned by this component's network object.</param>
+    public virtual void OnInit(Plant plant) { }
 
-    internal virtual void OnDeath(Plant? plant, DeathReason deathReason) { }
+    /// <summary>
+    /// Called when the owning plant dies. Override to handle component-specific death behavior.
+    /// </summary>
+    /// <param name="plant">The plant that died, or <c>null</c> if unavailable.</param>
+    /// <param name="deathReason">The reason the plant died.</param>
+    public virtual void OnDeath(Plant? plant, DeathReason deathReason) { }
 
-    internal sealed override void Update()
+    /// <inheritdoc/>
+    public sealed override void Update()
     {
         var plant = Net.Plant;
         if (plant == null)
@@ -38,24 +50,41 @@ internal class PlantNetworkComponent : NetworkComponent
         OnUpdate(plant);
     }
 
-    internal virtual void OnUpdate(Plant plant)
+    /// <summary>
+    /// Called during <see cref="Update"/> once the owning plant has been resolved.
+    /// The default implementation synchronizes plant health.
+    /// Override to add component-specific per-frame logic.
+    /// </summary>
+    /// <param name="plant">The plant owned by this component's network object.</param>
+    public virtual void OnUpdate(Plant plant)
     {
         UpdateHealthSync(plant);
     }
 
-    internal int? lastSyncPlantHealth;
+    /// <summary>
+    /// The last synchronized plant health value, or <c>null</c> if none has been received.
+    /// </summary>
+    public int? LastSyncPlantHealth;
+
     private readonly UnityTimer _dirtyHpTimer = new();
+
+    /// <summary>
+    /// Synchronizes the plant's health across the network. On the owning client, periodically
+    /// marks the component dirty when health changes. On non-owning clients, applies the last
+    /// synced health value (clamped to a minimum of 25).
+    /// </summary>
+    /// <param name="plant">The plant whose health should be synchronized.</param>
     protected void UpdateHealthSync(Plant plant)
     {
         if (Net.AmOwner)
         {
             if (!Net.Dying && !plant.mDead)
             {
-                if (_dirtyHpTimer.AccumulatedTime > 1f && lastSyncPlantHealth != plant.mPlantHealth)
+                if (_dirtyHpTimer.AccumulatedTime > 1f && LastSyncPlantHealth != plant.mPlantHealth)
                 {
                     _dirtyHpTimer.Reset();
                     Net.MarkDirty();
-                    lastSyncPlantHealth = plant.mPlantHealth;
+                    LastSyncPlantHealth = plant.mPlantHealth;
                 }
             }
         }
@@ -63,9 +92,9 @@ internal class PlantNetworkComponent : NetworkComponent
         {
             if (!Net.Dying && !plant.mDead)
             {
-                if (lastSyncPlantHealth != null)
+                if (LastSyncPlantHealth != null)
                 {
-                    plant.mPlantHealth = lastSyncPlantHealth.Value;
+                    plant.mPlantHealth = LastSyncPlantHealth.Value;
                 }
 
                 if (plant.mPlantHealth < 25)
@@ -76,6 +105,7 @@ internal class PlantNetworkComponent : NetworkComponent
         }
     }
 
+    /// <inheritdoc/>
     public override void Serialize(PacketWriter packetWriter, bool init)
     {
         var plant = Net.Plant;
@@ -95,6 +125,7 @@ internal class PlantNetworkComponent : NetworkComponent
         }
     }
 
+    /// <inheritdoc/>
     public override void Deserialize(PacketReader packetReader, bool init)
     {
         var plant = Net.Plant;
@@ -110,7 +141,7 @@ internal class PlantNetworkComponent : NetworkComponent
 
         if (!isPlantNull && plant != null)
         {
-            lastSyncPlantHealth = Math.Max(packetReader.ReadPackedInt(), 25);
+            LastSyncPlantHealth = Math.Max(packetReader.ReadPackedInt(), 25);
         }
     }
 }

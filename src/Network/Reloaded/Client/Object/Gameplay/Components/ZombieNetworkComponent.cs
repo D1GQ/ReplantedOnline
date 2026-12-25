@@ -11,14 +11,15 @@ using UnityEngine;
 namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.Components;
 
 /// <inheritdoc/>
-internal class ZombieNetworkComponent : NetworkComponent
+public class ZombieNetworkComponent : NetworkComponent
 {
     /// <summary>
     /// Gets the NetworkObject that owns this component.
     /// </summary>
     protected ZombieNetworked Net { get; private set; } = default!;
 
-    internal sealed override void Init()
+    /// <inheritdoc/>
+    public sealed override void Init()
     {
         Net = (NetObj as ZombieNetworked)!;
         var zombie = Net.Zombie;
@@ -28,7 +29,12 @@ internal class ZombieNetworkComponent : NetworkComponent
         }
     }
 
-    internal virtual void OnInit(Zombie zombie) { }
+    /// <summary>
+    /// Called during <see cref="Init"/> once the owning zombie has been resolved.
+    /// Override to perform component-specific initialization.
+    /// </summary>
+    /// <param name="zombie">The zombie owned by this component's network object.</param>
+    public virtual void OnInit(Zombie zombie) { }
 
     private static readonly ZombieType[] NonGroaningZombies =
     [
@@ -37,7 +43,13 @@ internal class ZombieNetworkComponent : NetworkComponent
         ZombieType.Yeti
     ];
 
-    internal float GetSpeedBuffMultiplier(Zombie zombie)
+    /// <summary>
+    /// Computes the speed multiplier applied to the zombie based on nearby dancers,
+    /// pool state, and fog conditions.
+    /// </summary>
+    /// <param name="zombie">The zombie to evaluate.</param>
+    /// <returns>The clamped speed multiplier (between 0.25 and 1.8).</returns>
+    public float GetSpeedBuffMultiplier(Zombie zombie)
     {
         float multiplier = 1f;
 
@@ -88,7 +100,12 @@ internal class ZombieNetworkComponent : NetworkComponent
     private float _accumulatedDistance = 0f;
     private readonly object _distanceLock = new();
 
-    internal void AddDistance(float distance)
+    /// <summary>
+    /// Adds the given distance to the accumulator. The accumulated distance is applied
+    /// (scaled by the zombie's speed multiplier) on the next <see cref="Update"/>.
+    /// </summary>
+    /// <param name="distance">The distance to accumulate.</param>
+    public void AddDistance(float distance)
     {
         lock (_distanceLock)
         {
@@ -96,7 +113,8 @@ internal class ZombieNetworkComponent : NetworkComponent
         }
     }
 
-    internal sealed override void Update()
+    /// <inheritdoc/>
+    public sealed override void Update()
     {
         var zombie = Net.Zombie;
         if (zombie == null)
@@ -119,13 +137,36 @@ internal class ZombieNetworkComponent : NetworkComponent
         UpdatePosition(zombie, distance);
     }
 
-    internal virtual void OnUpdate(Zombie zombie) { }
+    /// <summary>
+    /// Called during <see cref="Update"/> once the owning zombie has been resolved.
+    /// Override to add component-specific per-frame logic.
+    /// </summary>
+    /// <param name="zombie">The zombie owned by this component's network object.</param>
+    public virtual void OnUpdate(Zombie zombie) { }
 
-    internal virtual void OnDeath(Zombie? zombie, DeathReason deathReason) { }
+    /// <summary>
+    /// Called when the owning zombie dies.
+    /// Override to handle component-specific death behavior.
+    /// </summary>
+    /// <param name="zombie">The zombie that died, or <c>null</c> if unavailable.</param>
+    /// <param name="deathReason">The reason the zombie died.</param>
+    public virtual void OnDeath(Zombie? zombie, DeathReason deathReason) { }
 
     private readonly UnityTimer dirtyPosTimer = new();
-    internal float? SyncedPosX;
 
+    /// <summary>
+    /// Gets or sets the network-synced X position of the zombie.
+    /// When this client is not the owner, the zombie's position is interpolated toward this value.
+    /// </summary>
+    public float? SyncedPosX;
+
+    /// <summary>
+    /// Updates the zombie's X position based on the given distance. Handles both authoritative
+    /// owner movement (with periodic network sync) and non-owner interpolation toward <see cref="SyncedPosX"/>.
+    /// </summary>
+    /// <param name="zombie">The zombie to update.</param>
+    /// <param name="distance">The base distance to move.</param>
+    /// <param name="useNonNetworkLogic">When <c>true</c>, applies the raw walking movement without network smoothing.</param>
     protected virtual void UpdatePosition(Zombie zombie, float distance, bool useNonNetworkLogic = false)
     {
         // Don't allow position updates during PushBack event
@@ -204,8 +245,9 @@ internal class ZombieNetworkComponent : NetworkComponent
 
     /// <summary>
     /// Smoothly interpolates the zombie's position toward the network-synced target.
+    /// Does nothing on the owning client or when no synced position is available.
     /// </summary>
-    internal void InterpolatePosition()
+    public void InterpolatePosition()
     {
         if (Net.AmOwner)
             return;
@@ -220,6 +262,7 @@ internal class ZombieNetworkComponent : NetworkComponent
         UpdatePosition(zombie, 1f);
     }
 
+    /// <inheritdoc/>
     public override void Serialize(PacketWriter packetWriter, bool init)
     {
         var zombie = Net.Zombie;
@@ -241,6 +284,7 @@ internal class ZombieNetworkComponent : NetworkComponent
         }
     }
 
+    /// <inheritdoc/>
     public override void Deserialize(PacketReader packetReader, bool init)
     {
         var zombie = Net.Zombie;
@@ -264,17 +308,17 @@ internal class ZombieNetworkComponent : NetworkComponent
 
     private record ZombieVelocity(float OriginalX, float CurrentX, float Multiplier)
     {
-        internal bool IsOriginal(float velX)
+        public bool IsOriginal(float velX)
         {
             return Math.Abs(velX - OriginalX) < 0.0001f;
         }
 
-        internal bool IsModified(float velX)
+        public bool IsModified(float velX)
         {
             return Math.Abs(velX - CurrentX) < 0.0001f;
         }
 
-        internal float ApplyMultiplier(float velX)
+        public float ApplyMultiplier(float velX)
         {
             return velX * Multiplier;
         }

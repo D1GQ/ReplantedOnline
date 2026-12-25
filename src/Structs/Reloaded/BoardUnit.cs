@@ -5,14 +5,14 @@ namespace ReplantedOnline.Structs.Reloaded;
 /// <summary>
 /// Represents a board unit in the X dimension, storing both grid index and board position.
 /// </summary>
-internal readonly struct BoardUnitX
+public readonly struct BoardUnitX
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="BoardUnitX"/> struct from a grid index and board position.
     /// </summary>
     /// <param name="gridX">The grid X index.</param>
     /// <param name="posX">The board X position.</param>
-    internal BoardUnitX(int gridX, float posX)
+    public BoardUnitX(int gridX, float posX)
     {
         Grid = gridX;
         Pos = posX;
@@ -22,7 +22,7 @@ internal readonly struct BoardUnitX
     /// Initializes a new instance of the <see cref="BoardUnitX"/> struct from a grid index.
     /// </summary>
     /// <param name="gridX">The grid X index.</param>
-    internal BoardUnitX(int gridX)
+    public BoardUnitX(int gridX)
     {
         Grid = gridX;
         Pos = PvZRUtils.GridXToReloadedObjectX(gridX);
@@ -32,7 +32,7 @@ internal readonly struct BoardUnitX
     /// Initializes a new instance of the <see cref="BoardUnitX"/> struct from a board position.
     /// </summary>
     /// <param name="posX">The board X position.</param>
-    internal BoardUnitX(float posX)
+    public BoardUnitX(float posX)
     {
         Grid = PvZRUtils.ReloadedObjectXToGridX(posX);
         Pos = posX;
@@ -41,12 +41,12 @@ internal readonly struct BoardUnitX
     /// <summary>
     /// Gets the grid X index.
     /// </summary>
-    internal readonly int Grid;
+    public readonly int Grid;
 
     /// <summary>
     /// Gets the board X position.
     /// </summary>
-    internal readonly float Pos;
+    public readonly float Pos;
 
     /// <summary>
     /// Returns the grid X index.
@@ -101,14 +101,14 @@ internal readonly struct BoardUnitX
 /// <summary>
 /// Represents a board unit in the Y dimension, storing both grid index and board position.
 /// </summary>
-internal readonly struct BoardUnitY
+public readonly struct BoardUnitY
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="BoardUnitY"/> struct from a grid index and board position.
     /// </summary>
     /// <param name="gridY">The grid Y index.</param>
     /// <param name="posY">The board Y position.</param>
-    internal BoardUnitY(int gridY, float posY)
+    public BoardUnitY(int gridY, float posY)
     {
         Grid = gridY;
         Pos = posY;
@@ -118,7 +118,7 @@ internal readonly struct BoardUnitY
     /// Initializes a new instance of the <see cref="BoardUnitY"/> struct from a grid index.
     /// </summary>
     /// <param name="gridY">The grid Y index.</param>
-    internal BoardUnitY(int gridY)
+    public BoardUnitY(int gridY)
     {
         Grid = gridY;
         Pos = PvZRUtils.GridYToReloadedObjectY(gridY);
@@ -128,7 +128,7 @@ internal readonly struct BoardUnitY
     /// Initializes a new instance of the <see cref="BoardUnitY"/> struct from a board position.
     /// </summary>
     /// <param name="posY">The board Y position.</param>
-    internal BoardUnitY(float posY)
+    public BoardUnitY(float posY)
     {
         Grid = PvZRUtils.ReloadedObjectYToGridY(posY);
         Pos = posY;
@@ -137,12 +137,12 @@ internal readonly struct BoardUnitY
     /// <summary>
     /// Gets the grid Y index.
     /// </summary>
-    internal readonly int Grid;
+    public readonly int Grid;
 
     /// <summary>
     /// Gets the board Y position.
     /// </summary>
-    internal readonly float Pos;
+    public readonly float Pos;
 
     /// <summary>
     /// Returns the grid Y index.

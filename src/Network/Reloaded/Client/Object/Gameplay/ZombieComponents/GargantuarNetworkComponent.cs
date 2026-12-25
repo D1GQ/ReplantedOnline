@@ -18,7 +18,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.ZombieComponen
 [RegisterNetworkComponent(ZombieType.Gargantuar)]
 internal sealed class GargantuarNetworkComponent : ZombieNetworkComponent
 {
-    internal override void OnInit(Zombie zombie)
+    public override void OnInit(Zombie zombie)
     {
         var groundType = zombie.mBoard.mPlantRow[zombie.mRow];
         if (groundType == PlantRowType.Pool)

@@ -11,7 +11,7 @@ namespace ReplantedOnline.Attributes.Register;
 /// <typeparam name="Id">The type used as a key for factory lookup.</typeparam>
 /// <param name="identifier">The specific identifier value to associate with this factory registration.</param>
 [AttributeUsage(AttributeTargets.Class)]
-internal abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : AutoRegisterAttribute where T : class where Id : notnull
+public abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : AutoRegisterAttribute where T : class where Id : notnull
 {
     private readonly Id _identifier = identifier;
 
@@ -24,7 +24,7 @@ internal abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : Aut
     /// The identifier value that serves as the key 
     /// for factory lookup when creating instances of <typeparamref name="T"/>.
     /// </returns>
-    internal override object GetIdentifier()
+    public override object GetIdentifier()
     {
         return _identifier;
     }
@@ -39,7 +39,7 @@ internal abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : Aut
     /// otherwise, null if no type is registered for the identifier, the registered type is not assignable to <typeparamref name="T"/>, 
     /// the fallback type is null or not assignable, or instantiation fails.
     /// </returns>
-    internal static T? TryCreateInstance(Id identifier, Type? fallback = null)
+    public static T? TryCreateInstance(Id identifier, Type? fallback = null)
     {
         if (TypeLookup.TryGetValue(identifier, out var type))
         {
@@ -90,4 +90,4 @@ internal abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : Aut
 /// Registers NetworkComponent classe types for factory.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
-internal sealed class RegisterNetworkComponent(object @enum) : AutoRegisterFactoryAttribute<NetworkComponent, Enum>((Enum)@enum);
+public sealed class RegisterNetworkComponent(object @enum) : AutoRegisterFactoryAttribute<NetworkComponent, Enum>((Enum)@enum);

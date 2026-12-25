@@ -13,7 +13,7 @@ internal sealed class TargetNetworkComponent : ZombieNetworkComponent
 {
     private Vector3 _lastPos;
     private bool _hasDead;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (zombie.mController == null)
             return;
@@ -21,7 +21,7 @@ internal sealed class TargetNetworkComponent : ZombieNetworkComponent
         _lastPos = zombie.mController.transform.position;
     }
 
-    internal sealed override void OnDeath(Zombie? zombie, DeathReason deathReason)
+    public sealed override void OnDeath(Zombie? zombie, DeathReason deathReason)
     {
         if (zombie == null)
             return;

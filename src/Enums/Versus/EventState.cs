@@ -3,7 +3,7 @@
 /// <summary>
 /// Represents the current event state of a plant or zombie.
 /// </summary>
-internal enum EventState
+public enum EventState
 {
     /// <summary>
     /// Unassigned.

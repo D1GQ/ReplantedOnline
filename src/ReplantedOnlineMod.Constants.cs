@@ -1,7 +1,7 @@
 ﻿namespace ReplantedOnline;
 
 /// <inheritdoc/>
-internal partial class ReplantedOnlineMod
+public partial class ReplantedOnlineMod
 {
     /// <summary>
     /// Provides constant values used throughout Replanted Online.
@@ -11,6 +11,7 @@ internal partial class ReplantedOnlineMod
         internal static class Assets
         {
             internal const string CUSTOM_ASSET_REF_GUID_PREFIX = "replant-online:";
+            internal const int REGISTERED_MELON_MOD_GID_TYPE = 0;
         }
 
         internal static class Network
@@ -19,7 +20,7 @@ internal partial class ReplantedOnlineMod
             internal const int NULL_NETWORK_COMPONENT_INDEX = -1;
             internal const int MAX_NETWORK_CHILDREN = 5;
             internal const string MOD_KEY = "mod";
-            internal const string MOD_VERSION_KEY = "mod_version";
+            internal const string MOD_MODS_KEY = "mods";
             internal const string GAME_CODE_KEY = "game_code";
 
             internal static class ObjectStates

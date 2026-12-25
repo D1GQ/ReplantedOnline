@@ -5,7 +5,7 @@ namespace ReplantedOnline.Structs;
 /// <summary>
 /// Represents a signature for the mod assembly.
 /// </summary>
-internal readonly struct ModSignature
+public readonly struct ModSignature
 {
     /// <summary>
     /// Primary signature.
@@ -15,8 +15,9 @@ internal readonly struct ModSignature
     /// <summary>
     /// Secondary hash of the primary signature.
     /// </summary>
-    internal readonly uint SignatureHash;
+    public readonly uint SignatureHash;
 
+    /// <inheritdoc/>
     public ModSignature()
     {
         var assemblyBytes = File.ReadAllBytes(ReplantedOnlineMod.ModInfo.Assembly.Location);

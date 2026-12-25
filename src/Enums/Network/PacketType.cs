@@ -3,7 +3,7 @@
 /// <summary>
 /// Identifies the type of network packet for proper routing and handling.
 /// </summary>
-internal enum PacketType
+public enum PacketType
 {
     /// <summary>
     /// LAN packet used for local network discovery and communication between clients on the same network.

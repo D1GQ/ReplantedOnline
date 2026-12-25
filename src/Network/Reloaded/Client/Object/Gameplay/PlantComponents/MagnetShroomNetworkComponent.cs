@@ -9,7 +9,7 @@ namespace ReplantedOnline.Network.Reloaded.Client.Object.Gameplay.PlantComponent
 [RegisterNetworkComponent(SeedType.Magnetshroom)]
 internal sealed class MagnetShroomNetworkComponent : PlantNetworkComponent
 {
-    internal sealed override void OnUpdate(Plant plant)
+    public sealed override void OnUpdate(Plant plant)
     {
         if (!Net.AmOwner)
         {

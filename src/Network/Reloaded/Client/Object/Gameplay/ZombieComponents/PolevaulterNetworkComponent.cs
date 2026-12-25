@@ -14,7 +14,7 @@ internal sealed class PolevaulterNetworkComponent : ZombieNetworkComponent
 {
     private bool _hasVaulted;
     private bool _hasBeenBlocked;
-    internal sealed override void OnUpdate(Zombie zombie)
+    public sealed override void OnUpdate(Zombie zombie)
     {
         if (zombie.mZombiePhase == ZombiePhase.RisingFromGrave)
             return;
