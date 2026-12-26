@@ -23,7 +23,7 @@ internal static class PogoZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 __result = null;
             }
@@ -36,7 +36,7 @@ internal static class PogoZombiePatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
                 return false;
 
             var zombieNetworked = __instance.GetNetworked();

@@ -22,7 +22,7 @@ internal static class MagnetshroomPlantPatch
 
             if (plantNetworked != null)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     if (theZombie != null)
                     {

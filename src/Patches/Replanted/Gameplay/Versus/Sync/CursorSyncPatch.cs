@@ -25,16 +25,16 @@ internal static class CursorSyncPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (playerIndex != ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX) return false;
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmPlantSide && !ReplantedLobby.IsOffline())
+                return false;
 
             if (theCursorType == CursorType.Shovel)
             {
                 Plant plant;
-                if (Instances.GameplayActivity.InputService.CurrentControlType == ControlType.MKB)
+                if (Instances.GameplayActivity.InputService.GetPlayer(playerIndex).CurrentControlType == ControlType.MKB)
                 {
                     var pos = Instances.GameplayActivity.GetMousePosition();
-                    plant = __instance.ToolHitTest((int)pos.x, (int)pos.y, ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
+                    plant = __instance.ToolHitTest((int)pos.x, (int)pos.y, playerIndex);
                 }
                 else
                 {
@@ -61,12 +61,12 @@ internal static class CursorSyncPatch
 
     [HarmonyPatch(typeof(GamepadCursorController), nameof(GamepadCursorController._onCursorConfirmed))]
     [HarmonyPrefix]
-    private static void GamepadCursorController_OnCursorConfirmed_Prefix(GamepadCursorController __instance)
+    private static bool GamepadCursorController_OnCursorConfirmed_Prefix(GamepadCursorController __instance)
     {
         if (ReplantedLobby.AmInLobby())
         {
             // Get the type of seed being planted
-            var seedType = __instance.Board.GetSeedTypeInCursor(ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
+            var seedType = __instance.Board.GetSeedTypeInCursor(__instance.PlayerIndex);
 
             // Check if the player is currently holding a plant in their cursor
             if (seedType != SeedType.None)
@@ -78,18 +78,18 @@ internal static class CursorSyncPatch
                 // Check if planting at this position is valid
                 if (__instance.Board.CanPlantAt(gridX, gridY, seedType) == PlantingReason.Ok)
                 {
-                    // Find the seed packet from the seed bank that matches the seed type
-                    var seedPacket = __instance.GetFirstSelectedSeedPack();
+                    var seedPacket = __instance.Board.SeedBanks[__instance.PlayerIndex].SeedPackets.FirstOrDefault(packet => packet.mPacketType == seedType);
+                    if (seedPacket == null) return false;
 
                     // Get the cost of the seed and check if player has enough sun
                     var cost = seedPacket.GetCost();
-                    if (__instance.Board.CanTakeSunMoney(cost, ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX) && seedPacket.mActive)
+                    if (__instance.Board.CanTakeSunMoney(cost, __instance.PlayerIndex) && seedPacket.mActive)
                     {
                         // Mark the packet as used and deduct the sun cost
                         seedPacket.mActive = false;
                         seedPacket.mRefreshTime = VersusGameplayManager.GetSeedPacketRefreshTime(seedType);
                         seedPacket.mRefreshing = true;
-                        __instance.Board.TakeSunMoney(cost, ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
+                        __instance.Board.TakeSunMoney(cost, __instance.PlayerIndex);
                         SeedPacketDefinitions.PlaceSeed(seedType, gridX, gridY, true);
                         NetworkManager.Rpc<SyncSeedPacketRpc>.Singleton.Send(seedType);
 
@@ -103,9 +103,11 @@ internal static class CursorSyncPatch
                 throw new SilentPatchException();
             }
         }
+
+        return true;
     }
 
-    // Rework planting seeds to support RPCs
+    // Rework planting seeds to support RPCs for K&M
     // This actually took hours to find out what's doing what :(
     [HarmonyPatch(typeof(GameplayActivity), nameof(GameplayActivity.OnMouseDownBG))]
     [HarmonyPrefix]
@@ -113,10 +115,8 @@ internal static class CursorSyncPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (playerIndex != ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX) return false;
-
             // Get the type of seed being planted
-            var seedType = __instance.Board.GetSeedTypeInCursor(ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
+            var seedType = __instance.Board.GetSeedTypeInCursor(playerIndex);
 
             // Check if the player is currently holding a plant in their cursor
             if (seedType != SeedType.None)
@@ -130,18 +130,18 @@ internal static class CursorSyncPatch
                 if (__instance.Board.CanPlantAt(gridX, gridY, seedType) == PlantingReason.Ok)
                 {
                     // Find the seed packet from the seed bank that matches the seed type
-                    var seedPacket = __instance.Board.SeedBanks.LocalItem().SeedPackets.FirstOrDefault(packet => packet.mPacketType == seedType);
+                    var seedPacket = __instance.Board.SeedBanks[playerIndex].SeedPackets.FirstOrDefault(packet => packet.mPacketType == seedType);
                     if (seedPacket == null) return false;
 
                     // Get the cost of the seed and check if player has enough sun
                     var cost = seedPacket.GetCost();
-                    if (__instance.Board.CanTakeSunMoney(cost, ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX))
+                    if (__instance.Board.CanTakeSunMoney(cost, playerIndex))
                     {
                         // Mark the packet as used and deduct the sun cost
                         seedPacket.mActive = false;
                         seedPacket.mRefreshTime = VersusGameplayManager.GetSeedPacketRefreshTime(seedType);
                         seedPacket.mRefreshing = true;
-                        __instance.Board.TakeSunMoney(cost, ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
+                        __instance.Board.TakeSunMoney(cost, playerIndex);
                         __instance.Board.ClearCursor();
                         SeedPacketDefinitions.PlaceSeed(seedType, gridX, gridY, true);
                         NetworkManager.Rpc<SyncSeedPacketRpc>.Singleton.Send(seedType);

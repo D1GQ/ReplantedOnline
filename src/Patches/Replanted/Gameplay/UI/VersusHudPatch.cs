@@ -44,8 +44,6 @@ internal static class VersusHudPatch
         if (zombieHud == null)
             return;
 
-        // Set opponent money
-        Instances.GameplayActivity.Board.mSunMoney.OpponentItem().Amount = 9999;
 
         // Scale HUDs
         if (plantHud.transform.Il2CppTryCast<RectTransform>(out var plantHudRect))
@@ -92,22 +90,28 @@ internal static class VersusHudPatch
         }
 
         // Hide opponent currency
-        if (VersusState.AmPlantSide)
+        if (!ReplantedLobby.IsOffline())
         {
-            var binder = zombieHud.transform.Find("VersusBankContainer/P_VsZombiePacks_Layout/Seedpacks_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
-            SetUnknownCount(binder);
-        }
-        else if (VersusState.AmZombieSide)
-        {
-            var binder = plantHud.transform.Find("SeedBankContainer/SeedBank/SunAmount_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
-            SetUnknownCount(binder);
-        }
-        else
-        {
-            var plantBinder = plantHud.transform.Find("SeedBankContainer/SeedBank/SunAmount_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
-            var zombieBinder = zombieHud.transform.Find("VersusBankContainer/P_VsZombiePacks_Layout/Seedpacks_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
-            SetUnknownCount(plantBinder);
-            SetUnknownCount(zombieBinder);
+            // Set opponent money
+            Instances.GameplayActivity.Board.mSunMoney.OpponentItem().Amount = 9999;
+
+            if (VersusState.AmPlantSide)
+            {
+                var binder = zombieHud.transform.Find("VersusBankContainer/P_VsZombiePacks_Layout/Seedpacks_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
+                SetUnknownCount(binder);
+            }
+            else if (VersusState.AmZombieSide)
+            {
+                var binder = plantHud.transform.Find("SeedBankContainer/SeedBank/SunAmount_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
+                SetUnknownCount(binder);
+            }
+            else
+            {
+                var plantBinder = plantHud.transform.Find("SeedBankContainer/SeedBank/SunAmount_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
+                var zombieBinder = zombieHud.transform.Find("VersusBankContainer/P_VsZombiePacks_Layout/Seedpacks_Background")?.GetComponentInChildren<NumberLabelBinder>(true);
+                SetUnknownCount(plantBinder);
+                SetUnknownCount(zombieBinder);
+            }
         }
 
         SetupSeedPacketCross();

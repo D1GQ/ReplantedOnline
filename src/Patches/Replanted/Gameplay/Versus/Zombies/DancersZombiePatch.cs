@@ -50,7 +50,7 @@ internal static class DancersZombiePatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide || !CanRowHaveBackupDancer(__instance, theRow))
+            if (!VersusState.AmSynchronizeSide || !CanRowHaveBackupDancer(__instance, theRow))
             {
                 __result = ZombieID.Null;
                 return false;

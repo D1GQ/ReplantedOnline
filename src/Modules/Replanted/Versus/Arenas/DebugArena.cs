@@ -85,10 +85,17 @@ internal sealed class DebugArena : IArena, IArenaData
     {
         versusMode.m_board.mApp.BackgroundController.EnableBowlingLine(true, 515);
 
-        Instances.GameplayActivity.Board.mSunMoney.LocalItem().Amount = 999;
-        foreach (var seed in Instances.GameplayActivity.Board.SeedBanks.LocalItem().SeedPackets)
+        foreach (var money in Instances.GameplayActivity.Board.mSunMoney.m_values)
         {
-            seed.mRefreshTime = 0;
+            money.Amount = 999;
+        }
+
+        foreach (var seedBank in Instances.GameplayActivity.Board.SeedBanks.m_values)
+        {
+            foreach (var seed in seedBank.SeedPackets)
+            {
+                seed.mRefreshTime = 0;
+            }
         }
 
         if (ReplantedLobby.AmLobbyHost())

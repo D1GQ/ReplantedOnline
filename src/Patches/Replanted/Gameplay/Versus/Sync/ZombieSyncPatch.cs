@@ -45,7 +45,7 @@ internal static class ZombieSyncPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 var zombieNetworked = __instance.GetNetworked();
                 zombieNetworked?.RpcEnteringHouse(__instance.mPosX);
@@ -78,7 +78,7 @@ internal static class ZombieSyncPatch
             if (zombieNetworked == null)
                 return;
 
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 if (__result != null)
                 {
@@ -128,7 +128,7 @@ internal static class ZombieSyncPatch
             var zombieNetworked = __instance.GetNetworked();
             if (zombieNetworked != null)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(new(zombieNetworked, true));
                     if (@event.Cancel)
@@ -168,7 +168,7 @@ internal static class ZombieSyncPatch
             var zombieNetworked = __instance.GetNetworked();
             if (zombieNetworked != null)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(new(zombieNetworked, false));
 
@@ -209,7 +209,7 @@ internal static class ZombieSyncPatch
             var zombieNetworked = __instance.GetNetworked();
             if (zombieNetworked != null)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     var @event = ReplantedOnlineApi.EventManager.ZombieDieEvent.Handle(new(zombieNetworked, false));
                     if (@event.Cancel)
@@ -246,7 +246,7 @@ internal static class ZombieSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmSynchronizeSide) return false;
 
             var zombieNetworked = __instance.GetNetworked();
             if (zombieNetworked != null)
@@ -279,7 +279,7 @@ internal static class ZombieSyncPatch
                 var zombieNetworked = __instance.GetNetworked();
                 if (zombieNetworked != null)
                 {
-                    if (VersusState.AmPlantSide)
+                    if (VersusState.AmSynchronizeSide)
                     {
                         zombieNetworked.RpcMowDown();
                     }
@@ -311,7 +311,7 @@ internal static class ZombieSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmSynchronizeSide) return false;
 
             if (__instance.mHasHead)
             {
@@ -340,7 +340,7 @@ internal static class ZombieSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmSynchronizeSide) return false;
 
             var zombieNetworked = __instance.GetNetworked();
             if (zombieNetworked != null)
@@ -373,7 +373,7 @@ internal static class ZombieSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
                 return false;
 
             var zombieNetworked = __instance.GetNetworked();
@@ -407,8 +407,11 @@ internal static class ZombieSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
-            if (__instance.mZombieType.IsGravestoneOrTarget()) return false;
+            if (!VersusState.AmSynchronizeSide)
+                return false;
+
+            if (__instance.mZombieType.IsGravestoneOrTarget())
+                return false;
 
             bool reallyDead = __instance.mBodyHealth <= 1800;
             if (reallyDead)
@@ -443,7 +446,7 @@ internal static class ZombieSyncPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmSynchronizeSide) return false;
 
             var zombieNetworked = __instance.GetNetworked();
             if (zombieNetworked != null)
@@ -475,7 +478,7 @@ internal static class ZombieSyncPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 if (__instance.mRow != __state.Row)
                 {

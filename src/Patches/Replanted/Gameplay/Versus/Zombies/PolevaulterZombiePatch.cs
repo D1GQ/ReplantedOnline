@@ -21,7 +21,7 @@ internal static class PolevaulterZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 __result = null;
             }

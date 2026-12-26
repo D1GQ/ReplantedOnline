@@ -37,14 +37,52 @@ public static class VersusState
     public static bool AmSpectator => ReplantedClientData.LocalClient?.Team == PlayerTeam.Spectators;
 
     /// <summary>
+    /// Determines if the local player is currently on the team that needs to Synchronize.
+    /// </summary>
+    public static bool AmSynchronizeSide
+    {
+        get
+        {
+            if (ReplantedLobby.IsOffline())
+            {
+                return true;
+            }
+
+            return AmPlantSide;
+        }
+    }
+
+    /// <summary>
     /// Gets the Steam ID of the player currently assigned to the plant team.
     /// </summary>
-    public static ID PlantClientId => ReplantedClientData.GetPlantClient()?.ClientId ?? 0;
+    public static ID PlantClientId
+    {
+        get
+        {
+            if (ReplantedLobby.IsOffline())
+            {
+                return ReplantedLobby.NetworkTransport!.LocalClientId;
+            }
+
+            return ReplantedClientData.GetPlantClient()?.ClientId ?? 0;
+        }
+    }
 
     /// <summary>
     /// Gets the Steam ID of the player currently assigned to the zombie team.
     /// </summary>
-    public static ID ZombieClientId => ReplantedClientData.GetZombieClient()?.ClientId ?? 0;
+    public static ID ZombieClientId
+    {
+        get
+        {
+            if (ReplantedLobby.IsOffline())
+            {
+                return ReplantedLobby.NetworkTransport!.LocalClientId;
+            }
+
+            return ReplantedClientData.GetZombieClient()?.ClientId ?? 0;
+        }
+    }
 
     /// <summary>
     /// Gets the current gamemode type.

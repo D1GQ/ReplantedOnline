@@ -18,7 +18,7 @@ internal static class LawnMowerSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmSynchronizeSide) return false;
             if (theZombie.mZombieType.IsGravestoneOrTarget()) return false;
 
             NetworkManager.Rpc<LawnMowerAnimationRpc>.Singleton.Send(__instance);

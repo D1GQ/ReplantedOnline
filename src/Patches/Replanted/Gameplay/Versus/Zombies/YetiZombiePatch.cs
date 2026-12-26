@@ -70,7 +70,7 @@ internal static class YetiZombiePatch
         if (ReplantedLobby.AmInLobby())
         {
             // Make Chomper do overtime damage to yeti.
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 if (__instance.mState != PlantState.ChomperBiting)
                     return true;
@@ -105,7 +105,7 @@ internal static class YetiZombiePatch
             // Make Tanglekelp act like every other insta on Yeti
             if (__instance.mBodyHealth > 1800)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     __instance.TakeDamage(1800, DamageFlags.HitsShieldAndBody);
                 }

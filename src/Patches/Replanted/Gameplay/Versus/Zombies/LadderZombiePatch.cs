@@ -22,7 +22,7 @@ internal static class LadderZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 var zombieNetworked = __instance.GetNetworked();
                 if (zombieNetworked != null)

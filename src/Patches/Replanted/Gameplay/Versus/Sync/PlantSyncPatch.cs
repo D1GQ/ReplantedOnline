@@ -17,7 +17,7 @@ internal static class PlantSyncPatch
         // Check if we're in an online multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 var plantNetworked = __instance.GetNetworked();
                 if (plantNetworked != null)
@@ -48,7 +48,7 @@ internal static class PlantSyncPatch
         // Check if we're in an online multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 var plantNetworked = __instance.GetNetworked();
                 if (plantNetworked != null)
@@ -82,7 +82,7 @@ internal static class PlantSyncPatch
             var plantNetworked = __instance.GetNetworked();
             if (plantNetworked != null)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     var @event = ReplantedOnlineApi.EventManager.PlantDieEvent.Handle(new(plantNetworked));
                     if (@event.Cancel)
@@ -119,7 +119,7 @@ internal static class PlantSyncPatch
         // Only handle network synchronization if we're in a multiplayer lobby
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide) return false;
+            if (!VersusState.AmSynchronizeSide) return false;
 
             var plantNetworked = __instance.GetNetworked();
             if (plantNetworked != null)

@@ -68,8 +68,8 @@ internal static class ReplantedLobby
                 ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Network transport set to Direct IP");
                 break;
             default:
-                ReplantedOnlineMod.Logger.Warning(typeof(ReplantedLobby), $"Invalid transport mode: {mode}, defaulting to Steam");
-                NetworkTransport = new SteamTransport();
+                NetworkTransport = new OfflineTransport();
+                ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Network transport set to Offline");
                 break;
         }
 
@@ -432,6 +432,18 @@ internal static class ReplantedLobby
     /// </summary>
     /// <returns>True if the player is in a lobby, false otherwise.</returns>
     internal static bool AmInLobby() => LobbyData != null;
+
+    /// <summary>
+    /// Checks if the player is currently in a online lobby.
+    /// </summary>
+    /// <returns>True if the player is in a online lobby, false otherwise.</returns>
+    internal static bool AmInOnlineLobby() => !IsOffline() && LobbyData != null;
+
+    /// <summary>
+    /// Checks if the player is currently offline.
+    /// </summary>
+    /// <returns>True if the transport mode is <see cref="TransportMode.Offline"/>, false otherwise.</returns>
+    internal static bool IsOffline() => TransportMode == TransportMode.Offline;
 
     /// <summary>
     /// Checks if the local player is the host of the current lobby.

@@ -114,13 +114,16 @@ internal static class BoardPatch
                 return false;
             }
 
-            if (theCoinType == CoinType.Sun && (VersusState.AmZombieSide || VersusState.AmSpectator))
+            if (!ReplantedLobby.IsOffline())
             {
-                return false; // Don't allow sun to spawn 
-            }
-            else if (theCoinType == CoinType.Brain && (VersusState.AmPlantSide || VersusState.AmSpectator))
-            {
-                return false; // Don't allow brain to spawn 
+                if (theCoinType == CoinType.Sun && (VersusState.AmZombieSide || VersusState.AmSpectator))
+                {
+                    return false; // Don't allow sun to spawn 
+                }
+                else if (theCoinType == CoinType.Brain && (VersusState.AmPlantSide || VersusState.AmSpectator))
+                {
+                    return false; // Don't allow brain to spawn 
+                }
             }
         }
 

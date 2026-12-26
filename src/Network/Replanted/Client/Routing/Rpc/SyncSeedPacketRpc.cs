@@ -17,9 +17,13 @@ internal sealed class SyncSeedPacketRpc : IRpcMessage<SeedType>
     /// <inheritdoc/>
     public void Send(SeedType seedType)
     {
+        var seedPacket = Instances.GameplayActivity.Board.SeedBanks.LocalItem().SeedPackets.First(packet => packet.mPacketType == seedType);
+        if (seedPacket == null)
+            return;
+
         var packetWriter = PacketWriter.Get();
         packetWriter.WriteEnum(seedType);
-        packetWriter.WritePackedInt(Instances.GameplayActivity.Board.SeedBanks.LocalItem().SeedPackets.First(packet => packet.mPacketType == seedType).Index);
+        packetWriter.WritePackedInt(seedPacket.Index);
         NetworkManager.Packet<RpcPacket>.Singleton.Send(RpcType.SyncSeedPacket, packetWriter);
         packetWriter.Recycle();
     }

@@ -18,5 +18,7 @@ internal enum TransportMode
     /// <summary>
     /// Uses direct IP connections for communication.
     /// </summary>
-    DirectIp
+    DirectIp,
+
+    Offline
 }

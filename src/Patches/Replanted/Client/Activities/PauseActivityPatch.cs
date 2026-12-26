@@ -17,7 +17,7 @@ internal static class PauseActivityPatch
     [HarmonyPrefix]
     private static bool Bulk_Pause_Prefix()
     {
-        if (ReplantedLobby.AmInLobby())
+        if (ReplantedLobby.AmInOnlineLobby())
         {
             // This prevents the game from being paused in multiplayer contexts
             return false;

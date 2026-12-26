@@ -21,7 +21,7 @@ internal static class BobsledZombiePatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
                 return false;
         }
 
@@ -33,12 +33,15 @@ internal static class BobsledZombiePatch
     [HarmonyPrefix]
     private static bool Board_AddZombieInRow_Prefix(ZombieType theZombieType, int theRow, ref Zombie __result)
     {
-        if (VersusState.AmPlantSide)
+        if (ReplantedLobby.AmInLobby())
         {
-            if (theZombieType == ZombieType.Bobsled)
+            if (VersusState.AmSynchronizeSide)
             {
-                __result = SeedPacketDefinitions.SpawnZombie(theZombieType, 0, theRow, SpawnType.Background, true).Zombie;
-                throw new SilentPatchException();
+                if (theZombieType == ZombieType.Bobsled)
+                {
+                    __result = SeedPacketDefinitions.SpawnZombie(theZombieType, 0, theRow, SpawnType.Background, true).Zombie;
+                    throw new SilentPatchException();
+                }
             }
         }
 

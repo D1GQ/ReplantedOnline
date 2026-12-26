@@ -3,6 +3,7 @@ using Il2CppReloaded.Gameplay;
 using Il2CppReloaded.Services;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
+using ReplantedOnline.Network.Replanted.Client;
 
 namespace ReplantedOnline.Modules.Replanted.Versus.Arenas;
 
@@ -46,7 +47,7 @@ internal sealed class PoolNightArena : PoolArena
     {
         base.UpdateArena(versusMode);
 
-        if (!VersusState.AmPlantSide)
+        if (VersusState.AmZombieSide || ReplantedLobby.IsOffline())
         {
             // Make fog transparent
             foreach (var row in versusMode.m_board.mApp.BackgroundController.m_fogController.m_rows)

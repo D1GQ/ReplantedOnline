@@ -31,7 +31,7 @@ internal static class SeedChooserSyncPatch
             NetworkManager.Rpc<ChooseSeedRpc>.Singleton.Send(theChosenSeed);
             __instance.ClickedSeedInChooserOriginal(theChosenSeed, playerIndex);
 
-            if (ReplantedOnlineMod.ModInfo.DEBUG)
+            if (ReplantedOnlineMod.ModInfo.DEBUG && !ReplantedLobby.IsOffline())
             {
                 if (ReplantedLobby.GetLobbyClientCount() == 1)
                 {

@@ -5,6 +5,7 @@ using MelonLoader;
 using ReplantedOnline.Enums.Modded;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Patches.Replanted.Client.UI;
 using ReplantedOnline.Patches.Steam;
 
 namespace ReplantedOnline.Managers.Modded;
@@ -49,7 +50,11 @@ internal static class BloomEngineManager
                 "$MOD_CONFIG_TRANSPORT_MODE_DESCRIPTION",
                 TransportMode.Steam
             );
-            TransportModeConfig.WithOnValueApplied(ReplantedLobby.SetTransportMode);
+            TransportModeConfig.WithOnValueApplied(mode =>
+            {
+                ReplantedLobby.SetTransportMode(mode);
+                StartMultiplayerButtonPatch.UpdateUi();
+            });
 
             AppServerConfig = ConfigService.CreateEnum(
                 "$MOD_CONFIG_APP_SERVER",

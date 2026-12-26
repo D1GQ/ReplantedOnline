@@ -29,7 +29,7 @@ internal static class GargantuarZombiePatch
         if (ReplantedLobby.AmInLobby())
         {
             // Stop gargantuar from going into throwing phase
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 __instance.mHasObject = false;
             }
@@ -45,7 +45,7 @@ internal static class GargantuarZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 var zombieNetworked = __instance.GetNetworked();
                 if (zombieNetworked != null)
@@ -89,7 +89,7 @@ internal static class GargantuarZombiePatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 // Make imp jump out when too close to throw
                 if (!__instance.ZombieNotWalking() && __instance.mHasObject && __instance.mZombiePhase == ZombiePhase.ZombieNormal)
@@ -173,7 +173,7 @@ internal static class GargantuarZombiePatch
             // Make Tanglekelp act like every other insta on Gargantuar
             if (__instance.mBodyHealth > 1800)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     __instance.TakeDamage(1800, DamageFlags.HitsShieldAndBody);
                 }

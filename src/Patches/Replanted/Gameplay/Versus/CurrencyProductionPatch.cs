@@ -33,7 +33,7 @@ internal static class CurrencyProductionPatch
             if (!__instance.MakesSun())
                 return;
 
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmPlantSide || ReplantedLobby.IsOffline())
             {
                 if (__instance.mLaunchCounter <= 1)
                 {
@@ -68,7 +68,7 @@ internal static class CurrencyProductionPatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmZombieSide)
+            if (VersusState.AmZombieSide || ReplantedLobby.IsOffline())
             {
                 if (__instance.mZombiePhase == ZombiePhase.ZombieNormal)
                 {

@@ -11,7 +11,7 @@ internal static class InputServicePatch
     [HarmonyPrefix]
     private static bool InputService_BeginListeningForGuestInputDevice_Prefix()
     {
-        if (ReplantedLobby.AmInLobby())
+        if (ReplantedLobby.AmInOnlineLobby())
         {
             // Prevent second local player from being detected
             return false;

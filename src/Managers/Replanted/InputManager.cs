@@ -2,6 +2,7 @@
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Versus;
+using ReplantedOnline.Network.Replanted.Client;
 using UnityEngine.InputSystem;
 
 namespace ReplantedOnline.Managers.Replanted;
@@ -16,6 +17,9 @@ internal static class InputManager
     /// </summary>
     internal static void SetPlayerInput(PlayerTeam team)
     {
+        if (ReplantedLobby.IsOffline())
+            return;
+
         ResetPlayerInput();
 
         var versusData = Instances.VersusDataModel;
@@ -44,6 +48,9 @@ internal static class InputManager
     /// </summary>
     internal static void ResetPlayerInput()
     {
+        if (ReplantedLobby.IsOffline())
+            return;
+
         Instances.VersusDataModel?.m_player1Model?.m_isZombiesModel?.Value = false;
         Instances.VersusDataModel?.m_player1Model?.m_isPlantsModel?.Value = false;
         Instances.GameplayActivity?.VersusMode?.ZombiePlayerIndex = ReplantedOnlineMod.Constants.Reloaded.DEFAULT_PLAYER_INDEX;
@@ -84,29 +91,39 @@ internal static class InputManager
     /// </summary>
     internal static void Update()
     {
-        if (VersusState.AmPlantSide)
-        {
-            if (VersusState.IsInGameplay)
-            {
-                // Add shovel keybinds for keyboard and mouse
-                if (Instances.GameplayActivity.InputService.CurrentControlType == ControlType.MKB)
-                {
-                    if (Keyboard.current.backquoteKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame)
-                    {
-                        if (!Instances.GameplayDataProvider.m_boardToolsModel.m_shovelModel.IsSelected)
-                        {
-                            Instances.GameplayDataProvider.m_boardToolsModel.SetSelected(
-                                Instances.GameplayDataProvider.m_boardToolsModel.m_shovelModel,
-                                ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
+        if (!VersusState.IsInGameplay)
+            return;
 
-                            // Add double audio like base game
-                            Instances.GameplayActivity.m_audioService.PlaySample(Il2CppReloaded.Constants.Sound.SOUND_SHOVEL);
-                        }
-                        else
-                        {
-                            Instances.GameplayDataProvider.m_boardToolsModel.ClearSelected(
-                                ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX);
-                        }
+        int playerIndex = ReplantedOnlineMod.Constants.Reloaded.DEFAULT_PLAYER_INDEX;
+        if (ReplantedClientData.LocalClient!.Team == PlayerTeam.Plants)
+        {
+            playerIndex = ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX;
+        }
+        else if (ReplantedClientData.LocalClient!.Team == PlayerTeam.Zombies)
+        {
+            playerIndex = ReplantedOnlineMod.Constants.Reloaded.OPPONENT_PLAYER_INDEX;
+        }
+
+        if (playerIndex != ReplantedOnlineMod.Constants.Reloaded.DEFAULT_PLAYER_INDEX)
+        {
+            // Add shovel keybinds for keyboard and mouse
+            if (Instances.GameplayActivity.InputService.CurrentControlType == ControlType.MKB)
+            {
+                if (Keyboard.current.backquoteKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame)
+                {
+                    if (!Instances.GameplayDataProvider.m_boardToolsModel.m_shovelModel.IsSelected)
+                    {
+                        Instances.GameplayDataProvider.m_boardToolsModel.SetSelected(
+                            Instances.GameplayDataProvider.m_boardToolsModel.m_shovelModel,
+                            playerIndex);
+
+                        // Add double audio like base game
+                        Instances.GameplayActivity.m_audioService.PlaySample(Il2CppReloaded.Constants.Sound.SOUND_SHOVEL);
+                    }
+                    else
+                    {
+                        Instances.GameplayDataProvider.m_boardToolsModel.ClearSelected(
+                            playerIndex);
                     }
                 }
             }

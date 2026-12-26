@@ -55,6 +55,12 @@ internal sealed class CustomGamemode : IVersusGamemode
         PvZRUtils.ClearAllSeedsInAllSeedBacks();
         ReplantedClientData.LocalClient?.Ready.Value = true;
 
+        if (ReplantedLobby.IsOffline())
+        {
+            SetupTurnOrder();
+            yield break;
+        }
+
         if (ReplantedOnlineMod.ModInfo.DEBUG && ReplantedLobby.GetLobbyClientCount() == 1)
         {
             if (VersusState.AmPlantSide)

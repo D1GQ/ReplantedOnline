@@ -16,7 +16,7 @@ internal static class CatapultZombiePatchPatch
         if (ReplantedLobby.AmInLobby())
         {
             // Catapult phases are handled by ZombieNetworked.cs for non plant client
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 var zombieNetworked = __instance.GetNetworked();
                 if (zombieNetworked != null)
@@ -40,7 +40,7 @@ internal static class CatapultZombiePatchPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 __instance.mSummonCounter = __state;
             }

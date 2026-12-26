@@ -18,7 +18,7 @@ internal static class SquashPlantPatch
         if (ReplantedLobby.AmInLobby())
         {
             // If player is NOT on plant side
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 return false;
             }

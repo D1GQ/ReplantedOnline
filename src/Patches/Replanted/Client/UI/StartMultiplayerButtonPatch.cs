@@ -13,22 +13,74 @@ namespace ReplantedOnline.Patches.Replanted.Client.UI;
 [HarmonyPatch]
 internal static class StartMultiplayerButtonPatch
 {
+    private static StartMultiplayerButton? _startVsButton;
+    private static StartMultiplayerButton? _startCoopButton;
+
+    internal static void UpdateUi()
+    {
+        if (ReplantedLobby.TransportMode != TransportMode.Offline)
+        {
+            if (_startVsButton != null)
+            {
+                var vsTexts = _startVsButton.GetComponentsInChildren<TextMeshProUGUI>(true);
+
+                // Update all text elements to say "Join"
+                foreach (var textComp in vsTexts)
+                {
+                    textComp.SetTextLocalizer("$BUTTON_JOIN");
+                }
+            }
+
+            if (_startCoopButton != null)
+            {
+                var coopTexts = _startCoopButton.GetComponentsInChildren<TextMeshProUGUI>(true);
+
+                // Update all text elements to say "Host"
+                foreach (var textComp in coopTexts)
+                {
+                    textComp.SetTextLocalizer("$BUTTON_HOST");
+                }
+
+            }
+        }
+        else
+        {
+            if (_startVsButton != null)
+            {
+                var vsTexts = _startVsButton.GetComponentsInChildren<TextMeshProUGUI>(true);
+
+                // Update all text elements to say "Join"
+                foreach (var textComp in vsTexts)
+                {
+                    textComp.SetTextLocalizer("$GENERAL_UI_VERSUS");
+                }
+            }
+
+            if (_startCoopButton != null)
+            {
+                var coopTexts = _startCoopButton.GetComponentsInChildren<TextMeshProUGUI>(true);
+
+                // Update all text elements to say "Host"
+                foreach (var textComp in coopTexts)
+                {
+                    textComp.SetTextLocalizer("$GENERAL_UI_COOP");
+                }
+
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(StartMultiplayerButton), nameof(StartMultiplayerButton.Awake))]
     [HarmonyPrefix]
     private static void StartMultiplayerButton_Awake_Postfix(StartMultiplayerButton __instance)
     {
         // Get references to button and text components
         var button = __instance.GetComponentInChildren<Button>(true);
-        var texts = __instance.GetComponentsInChildren<TextMeshProUGUI>(true);
 
         // Check if this is the "VS Button" (Join button) or Host button
         if (__instance.gameObject.name == "CoopVS_VS_Button")
         {
-            // Update all text elements to say "Join"
-            foreach (var textComp in texts)
-            {
-                textComp.SetTextLocalizer("$BUTTON_JOIN");
-            }
+            _startVsButton = __instance;
 
             // Set up button click handler
             if (button != null)
@@ -42,11 +94,7 @@ internal static class StartMultiplayerButtonPatch
         }
         else
         {
-            // Update all text elements to say "Host"
-            foreach (var textComp in texts)
-            {
-                textComp.SetTextLocalizer("$BUTTON_HOST");
-            }
+            _startCoopButton = __instance;
 
             // Set up button click handler
             if (button != null)
@@ -58,6 +106,8 @@ internal static class StartMultiplayerButtonPatch
                 }));
             }
         }
+
+        UpdateUi();
     }
 
     [HarmonyPatch(typeof(StartMultiplayerButton), nameof(StartMultiplayerButton._onButtonClicked))]
@@ -68,6 +118,23 @@ internal static class StartMultiplayerButtonPatch
         {
             CustomPopupPanel.ShowLocalized("$POPUP_HEADER_UNAUTHORIZED_MOD", "$POPUP_UNAUTHORIZED_MOD_DETECTED", mod.Info.Name, mod.Info.Version);
             return false;
+        }
+
+        if (ReplantedLobby.TransportMode == TransportMode.Offline)
+        {
+            if (__instance.gameObject.name == "CoopVS_VS_Button")
+            {
+                if (!__instance.m_boolModel.Value)
+                {
+                    __instance._showBlockerDialog();
+                    return false;
+                }
+
+                ReplantedLobby.CreateLobby();
+                return false;
+            }
+
+            return true;
         }
 
         // Determine if this is the Host button or Join button

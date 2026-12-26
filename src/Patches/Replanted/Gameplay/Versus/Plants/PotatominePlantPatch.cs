@@ -23,7 +23,7 @@ internal static class PotatominePlantPatch
         if (ReplantedLobby.AmInLobby())
         {
             // If player is NOT on the plant side
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 return false;
             }
@@ -46,7 +46,7 @@ internal static class PotatominePlantPatch
             if (plantNetworked == null)
                 return;
 
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 // If the plant found a target zombie
                 if (__result != null)

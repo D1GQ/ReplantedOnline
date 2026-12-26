@@ -15,7 +15,10 @@ internal sealed class RpcPacket : IPacketMessage<RpcType, IPacket?, bool>
     {
         PacketWriter packetWriter = NetworkManager.StartPacket(PacketType.Rpc);
         Message<RpcMessage>.Singleton.Serialize(packetWriter, rpc, payload);
-        ReplantedOnlineMod.Logger.Msg(typeof(NetworkManager), $"Sent RPC: {Enum.GetName(rpc)}");
+        if (!ReplantedLobby.IsOffline())
+        {
+            ReplantedOnlineMod.Logger.Msg(typeof(NetworkManager), $"Sent RPC: {Enum.GetName(rpc)}");
+        }
         NetworkManager.EndPacketAndSend(packetWriter, PacketChannel.Rpc, true, receiveLocally);
     }
 

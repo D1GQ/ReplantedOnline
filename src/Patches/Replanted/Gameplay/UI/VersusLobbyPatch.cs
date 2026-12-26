@@ -43,6 +43,13 @@ internal static class VersusLobbyPatch
         InteractableBlocker = VsSideChooser.transform.Find("Canvas/Layout/Center/Panel/SelectionSets/DisableInteraction")?.gameObject;
         InteractableGamePad = VsSideChooser.transform.Find("Canvas/Layout/Center/Panel/SelectionSets/SelectionSets_SidesChosenNavLayer")?.gameObject;
 
+        if (ReplantedLobby.IsOffline())
+        {
+            SetupHostUI(VsSideChooser);
+            ArenaSelectorPanel.Create(VsSideChooser);
+            return;
+        }
+
         if (ReplantedLobby.AmLobbyHost())
         {
             SetupHostUI(VsSideChooser);
@@ -70,7 +77,11 @@ internal static class VersusLobbyPatch
         panelView.SetVSButton("Random", () => NetworkManager.Rpc<StartGameRpc>.Singleton.Send(VersusGamemodeType.Random));
 
         FixNavigation(panelView);
-        panelView.transform.Find("Canvas/Layout/Center/Panel/ControllerBottom")?.gameObject?.SetActive(false);
+
+        if (!ReplantedLobby.IsOffline())
+        {
+            panelView.transform.Find("Canvas/Layout/Center/Panel/ControllerBottom")?.gameObject?.SetActive(false);
+        }
     }
 
     private static void SetupClientUI(PanelView panelView)

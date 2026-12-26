@@ -4,6 +4,7 @@ using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
+using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Patches.Replanted.Gameplay.UI;
 using ReplantedOnline.Structs.Replanted;
 using ReplantedOnline.Utilities.Modded;
@@ -76,11 +77,14 @@ internal sealed class RandomGamemode : IVersusGamemode
         }
 
         // Set opponent seeds to hide, which will be revealed once SyncSeedPacketRpc.cs is received
-        for (int i = 0; i < Instances.GameplayActivity.Board.SeedBanks.OpponentItem().SeedPackets.Count; i++)
+        if (!ReplantedLobby.IsOffline())
         {
-            SeedPacket seedPacket = Instances.GameplayActivity.Board.SeedBanks.OpponentItem().SeedPackets[i];
-            seedPacket.mActive = false;
-            seedPacket.PacketType = CustomSeedType.HiddenSeedPacket;
+            for (int i = 0; i < Instances.GameplayActivity.Board.SeedBanks.OpponentItem().SeedPackets.Count; i++)
+            {
+                SeedPacket seedPacket = Instances.GameplayActivity.Board.SeedBanks.OpponentItem().SeedPackets[i];
+                seedPacket.mActive = false;
+                seedPacket.PacketType = CustomSeedType.HiddenSeedPacket;
+            }
         }
     }
 

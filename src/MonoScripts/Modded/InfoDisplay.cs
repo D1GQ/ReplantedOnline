@@ -75,7 +75,7 @@ internal sealed class InfoDisplay : MonoBehaviour
                 Color.black
             );
 
-            if (ReplantedLobby.AmInLobby() && NetworkManager.NetworkHeartbeat != null)
+            if (ReplantedLobby.AmInOnlineLobby() && NetworkManager.NetworkHeartbeat != null)
             {
                 int estimatedPing = NetworkManager.NetworkHeartbeat.GetEstimatedPing();
                 string ping = $"Ping: {estimatedPing}ms";

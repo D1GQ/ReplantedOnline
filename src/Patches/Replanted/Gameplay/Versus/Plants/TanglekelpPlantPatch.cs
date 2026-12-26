@@ -22,7 +22,7 @@ internal static class TanglekelpPlantPatch
             var plantNetworked = __instance.GetNetworked();
             if (plantNetworked != null)
             {
-                if (VersusState.AmPlantSide)
+                if (VersusState.AmSynchronizeSide)
                 {
                     Zombie? targetZombie = null;
                     foreach (var zombie in __instance.mBoard.GetZombies())

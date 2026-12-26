@@ -18,7 +18,7 @@ internal static class UmbrellaPlantPatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 var plantNetworked = __instance.GetNetworked();
                 if (plantNetworked != null)
@@ -44,7 +44,7 @@ internal static class UmbrellaPlantPatch
     {
         if (ReplantedLobby.AmInLobby())
         {
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 if (__result != null && __result.mState == PlantState.Notready)
                 {

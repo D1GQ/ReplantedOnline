@@ -21,7 +21,7 @@ internal static class DolphinRiderZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 if (__result != null)
                 {

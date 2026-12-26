@@ -48,10 +48,8 @@ internal static class VersusLobbyManager
                 case TransportMode.DirectIp:
                     return LocalizationManager.GetLocalization("$PANEL_DIRECT_IP_LOBBY");
                 default:
-                    break;
+                    return string.Empty;
             }
-
-            return string.Empty;
         }
     }
     private static bool CopyingLobbyCode = false;
@@ -73,6 +71,9 @@ internal static class VersusLobbyManager
     /// <param name="vsPanelView">The root panel view containing the versus mode UI elements</param>
     internal static void SetTextComps(PanelView vsPanelView)
     {
+        if (ReplantedLobby.IsOffline())
+            return;
+
         if (IsUIReady())
             return;
 
@@ -133,6 +134,9 @@ internal static class VersusLobbyManager
     /// </summary>
     internal static void UpdateSideVisuals()
     {
+        if (ReplantedLobby.IsOffline())
+            return;
+
         // Clear all text fields before assignment
         ResetAllText();
         SetNamesFromTeams();

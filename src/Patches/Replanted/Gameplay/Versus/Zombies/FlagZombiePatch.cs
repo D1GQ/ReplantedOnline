@@ -22,7 +22,7 @@ internal static class FlagZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmZombieSide)
+            if (VersusState.AmZombieSide || ReplantedLobby.IsOffline())
             {
                 SpawnZombieWave();
             }

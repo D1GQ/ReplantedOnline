@@ -32,7 +32,7 @@ internal static class JackInTheBoxZombiePatch
 
         if (ReplantedLobby.AmInLobby())
         {
-            if (VersusState.AmPlantSide)
+            if (VersusState.AmSynchronizeSide)
             {
                 // From Versus Mode Console:
                 // When Jack in the Box comes in contact with any plant have him immediately detonate

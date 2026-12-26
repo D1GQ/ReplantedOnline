@@ -18,7 +18,7 @@ internal static class ChomperPlantPatch
         if (ReplantedLobby.AmInLobby())
         {
             // If player is NOT on the plant side
-            if (!VersusState.AmPlantSide)
+            if (!VersusState.AmSynchronizeSide)
             {
                 // The chomper animations will be handled by PlantNetworked.cs
                 return false;
