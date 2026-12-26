@@ -160,18 +160,18 @@ internal static class ReplantedLobby
     /// </summary>
     internal static void CreateLobby()
     {
-        NetworkTransport!.CreateLobby(MAX_LOBBY_SIZE);
+        NetworkTransport!.Matchmaking.CreateLobby(MAX_LOBBY_SIZE);
         Transitions.SetLoading();
     }
 
     /// <summary>
     /// Joins an existing lobby.
     /// </summary>
-    internal static void JoinLobby(ID lobbyId)
+    internal static void JoinLobby(ILobbyMatchmaking.LobbyQuery lobbyQuery)
     {
-        NetworkTransport!.JoinLobby(lobbyId);
+        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joining lobby: {lobbyQuery.Value}");
+        NetworkTransport!.Matchmaking.JoinLobby(lobbyQuery);
         Transitions.SetLoading();
-        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joining lobby: {lobbyId}");
     }
 
     /// <summary>
@@ -222,7 +222,7 @@ internal static class ReplantedLobby
             callback?.Invoke();
         });
         LobbyData = null;
-        NetworkTransport!.LeaveLobby(lobbyId);
+        NetworkTransport!.Matchmaking.LeaveLobby(lobbyId);
         DiscordManager.OnLeftLobby();
         ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Successfully left lobby");
     }

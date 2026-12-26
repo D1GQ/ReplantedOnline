@@ -1,13 +1,10 @@
 ﻿using Il2CppSteamworks;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Interfaces.Network;
-using ReplantedOnline.Modules.Replanted;
-using ReplantedOnline.Modules.Replanted.Panel;
-using ReplantedOnline.MonoScripts.Unity;
+using ReplantedOnline.Network.Replanted.Client.Routing.Matchmaking;
 using ReplantedOnline.Network.Replanted.Serialization;
 using ReplantedOnline.Network.Replanted.Server;
 using ReplantedOnline.Structs.Network;
-using ReplantedOnline.Utilities.MelonLoader;
 
 namespace ReplantedOnline.Network.Replanted.Client.Routing.Transport;
 
@@ -17,30 +14,23 @@ namespace ReplantedOnline.Network.Replanted.Client.Routing.Transport;
 /// </summary>
 internal sealed class ReplantedTransport : INetworkTransport
 {
-    /// <summary>
-    /// Whether this transport should advertise hosted lobbies on the LAN.
-    /// Set at construction time; controls default behavior of <see cref="CreateLobby(int)"/>.
-    /// </summary>
-    internal bool BroadcastOnLan { get; }
-
-    /// <summary>
-    /// Creates a new transport.
-    /// </summary>
     internal ReplantedTransport(bool enableBroadcast)
     {
         BroadcastOnLan = enableBroadcast;
         ReplantedServer.Server = new ReplantedServer(enableBroadcast);
+        Matchmaking = new ReplantedLobbyMatchmaking(this);
     }
 
-    private bool _isJoining;
-    private bool _hasJoined;
+    /// <summary>
+    /// Whether this transport should advertise hosted lobbies on the LAN.
+    /// </summary>
+    internal bool BroadcastOnLan { get; }
+
+    public ILobbyMatchmaking Matchmaking { get; }
 
     public ID LocalClientId => ReplantedServer.Server.LocalMemberId;
 
     public void Tick(float deltaTime) { }
-
-    // ... JoinFirstLanLobby, JoinDirectAsync, ShowDisconnectPopup, and all
-    //     P2P/Lobby/Member methods unchanged from your current version ...
 
     // ===== P2P Packet Methods =====
     public bool IsP2PPacketAvailable(out uint msgSize, PacketChannel channel = PacketChannel.Main)
@@ -148,37 +138,7 @@ internal sealed class ReplantedTransport : INetworkTransport
         return false;
     }
 
-    // ===== Lobby Lifecycle Methods =====
-
-    public void CreateLobby(int maxPlayers)
-    {
-        ReplantedServer.StartHost(maxPlayers, BroadcastOnLan);
-    }
-
-    public void JoinLobby(ID lobbyId)
-    {
-        var broadcast = ReplantedServer.Server.ServerBroadcast;
-        if (broadcast == null)
-        {
-            ReplantedOnlineMod.Logger.Error(typeof(ReplantedTransport), "Cannot join by lobby ID: LAN broadcast is disabled.");
-            return;
-        }
-
-        var serverData = broadcast.GetDiscoveredServer(lobbyId);
-        if (serverData != null)
-        {
-            ReplantedServer.StartClient(ConnectionMode.LanClient);
-            _ = ReplantedServer.Server.JoinServer(serverData);
-        }
-    }
-
-    public void LeaveLobby(ID lobbyId)
-    {
-        _hasJoined = false;
-        _isJoining = false;
-        ReplantedServer.Leave();
-    }
-
+    // ===== Lobby Settings Methods =====
     public bool SetLobbyJoinable(ID lobbyId, bool lobbyJoinable)
     {
         if (!ReplantedServer.Server.IsHost) return false;
@@ -192,97 +152,7 @@ internal sealed class ReplantedTransport : INetworkTransport
 
     public void Dispose()
     {
-        _hasJoined = false;
-        _isJoining = false;
-        ReplantedServer.Leave();
+        Matchmaking.LeaveLobby(ID.Null);
         ReplantedServer.Server.Dispose();
-    }
-
-    // ---- JoinFirstLanLobby / JoinDirectAsync (unchanged, kept for context) ----
-
-    public async Task JoinFirstLanLobby()
-    {
-        if (_isJoining || _hasJoined) return;
-        Transitions.SetLoading();
-        try
-        {
-            _isJoining = true;
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedTransport), "Searching for lobbies...");
-
-            var broadcast = ReplantedServer.Server.ServerBroadcast;
-            if (broadcast == null)
-            {
-                ReplantedOnlineMod.Logger.Error(typeof(ReplantedTransport), "LAN broadcast is disabled on this transport instance.");
-                _isJoining = false;
-                ShowDisconnectPopup("$POPUP_NO_LAN_LOBBIES_FOUND");
-                return;
-            }
-
-            var serverData = await broadcast.DiscoverFirstLobby();
-            if (serverData == null)
-            {
-                ReplantedOnlineMod.Logger.Msg(typeof(ReplantedTransport), "No lobbies found");
-                _isJoining = false;
-                ShowDisconnectPopup("$POPUP_NO_LAN_LOBBIES_FOUND");
-                return;
-            }
-
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedTransport), $"Found lobby: {serverData.GetServerName()}");
-            JoinLobby(serverData.LobbyId);
-            _hasJoined = true;
-            _isJoining = false;
-        }
-        catch (Exception ex)
-        {
-            ReplantedOnlineMod.Logger.Error(typeof(ReplantedTransport), $"Error: {ex.Message}");
-            ReplantedServer.AbortClient();
-            _isJoining = false;
-            ShowDisconnectPopup("$POPUP_ERROR_JOINING_LAN_LOBBY");
-        }
-    }
-
-    public async Task JoinDirectAsync(string host, int port)
-    {
-        if (_isJoining || _hasJoined)
-            return;
-
-        Transitions.SetLoading();
-        try
-        {
-            _isJoining = true;
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedTransport), $"Connecting to {host}:{port}...");
-
-            ReplantedServer.StartClient(ConnectionMode.DirectClient);
-            bool ok = await ReplantedServer.Server.JoinServerDirect(host, port);
-
-            if (!ok)
-            {
-                ReplantedOnlineMod.Logger.Msg(typeof(ReplantedTransport), $"Failed to join {host}:{port}");
-                ReplantedServer.AbortClient();
-                _isJoining = false;
-                ShowDisconnectPopup("$POPUP_ERROR_JOINING_IP_LOBBY");
-            }
-
-            _hasJoined = true;
-            _isJoining = false;
-        }
-        catch (Exception ex)
-        {
-            ReplantedOnlineMod.Logger.Error(typeof(ReplantedTransport), $"Error: {ex.Message}");
-            ReplantedServer.AbortClient();
-            _isJoining = false;
-            ShowDisconnectPopup("$POPUP_ERROR_JOINING_IP_LOBBY");
-        }
-    }
-
-    private static void ShowDisconnectPopup(string localizationKey)
-    {
-        MainThreadDispatcher.Execute(() =>
-        {
-            Transitions.ToMainMenu(() =>
-            {
-                CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", localizationKey);
-            });
-        });
     }
 }

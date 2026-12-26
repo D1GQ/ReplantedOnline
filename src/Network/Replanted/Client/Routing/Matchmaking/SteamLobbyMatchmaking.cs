@@ -4,10 +4,10 @@ using Il2CppSteamworks.Data;
 using ReplantedOnline.Api;
 using ReplantedOnline.Enums.Modded;
 using ReplantedOnline.Enums.Network;
+using ReplantedOnline.Interfaces.Network;
 using ReplantedOnline.Managers.Modded;
 using ReplantedOnline.Modules.Replanted;
 using ReplantedOnline.Modules.Replanted.Panel;
-using ReplantedOnline.Network.Discord;
 using ReplantedOnline.Network.Replanted.Client.Routing.Transport;
 using ReplantedOnline.Patches.Steam;
 using ReplantedOnline.Structs.Network;
@@ -16,12 +16,13 @@ using ReplantedOnline.Utilities.MelonLoader;
 using System.Net;
 using System.Text;
 
-namespace ReplantedOnline.Network.Replanted.Client;
+namespace ReplantedOnline.Network.Replanted.Client.Routing.Matchmaking;
 
 /// <summary>
-/// Provides matchmaking functionality for ReplantedOnline.
+/// Steam based implementation of <see cref="ILobbyMatchmaking"/> that creates, joins,
+/// and manages lobbies through the Steam Matchmaking API.
 /// </summary>
-internal static class ReplantedMatchmaking
+internal sealed class SteamLobbyMatchmaking(SteamTransport steamTransport) : ILobbyMatchmaking
 {
     /// <summary>
     /// Character set used for generating game codes. Excludes confusing characters like O/0 and I/1.
@@ -44,12 +45,27 @@ internal static class ReplantedMatchmaking
     internal static readonly int CODE_LENGTH = 6;
 
     /// <summary>
-    /// Attempts to join a Steam lobby using the specified game code.
+    /// Gets the network transport used for lobby communication.
     /// </summary>
-    /// <param name="gameCode">The game code to search for and join.</param>
-    internal static void JoinSteamLobbyByGameCode(string gameCode)
+    public INetworkTransport NetworkTransport { get; } = steamTransport;
+
+    /// <summary>
+    /// Creates a new Steam lobby with the specified maximum number of players.
+    /// </summary>
+    /// <param name="maxPlayers">The maximum number of players allowed in the lobby.</param>
+    public void CreateLobby(int maxPlayers)
     {
-        SteamClientPatch.TrySetTempApp(GetGameCodePostfixType(gameCode));
+        SteamMatchmaking.CreateLobbyAsync(maxPlayers);
+    }
+
+    /// <summary>
+    /// Searches for and joins a Steam lobby matching the supplied game-code query.
+    /// Verifies the game code and compares installed mods against the host's before joining.
+    /// </summary>
+    /// <param name="query">The query containing the game-code key/value used to locate the lobby.</param>
+    public void JoinLobby(ILobbyMatchmaking.LobbyQuery query)
+    {
+        SteamClientPatch.TrySetTempApp(GetGameCodePostfixType(query));
         Transitions.SetLoading();
 
         try
@@ -63,9 +79,9 @@ internal static class ReplantedMatchmaking
                             var lobby = lobbies[0];
 
                             // Double-check the game code
-                            string foundGameCode = lobby.GetData(ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY);
+                            string foundGameCode = lobby.GetData(query.Key);
 
-                            if (foundGameCode == gameCode)
+                            if (foundGameCode == query.Value)
                             {
                                 // Verify mods
                                 ModList mods = ModList.Deserialize(lobby.GetData(ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY));
@@ -75,7 +91,7 @@ internal static class ReplantedMatchmaking
                                     if (missing.Count > 0)
                                     {
                                         var list = string.Join(", ", missing.Select(m => $"{m}"));
-                                        ReplantedOnlineMod.Logger.Warning(typeof(ReplantedMatchmaking), $"Missing mods: {list}");
+                                        ReplantedOnlineMod.Logger.Warning(typeof(SteamLobbyMatchmaking), $"Missing mods: {list}");
                                         Transitions.ToMainMenu(() =>
                                         {
                                             CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_MODS_MISSING", list);
@@ -86,7 +102,7 @@ internal static class ReplantedMatchmaking
                                     if (versionMismatch.Count > 0)
                                     {
                                         var list = string.Join("\n", versionMismatch.Select(m => $"{m.Mod.Name}: v{m.Mod.Version}, Lobby: {m.Other.Version}"));
-                                        ReplantedOnlineMod.Logger.Warning(typeof(ReplantedMatchmaking), $"Mod version mismatch: {list}");
+                                        ReplantedOnlineMod.Logger.Warning(typeof(SteamLobbyMatchmaking), $"Mod version mismatch: {list}");
                                         Transitions.ToMainMenu(() =>
                                         {
                                             CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_MODS_VERSION_MISMATCH", list);
@@ -95,15 +111,15 @@ internal static class ReplantedMatchmaking
                                     }
                                 }
 
-                                ReplantedOnlineMod.Logger.Msg(typeof(ReplantedMatchmaking), $"Found matching lobby: {lobby.Id} with code {gameCode}");
-                                ReplantedLobby.JoinLobby(lobby.Id);
+                                ReplantedOnlineMod.Logger.Msg(typeof(SteamLobbyMatchmaking), $"Found matching lobby: {lobby.Id} with code {query.Value}");
+                                SteamMatchmaking.JoinLobbyAsync(lobby.Id);
                             }
                             else
                             {
-                                ReplantedOnlineMod.Logger.Warning(typeof(ReplantedMatchmaking), $"Game code mismatch. Expected: {gameCode}, Found: {foundGameCode}");
+                                ReplantedOnlineMod.Logger.Warning(typeof(SteamLobbyMatchmaking), $"Game code mismatch. Expected: {query.Value}, Found: {foundGameCode}");
                                 Transitions.ToMainMenu(() =>
                                 {
-                                    CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_LOBBY_NOT_FOUND", gameCode);
+                                    CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_LOBBY_NOT_FOUND", query.Value);
                                 });
                             }
                         }
@@ -111,7 +127,7 @@ internal static class ReplantedMatchmaking
                     case LobbyListResult.Failed:
                         Transitions.ToMainMenu(() =>
                         {
-                            CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_LOBBY_NOT_FOUND", gameCode);
+                            CustomPopupPanel.ShowLocalized("$POPUP_HEADER_DISCONNECTED", "$POPUP_LOBBY_NOT_FOUND", query.Value);
                         });
                         break;
                     case LobbyListResult.Error:
@@ -121,11 +137,11 @@ internal static class ReplantedMatchmaking
                         });
                         break;
                 }
-            }, 500, (ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, gameCode));
+            }, 500, (ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, query.Value));
         }
         catch (Exception ex)
         {
-            ReplantedOnlineMod.Logger.Error(typeof(ReplantedMatchmaking), $"Error starting join Replanted Steam lobby by game code: {ex.Message}");
+            ReplantedOnlineMod.Logger.Error(typeof(SteamLobbyMatchmaking), $"Error starting join Replanted Steam lobby by game code: {ex.Message}");
             Transitions.ToMainMenu();
         }
     }
@@ -140,11 +156,11 @@ internal static class ReplantedMatchmaking
     {
         if (filters.Length > 0)
         {
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedMatchmaking), $"Fetching Replanted Steam lobbies with filters: {string.Join(", ", filters.Select(kvp => kvp.Value))}");
+            ReplantedOnlineMod.Logger.Msg(typeof(SteamLobbyMatchmaking), $"Fetching Replanted Steam lobbies with filters: {string.Join(", ", filters.Select(kvp => kvp.Value))}");
         }
         else
         {
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedMatchmaking), $"Fetching Replanted Steam lobbies");
+            ReplantedOnlineMod.Logger.Msg(typeof(SteamLobbyMatchmaking), $"Fetching Replanted Steam lobbies");
         }
 
         try
@@ -164,73 +180,53 @@ internal static class ReplantedMatchmaking
             {
                 if (task.IsFaulted)
                 {
-                    ReplantedOnlineMod.Logger.Error(typeof(ReplantedMatchmaking), $"Replanted Steam Lobby search failed: {task.Exception}");
+                    ReplantedOnlineMod.Logger.Error(typeof(SteamLobbyMatchmaking), $"Replanted Steam Lobby search failed: {task.Exception}");
                     callback.Invoke(LobbyListResult.Error, null!);
                     return;
                 }
 
                 if (task.Result == null)
                 {
-                    ReplantedOnlineMod.Logger.Msg(typeof(ReplantedMatchmaking), "No Replanted Steam lobbies found");
+                    ReplantedOnlineMod.Logger.Msg(typeof(SteamLobbyMatchmaking), "No Replanted Steam lobbies found");
                     callback.Invoke(LobbyListResult.Failed, []);
                     return;
                 }
 
-                ReplantedOnlineMod.Logger.Msg(typeof(ReplantedMatchmaking), $"Found {task.Result.Length} Replanted Steam lobbies");
+                ReplantedOnlineMod.Logger.Msg(typeof(SteamLobbyMatchmaking), $"Found {task.Result.Length} Replanted Steam lobbies");
                 callback.Invoke(LobbyListResult.Succeed, task.Result.ToArray().ToManagedArray());
             }));
         }
         catch (Exception ex)
         {
-            ReplantedOnlineMod.Logger.Error(typeof(ReplantedMatchmaking), $"Error starting Replanted Steam lobby search: {ex.Message}");
+            ReplantedOnlineMod.Logger.Error(typeof(SteamLobbyMatchmaking), $"Error starting Replanted Steam lobby search: {ex.Message}");
             callback.Invoke(LobbyListResult.Error, null!);
         }
     }
 
     /// <summary>
-    /// Attempts to join an IP-based lobby using the specified host and port.
+    /// Leaves the specified Steam lobby.
     /// </summary>
-    /// <param name="host">The host address of the lobby to join.</param>
-    /// <param name="port">The port number of the lobby to join.</param>
-    internal static void JoinIpLobbyByAddress(string host, int port)
+    /// <param name="lobbyId">The identifier of the lobby to leave. Must wrap a <see cref="SteamId"/>.</param>
+    /// <exception cref="ArgumentException">Thrown when <paramref name="lobbyId"/> is not a Steam ID.</exception>
+    public void LeaveLobby(ID lobbyId)
     {
-        if (ReplantedLobby.NetworkTransport is ReplantedTransport transport)
+        if (lobbyId.TryGetSteamId(out SteamId id))
         {
-            _ = transport.JoinDirectAsync(host, port);
+            SteamMatchmaking.Internal.LeaveLobby(id);
+        }
+        else
+        {
+            throw new ArgumentException("LeaveLobby requires a SteamId");
         }
     }
 
     /// <summary>
-    /// Updates the joinable state of the current lobby.
+    /// Generates a shareable game code for the specified lobby, deterministically seeded from the lobby ID.
     /// </summary>
-    /// <param name="override">Optional override value for the joinable state. If not provided, the joinable state is automatically determined based on whether the game has started.</param>
-    /// <returns>The game code for the lobby.</returns>
-    internal static void UpdateLobbyJoinable(bool? @override = null)
-    {
-        if (!ReplantedLobby.AmInLobby())
-            return;
-
-        if (@override != null)
-        {
-            ReplantedLobby.LobbyData!.LobbyJoinable.Value = @override.Value;
-            ReplantedLobby.NetworkTransport!.SetLobbyJoinable(ReplantedLobby.LobbyData.LobbyId, @override.Value);
-            DiscordManager.SetJoinable(@override.Value);
-            return;
-        }
-
-        bool canJoin = !ReplantedLobby.LobbyData!.HasStarted.Value;
-        ReplantedLobby.LobbyData.LobbyJoinable.Value = canJoin;
-        ReplantedLobby.NetworkTransport!.SetLobbyJoinable(ReplantedLobby.LobbyData.LobbyId, canJoin);
-        DiscordManager.SetJoinable(canJoin);
-    }
-
-    /// <summary>
-    /// Generates a consistent game code based on the lobby ID.
-    /// </summary>
-    /// <param name="lobbyId">The lobby ID to generate a game code for.</param>
-    /// <returns>A 6-character game code consisting of letters, with the last character identifying the application type.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when the lobby ID type is not supported.</exception>
-    internal static string GenerateGameCode(ID lobbyId)
+    /// <param name="lobbyId">The identifier of the lobby to generate a game code for.</param>
+    /// <returns>A game code string that can be used to join the lobby.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the lobby ID type is unsupported.</exception>
+    public string GenerateGameCode(ID lobbyId)
     {
         // Extract a numeric seed from the ID
         ulong seed;
@@ -268,7 +264,7 @@ internal static class ReplantedMatchmaking
         codeBuilder.Append(GetGameCodePostfix(random));
 
         string gameCode = codeBuilder.ToString();
-        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedMatchmaking), $"Generated game code: {gameCode} for lobby {lobbyId}");
+        ReplantedOnlineMod.Logger.Msg(typeof(SteamLobbyMatchmaking), $"Generated game code: {gameCode} for lobby {lobbyId}");
         return gameCode;
     }
 
@@ -290,13 +286,13 @@ internal static class ReplantedMatchmaking
     /// <summary>
     /// Determines the application type from a game code based on its postfix character.
     /// </summary>
-    /// <param name="gameCode">The game code string to analyze.</param>
+    /// <param name="lobbyQuery">The lobby query whose value ends with the game code to analyze.</param>
     /// <returns>The AppIds value corresponding to the game code's postfix, or 0 if no match is found.</returns>
-    internal static AppIds GetGameCodePostfixType(string gameCode)
+    internal static AppIds GetGameCodePostfixType(ILobbyMatchmaking.LobbyQuery lobbyQuery)
     {
         foreach (var character in CODE_REPLANTED_POSTFIX_CHARS)
         {
-            if (gameCode.EndsWith(character))
+            if (lobbyQuery.Value.EndsWith(character))
             {
                 return AppIds.Replanted;
             }
@@ -304,7 +300,7 @@ internal static class ReplantedMatchmaking
 
         foreach (var character in CODE_SPACEWAR_POSTFIX_CHARS)
         {
-            if (gameCode.EndsWith(character))
+            if (lobbyQuery.Value.EndsWith(character))
             {
                 return AppIds.Spacewar;
             }

@@ -11,6 +11,11 @@ namespace ReplantedOnline.Interfaces.Network;
 internal interface INetworkTransport : IDisposable
 {
     /// <summary>
+    /// Gets the Matchmaking assigned to the Transport.
+    /// </summary>
+    ILobbyMatchmaking Matchmaking { get; }
+
+    /// <summary>
     /// Gets the unique identifier assigned to the local client instance.
     /// </summary>
     ID LocalClientId { get; }
@@ -139,24 +144,6 @@ internal interface INetworkTransport : IDisposable
     /// <param name="clientId">The ID of the client to close the session with.</param>
     /// <returns>True if closed successfully, false otherwise.</returns>
     bool CloseP2PSessionWithUser(ID clientId);
-
-    /// <summary>
-    /// Creates a new lobby with the specified maximum number of players.
-    /// </summary>
-    /// <param name="maxPlayers"></param>
-    void CreateLobby(int maxPlayers);
-
-    /// <summary>
-    /// Joins a lobby.
-    /// </summary>
-    /// <param name="lobbyId">The ID of the lobby to join.</param>
-    void JoinLobby(ID lobbyId);
-
-    /// <summary>
-    /// Leaves the current lobby.
-    /// </summary>
-    /// <param name="lobbyId">The ID of the lobby to leave.</param>
-    void LeaveLobby(ID lobbyId);
 
     /// <summary>
     /// Sets whether a lobby is joinable.

@@ -45,7 +45,7 @@ internal sealed class StartGameRpc : IRpcMessage<VersusGamemodeType>
         NetworkManager.Packet<RpcPacket>.Singleton.Send(RpcType.StartGame, packetWriter, true);
         packetWriter.Recycle();
         ReplantedLobby.LobbyData!.HasStarted.Value = true;
-        ReplantedMatchmaking.UpdateLobbyJoinable();
+        ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
     }
 
     /// <inheritdoc/>

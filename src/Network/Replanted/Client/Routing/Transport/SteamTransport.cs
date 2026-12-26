@@ -1,6 +1,7 @@
 ﻿using Il2CppSteamworks;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Interfaces.Network;
+using ReplantedOnline.Network.Replanted.Client.Routing.Matchmaking;
 using ReplantedOnline.Network.Replanted.Serialization;
 using ReplantedOnline.Structs.Network;
 using ReplantedOnline.Utilities.Modded;
@@ -13,6 +14,13 @@ namespace ReplantedOnline.Network.Replanted.Client.Routing.Transport;
 /// </summary>
 internal sealed class SteamTransport : INetworkTransport
 {
+    internal SteamTransport()
+    {
+        Matchmaking = new SteamLobbyMatchmaking(this);
+    }
+
+    public ILobbyMatchmaking Matchmaking { get; }
+
     public ID LocalClientId => SteamUser.Internal.GetSteamID();
 
     public void Tick(float deltaTime)
@@ -201,28 +209,6 @@ internal sealed class SteamTransport : INetworkTransport
         if (clientId.TryGetSteamId(out SteamId id))
             return SteamNetworking.Internal.CloseP2PSessionWithUser(id);
         throw new ArgumentException("CloseP2PSessionWithUser requires a SteamId");
-    }
-
-    // ===== Lobby Lifecycle Methods =====
-    public void CreateLobby(int maxPlayers)
-    {
-        SteamMatchmaking.CreateLobbyAsync(maxPlayers);
-    }
-
-    public void JoinLobby(ID lobbyId)
-    {
-        if (lobbyId.TryGetSteamId(out SteamId id))
-            SteamMatchmaking.JoinLobbyAsync(id);
-        else
-            throw new ArgumentException("JoinLobby requires a SteamId");
-    }
-
-    public void LeaveLobby(ID lobbyId)
-    {
-        if (lobbyId.TryGetSteamId(out SteamId id))
-            SteamMatchmaking.Internal.LeaveLobby(id);
-        else
-            throw new ArgumentException("LeaveLobby requires a SteamId");
     }
 
     public bool SetLobbyJoinable(ID lobbyId, bool lobbyJoinable)

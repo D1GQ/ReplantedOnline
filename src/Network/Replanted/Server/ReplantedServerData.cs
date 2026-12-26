@@ -106,9 +106,6 @@ internal sealed class ReplantedServerData : IDisposable
     internal void SetMods(ModList modList) => Data[MODS_KEY] = modList.Serialize();
     internal ModList GetMods() => Data.TryGetValue(MODS_KEY, out var value) ? ModList.Deserialize(value) : new();
 
-    internal void SetGameCode(string gameCode) => Data[GAME_CODE_KEY] = gameCode;
-    internal string GetGameCode() => Data.TryGetValue(GAME_CODE_KEY, out var value) ? value : string.Empty;
-
     /// <summary>
     /// Resets all server data to default values.
     /// </summary>
@@ -176,7 +173,7 @@ internal sealed class ReplantedServerData : IDisposable
             isJoinable: GetIsJoinable(),
             maxPlayers: GetMaxPlayerCount(),
             mods: GetMods(),
-            gameCode: GetGameCode(),
+            gameCode: string.Empty,
             name: GetServerName()
         );
     }

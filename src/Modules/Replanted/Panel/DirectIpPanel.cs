@@ -5,6 +5,7 @@ using Il2CppTekly.PanelViews;
 using Il2CppTMPro;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Client.Routing.Matchmaking;
 using ReplantedOnline.Utilities.Unity;
 using UnityEngine.UI;
 
@@ -86,7 +87,7 @@ internal static class DirectIpPanel
 
                 string host = raw[..colon];
                 Panel?.gameObject.SetActive(false);
-                ReplantedMatchmaking.JoinIpLobbyByAddress(host, port);
+                ReplantedLobby.JoinLobby(new(ReplantedLobbyMatchmaking.ADDRESS_KEY, $"{host}:{port}"));
             });
         }
 

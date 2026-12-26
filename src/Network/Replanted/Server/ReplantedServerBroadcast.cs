@@ -191,7 +191,7 @@ internal sealed class ReplantedServerBroadcast : IDisposable
                 if (serverData.LobbyId == _server.ServerData.LobbyId) continue;
 
                 var otherMods = serverData.GetMods();
-                if (!ReplantedOnlineApi.ModList.TryCompareMods(otherMods, out _, out _))
+                if (ReplantedOnlineApi.ModList.TryCompareMods(otherMods, out _, out _))
                 {
                     continue;
                 }

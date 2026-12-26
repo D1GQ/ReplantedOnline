@@ -5,6 +5,7 @@ using Il2CppTekly.PanelViews;
 using Il2CppTMPro;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Network.Replanted.Client;
+using ReplantedOnline.Network.Replanted.Client.Routing.Matchmaking;
 using ReplantedOnline.Utilities.Unity;
 using UnityEngine.UI;
 
@@ -43,7 +44,7 @@ internal static class LobbyCodePanel
         InputField = Panel?.transform?.Find("Canvas/Layout/Center/Rename/NameInputField")?.GetComponentInChildren<ReloadedInputField>(true)!;
         if (InputField != null)
         {
-            InputField.characterLimit = ReplantedMatchmaking.CODE_LENGTH;
+            InputField.characterLimit = SteamLobbyMatchmaking.CODE_LENGTH;
             InputField.onValueChanged = null;
         }
 
@@ -72,15 +73,15 @@ internal static class LobbyCodePanel
             {
                 if (InputField != null)
                 {
-                    if (InputField.m_Text.Length == ReplantedMatchmaking.CODE_LENGTH)
+                    if (InputField.m_Text.Length == SteamLobbyMatchmaking.CODE_LENGTH)
                     {
                         Panel?.gameObject.SetActive(false);
                         string gameCode = InputField.m_Text.ToUpper();
-                        ReplantedMatchmaking.JoinSteamLobbyByGameCode(gameCode);
+                        ReplantedLobby.JoinLobby(new(ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, gameCode));
                     }
                     else
                     {
-                        CustomPopupPanel.ShowLocalized("$POPUP_HEADER_ERROR", "$POPUP_LOBBY_CODE_LENGTH", ReplantedMatchmaking.CODE_LENGTH.ToString());
+                        CustomPopupPanel.ShowLocalized("$POPUP_HEADER_ERROR", "$POPUP_LOBBY_CODE_LENGTH", SteamLobbyMatchmaking.CODE_LENGTH.ToString());
                     }
                 }
             });
@@ -124,7 +125,7 @@ internal static class LobbyCodePanel
             if (InputField.text != LastText)
             {
                 string currentText = InputField.text;
-                string cleanValue = new([.. currentText.Where(c => ReplantedMatchmaking.CODE_CHARS.Contains(char.ToUpper(c))).Select(char.ToUpper)]);
+                string cleanValue = new([.. currentText.Where(c => SteamLobbyMatchmaking.CODE_CHARS.Contains(char.ToUpper(c))).Select(char.ToUpper)]);
 
                 InputField?.SetText(cleanValue, false);
                 InputField?.ForceLabelUpdate();

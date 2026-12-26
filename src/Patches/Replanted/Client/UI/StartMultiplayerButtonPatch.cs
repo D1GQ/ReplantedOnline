@@ -4,7 +4,7 @@ using Il2CppTMPro;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Modules.Replanted.Panel;
 using ReplantedOnline.Network.Replanted.Client;
-using ReplantedOnline.Network.Replanted.Client.Routing.Transport;
+using ReplantedOnline.Network.Replanted.Client.Routing.Matchmaking;
 using ReplantedOnline.Utilities.Unity;
 using UnityEngine.UI;
 
@@ -79,10 +79,9 @@ internal static class StartMultiplayerButtonPatch
         else
         {
             // Join button clicked - show the lobby code input panel
-            if (ReplantedLobby.NetworkTransport is ReplantedTransport lanTransport &&
-                ReplantedLobby.TransportMode == TransportMode.Lan)
+            if (ReplantedLobby.TransportMode == TransportMode.Lan)
             {
-                _ = lanTransport.JoinFirstLanLobby();
+                ReplantedLobby.JoinLobby(new(ReplantedLobbyMatchmaking.FIRST_LAN_KEY, "First Lan"));
             }
             else if (ReplantedLobby.TransportMode == TransportMode.Steam)
             {

@@ -222,7 +222,7 @@ internal static class DiscordManager
                 return;
             }
 
-            ReplantedMatchmaking.JoinSteamLobbyByGameCode(secret.GameCode);
+            ReplantedLobby.JoinLobby(new(ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, secret.GameCode));
         });
     }
 

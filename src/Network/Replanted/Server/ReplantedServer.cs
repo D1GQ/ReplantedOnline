@@ -3,7 +3,6 @@ using ReplantedOnline.Api;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.MonoScripts.Unity;
-using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Network.Replanted.Serialization;
 using ReplantedOnline.Structs.Network;
 using ReplantedOnline.Utilities.MelonLoader;
@@ -165,7 +164,6 @@ internal sealed class ReplantedServer : IDisposable
         Server.ServerData.SetPlayerCount(1);
         Server.ServerData.SetIsJoinable(true);
         Server.ServerData.SetMods(ReplantedOnlineApi.ModList);
-        Server.ServerData.SetGameCode(ReplantedMatchmaking.GenerateGameCode(Server.ServerData.LobbyId));
 
         Task.Run(Server.ListenForP2P, Server.P2PCTS.Token);
 

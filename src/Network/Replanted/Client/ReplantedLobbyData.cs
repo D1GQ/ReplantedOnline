@@ -89,7 +89,7 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// <param name="clientId">The unique identifier of the client that joined.</param>
     internal void OnClientJoined(ID clientId)
     {
-        ReplantedMatchmaking.UpdateLobbyJoinable(false);
+        ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable(false);
         ReplantedLobby.NetworkTransport!.SetLobbyMemberLimit(LobbyId, ReplantedLobby.MAX_LOBBY_SIZE);
 
         lock (_lock)
@@ -103,7 +103,7 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedMatchmaking.UpdateLobbyJoinable();
+            ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
 
             if (ReplantedClientData.LocalClient!.ClientId != clientId)
             {
@@ -118,7 +118,7 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// <param name="clientId">The unique identifier of the client that left.</param>
     internal void OnClientLeft(ID clientId)
     {
-        ReplantedMatchmaking.UpdateLobbyJoinable(false);
+        ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable(false);
         ReplantedLobby.NetworkTransport!.SetLobbyMemberLimit(LobbyId, ReplantedLobby.MAX_LOBBY_SIZE);
 
         lock (_lock)
@@ -133,7 +133,7 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedMatchmaking.UpdateLobbyJoinable();
+            ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
         }
     }
 
@@ -302,7 +302,7 @@ internal sealed class ReplantedLobbyData : IDisposable
                 VersusModeConfig = DataManager.VersusModeConfig;
                 ReplantedLobby.NetworkTransport!.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_KEY, ReplantedOnlineMod.ModInfo.MOD_GUID);
                 ReplantedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY, ReplantedOnlineApi.ModList.Serialize());
-                LobbyCode = ReplantedMatchmaking.GenerateGameCode(LobbyId);
+                LobbyCode = ReplantedLobby.NetworkTransport!.Matchmaking.GenerateGameCode(LobbyId);
                 ReplantedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, LobbyCode);
                 ReplantedLobby.NetworkTransport.SetLobbyType(LobbyId, LobbyType.Public);
             }
@@ -325,7 +325,7 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedMatchmaking.UpdateLobbyJoinable();
+            ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
         }
     }
 
