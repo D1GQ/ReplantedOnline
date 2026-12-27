@@ -17,7 +17,7 @@ internal sealed class SyncSeedPacketRpc : IRpcMessage<SeedType>
     /// <inheritdoc/>
     public void Send(SeedType seedType)
     {
-        var seedPacket = Instances.GameplayActivity.Board.SeedBanks.LocalItem().SeedPackets.First(packet => packet.mPacketType == seedType);
+        var seedPacket = Instances.GameplayActivity.Board.SeedBanks.LocalItem().SeedPackets.FirstOrDefault(packet => packet.mPacketType == seedType);
         if (seedPacket == null)
             return;
 
