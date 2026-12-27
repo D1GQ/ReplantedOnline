@@ -79,7 +79,11 @@ internal static class CursorSyncPatch
                 if (__instance.Board.CanPlantAt(gridX, gridY, seedType) == PlantingReason.Ok)
                 {
                     var seedPacket = __instance.Board.SeedBanks[__instance.PlayerIndex].SeedPackets.FirstOrDefault(packet => packet.mPacketType == seedType);
-                    if (seedPacket == null) return false;
+                    if (seedPacket == null || seedPacket.mRefreshing)
+                    {
+                        __instance.Board.mApp.PlaySample(Sound.SOUND_BUZZER);
+                        throw new SilentPatchException();
+                    }
 
                     // Get the cost of the seed and check if player has enough sun
                     var cost = seedPacket.GetCost();
@@ -131,7 +135,11 @@ internal static class CursorSyncPatch
                 {
                     // Find the seed packet from the seed bank that matches the seed type
                     var seedPacket = __instance.Board.SeedBanks[playerIndex].SeedPackets.FirstOrDefault(packet => packet.mPacketType == seedType);
-                    if (seedPacket == null) return false;
+                    if (seedPacket == null || seedPacket.mRefreshing)
+                    {
+                        __instance.Board.mApp.PlaySample(Sound.SOUND_BUZZER);
+                        throw new SilentPatchException();
+                    }
 
                     // Get the cost of the seed and check if player has enough sun
                     var cost = seedPacket.GetCost();
