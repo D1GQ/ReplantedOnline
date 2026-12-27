@@ -52,6 +52,6 @@ internal sealed class OfflineLobbyMatchmaking(OfflineTransport transport) : ILob
     /// Generates a game code for the specified lobby.
     /// </summary>
     /// <param name="lobbyId">The identifier of the lobby to generate a game code for. Ignored in offline mode.</param>
-    /// <returns>Always returns <c>"OFFLINE"</c>, since offline lobbies are not joinable.</returns>
-    public string GenerateGameCode(ID lobbyId) => "OFFLINE";
+    /// <returns>Always returns string.Empty, since offline lobbies are not joinable.</returns>
+    public string GenerateGameCode(ID lobbyId) => string.Empty;
 }

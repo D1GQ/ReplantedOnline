@@ -109,7 +109,7 @@ internal sealed class OfflineTransport : INetworkTransport
     public ID GetLobbyMemberByIndex(ID lobbyId, int memberIndex) => memberIndex == 0 ? LocalClientId : ID.Null;
 
     /// <inheritdoc/>
-    public string GetMemberName(ID clientId) => "Offline Player";
+    public string GetMemberName(ID clientId) => "Local";
 
     /// <inheritdoc/>
     public ID GetLobbyOwner(ID lobbyId) => LocalClientId;
@@ -145,8 +145,8 @@ internal sealed class OfflineTransport : INetworkTransport
         isJoinable: false,
         maxPlayers: MaxPlayers,
         mods: ReplantedOnlineApi.ModList,
-        gameCode: "OFFLINE",
-        name: "Offline Lobby");
+        gameCode: string.Empty,
+        name: "Local");
 
     /// <summary>
     /// Resets the offline transport to its initial state, clearing the lobby ID and all lobby/member data.
