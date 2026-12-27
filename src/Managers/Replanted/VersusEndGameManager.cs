@@ -37,17 +37,31 @@ internal static class VersusEndGameManager
         audioService.m_audioSources.GetAudioSource(Sound.SOUND_LOSEMUSIC).Stop();
 
         // Play winning or losing sound 
-        foreach (var netClient in ReplantedLobby.LobbyData!.AllClients.Values)
+        if (ReplantedLobby.IsOffline())
         {
-            if (netClient.AmLocal && netClient.Team is not PlayerTeam.Spectators)
+            if (winningTeam == PlayerTeam.Plants)
             {
-                if (netClient.Team == winningTeam)
+                audioService.PlaySample(Sound.SOUND_WINMUSIC);
+            }
+            else
+            {
+                audioService.PlaySample(Sound.SOUND_LOSEMUSIC);
+            }
+        }
+        else
+        {
+            foreach (var netClient in ReplantedLobby.LobbyData!.AllClients.Values)
+            {
+                if (netClient.AmLocal && netClient.Team is not PlayerTeam.Spectators)
                 {
-                    audioService.PlaySample(Sound.SOUND_WINMUSIC);
-                }
-                else
-                {
-                    audioService.PlaySample(Sound.SOUND_LOSEMUSIC);
+                    if (netClient.Team == winningTeam)
+                    {
+                        audioService.PlaySample(Sound.SOUND_WINMUSIC);
+                    }
+                    else
+                    {
+                        audioService.PlaySample(Sound.SOUND_LOSEMUSIC);
+                    }
                 }
             }
         }
@@ -83,6 +97,27 @@ internal static class VersusEndGameManager
         var loser = new NamePlate(2);
         winner.Init();
         loser.Init();
+
+        if (ReplantedLobby.IsOffline())
+        {
+            winner.SetPortrait(winningTeam);
+            winner.DidWin();
+            loser.SetPortrait(winningTeam.GetOppositeTeam());
+
+            if (ReplantedClientData.LocalClient!.Team == winningTeam)
+            {
+                winner.SetName(Instances.UserService.ActiveUserProfile.mName);
+                loser.SetName("Player 2");
+            }
+            else
+            {
+                winner.SetName("Player 2");
+                loser.SetName(Instances.UserService.ActiveUserProfile.mName);
+            }
+
+            CoroutineManager.Instance.StartCoroutine(CoWinScreen());
+            return;
+        }
 
         foreach (var netClient in ReplantedLobby.LobbyData!.AllClients.Values)
         {
