@@ -1,7 +1,5 @@
 ﻿using Il2CppReloaded.Gameplay;
-using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Modules.Replanted.Versus;
 
 namespace ReplantedOnline.Interfaces.Versus;
 
@@ -35,14 +33,4 @@ internal interface IVersusGamemode
     /// <param name="versusMode">The instance of VersusMode.</param>
     /// <param name="winningTeam">The team that won the match.</param>
     void OnGameplayEnd(VersusMode versusMode, PlayerTeam winningTeam);
-
-    /// <summary>
-    /// Retrieves the current versus gamemode.
-    /// </summary>
-    /// <returns>The currently active IVersusGamemode implementation.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when no gamemode instance is cached.</exception>
-    internal static IVersusGamemode GetCurrentGamemode()
-    {
-        return RegisterVersusGamemode.GetInstanceFromLookup(VersusState.GamemodeSynced)!;
-    }
 }

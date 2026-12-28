@@ -1,7 +1,6 @@
 ﻿using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Data.Json.Config.Replanted;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.Modules.Replanted.Versus.Arenas;
@@ -56,9 +55,10 @@ internal static class VersusGameplayManager
             .. Instances.GameplayActivity.Board.SeedBanks.OpponentItem().SeedPackets,
         ];
 
+        var config = GetVersusModeConfig();
         foreach (var seedPacket in allSeedPackets)
         {
-            if (GetVersusModeConfig().IgnoreInitialCooldown.Contains(seedPacket.mPacketType)
+            if (config.IgnoreInitialCooldown.Contains(seedPacket.mPacketType)
                 || seedPacket.mPacketType == CustomSeedType.HiddenSeedPacket)
                 continue;
 
@@ -92,11 +92,12 @@ internal static class VersusGameplayManager
             if (VersusState.VersusTimeSynced >= VersusMode.k_suddenDeathStartTime)
             {
                 isInSuddenDeath = true;
+                var config = GetVersusModeConfig();
                 foreach (var seedBank in versusMode.m_board.SeedBanks.m_values)
                 {
                     foreach (var seedPacket in seedBank.mSeedPackets)
                     {
-                        if (!GetVersusModeConfig().DisabledInSuddenDeath.Contains(seedPacket.PacketType))
+                        if (!config.DisabledInSuddenDeath.Contains(seedPacket.PacketType))
                             continue;
 
                         seedBank.SetSeedPacketDisabled(seedPacket, true);
@@ -151,7 +152,7 @@ internal static class VersusGameplayManager
     /// <param name="winningTeam">The team that won the match.</param>
     internal static void EndGame(Vector3 focusPos, PlayerTeam winningTeam)
     {
-        IVersusGamemode.GetCurrentGamemode().OnGameplayEnd(Instances.GameplayActivity.VersusMode, winningTeam);
+        ReplantedLobby.LobbyData!.CurrentGamemode.OnGameplayEnd(Instances.GameplayActivity.VersusMode, winningTeam);
 
         if (winningTeam is PlayerTeam.Plants)
         {
@@ -196,7 +197,8 @@ internal static class VersusGameplayManager
     /// <returns>A random integer between <see cref="VersusModeConfig.InitialProductionRateMin"/> and <see cref="VersusModeConfig.InitialProductionRateMax"/>.</returns>
     internal static int GetInitPlantOrGraveRate()
     {
-        return Common.RandRangeInt(GetVersusModeConfig().InitialProductionRateMin, GetVersusModeConfig().InitialProductionRateMax);
+        var config = GetVersusModeConfig();
+        return Common.RandRangeInt(config.InitialProductionRateMin, config.InitialProductionRateMax);
     }
 
     /// <summary>

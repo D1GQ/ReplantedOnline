@@ -1,6 +1,5 @@
 ﻿using HarmonyLib;
 using Il2CppReloaded.Gameplay;
-using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Network.Replanted.Client;
 using UnityEngine;
@@ -18,8 +17,8 @@ internal static class VersusModePatch
         {
             __instance.m_gameplayInitialized = true;
             __instance.m_versusTime = -ReplantedOnlineMod.Constants.Reloaded.VERSUS_PRECOUNTDOWN_TIME;
-            IArena.GetCurrentArena()?.InitializeArena(__instance);
-            IVersusGamemode.GetCurrentGamemode().OnGameplayStart(__instance);
+            ReplantedLobby.LobbyData!.CurrentArena.InitializeArena(__instance);
+            ReplantedLobby.LobbyData!.CurrentGamemode.OnGameplayStart(__instance);
             VersusGameplayManager.OnStart(__instance);
         }
 
@@ -37,8 +36,8 @@ internal static class VersusModePatch
 
         VersusGameplayManager.SyncVersusStates(__instance, __state, __instance.m_versusTime);
         VersusGameplayManager.Update(__instance);
-        IArena.GetCurrentArena()?.UpdateArena(__instance);
-        IVersusGamemode.GetCurrentGamemode().UpdateGameplay(__instance);
+        ReplantedLobby.LobbyData!.CurrentArena.UpdateArena(__instance);
+        ReplantedLobby.LobbyData!.CurrentGamemode.UpdateGameplay(__instance);
     }
 
     [HarmonyPatch(typeof(VersusMode), nameof(VersusMode.UpdateWin))]

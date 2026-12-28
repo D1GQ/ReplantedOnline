@@ -3,6 +3,7 @@ using Il2CppSource.Utils;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Versus;
+using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Patches.Replanted.Gameplay.UI;
 using ReplantedOnline.Utilities.Modded;
 
@@ -25,7 +26,7 @@ internal sealed class QuickplayGamemode : IVersusGamemode
     /// <inheritdoc/>
     public void OnGameplayStart(VersusMode versusMode)
     {
-        var arena = IArena.GetCurrentArena();
+        var arena = ReplantedLobby.LobbyData!.CurrentArena;
         var plantSeedBankInfo = PvZRUtils.GetPlantSeedBankInfo();
         var zombieSeedBankInfo = PvZRUtils.GetZombieSeedBankInfo();
         arena.QuickPlayPlants.SetSeedsInSeedBank(plantSeedBankInfo);

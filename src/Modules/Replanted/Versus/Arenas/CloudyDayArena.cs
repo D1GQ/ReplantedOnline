@@ -59,7 +59,7 @@ internal sealed class CloudyDayArena : IArena, IArenaData
     public void InitializeArena(VersusMode versusMode)
     {
         IsRaining = false;
-        nextWeatherChangeTime = VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig.SunnyPhaseTime;
+        _nextWeatherChangeTime = VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig.SunnyPhaseTime;
 
         if (ReplantedLobby.AmLobbyHost())
         {
@@ -88,10 +88,10 @@ internal sealed class CloudyDayArena : IArena, IArenaData
     }
 
     internal static bool IsRaining;
-    private static float nextWeatherChangeTime;
-    private static void UpdateWeather(CloudyDayMode cloudyDayMode)
+    private float _nextWeatherChangeTime;
+    private void UpdateWeather(CloudyDayMode cloudyDayMode)
     {
-        if (VersusState.VersusTimeSynced > nextWeatherChangeTime - 3f)
+        if (VersusState.VersusTimeSynced > _nextWeatherChangeTime - 3f)
         {
             if (!cloudyDayMode.m_wasMessageDisplayed)
             {
@@ -108,17 +108,19 @@ internal sealed class CloudyDayArena : IArena, IArenaData
             }
         }
 
-        if (VersusState.VersusTimeSynced > nextWeatherChangeTime)
+        var config = VersusGameplayManager.GetVersusModeConfig();
+
+        if (VersusState.VersusTimeSynced > _nextWeatherChangeTime)
         {
             if (!IsRaining)
             {
                 SetCloudy(cloudyDayMode);
-                nextWeatherChangeTime += VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig.RainPhaseTime;
+                _nextWeatherChangeTime += config.CloudyDayArenaConfig.RainPhaseTime;
             }
             else
             {
                 SetSunny(cloudyDayMode);
-                nextWeatherChangeTime += VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig.SunnyPhaseTime;
+                _nextWeatherChangeTime += config.CloudyDayArenaConfig.SunnyPhaseTime;
             }
             cloudyDayMode.m_wasMessageDisplayed = false;
         }
@@ -181,17 +183,16 @@ internal sealed class CloudyDayArena : IArena, IArenaData
 
     private static void UpdateSeedPackets(CloudyDayMode cloudyDayMode, bool cloudy)
     {
+        var config = VersusGameplayManager.GetVersusModeConfig();
         foreach (var seedBank in cloudyDayMode.m_board.SeedBanks.m_values)
         {
             foreach (var seedPacket in seedBank.mSeedPackets)
             {
-                if (VersusGameplayManager.GetVersusModeConfig()
-                    .DisabledInSuddenDeath.Contains(seedPacket.PacketType)
+                if (config.DisabledInSuddenDeath.Contains(seedPacket.PacketType)
                     && VersusState.VersusPhase == VersusPhase.SuddenDeath)
                     continue;
 
-                if (!VersusGameplayManager.GetVersusModeConfig()
-                    .CloudyDayArenaConfig.DisabledSeedPacketsInRain.Contains(seedPacket.PacketType))
+                if (!config.CloudyDayArenaConfig.DisabledSeedPacketsInRain.Contains(seedPacket.PacketType))
                     continue;
 
                 seedBank.SetSeedPacketDisabled(seedPacket, cloudy);

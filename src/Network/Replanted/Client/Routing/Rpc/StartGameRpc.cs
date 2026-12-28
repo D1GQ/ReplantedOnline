@@ -3,7 +3,6 @@ using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Network;
-using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted;
@@ -100,10 +99,13 @@ internal sealed class StartGameRpc : IRpcMessage<VersusGamemodeType>
             yield return null;
         }
 
-        SeedPacketDefinitions.UpdateDefinitionsFromConfigs(VersusState.ArenaSynced);
-        ReplantedLobby.LobbyData?.Gamemode = gamemode;
+        var arena = ReplantedLobby.LobbyData.ArenaType.Value;
+        ReplantedLobby.LobbyData.CurrentArena = RegisterArena.TryCreateInstance(arena)!;
+        SeedPacketDefinitions.UpdateDefinitionsFromConfigs(arena);
+        ReplantedLobby.LobbyData.CurrentGamemode = RegisterVersusGamemode.TryCreateInstance(gamemode)!;
+        ReplantedLobby.LobbyData.GamemodeType = gamemode;
         LevelEntries.SetupVersusArenaForGameplay(gamemode);
-        IVersusGamemode.GetCurrentGamemode().OnGameModeStart(Instances.GameplayActivity.VersusMode);
+        ReplantedLobby.LobbyData!.CurrentGamemode.OnGameModeStart(Instances.GameplayActivity.VersusMode);
         VersusLobbyPatch.HideLobbyBackground();
         InputManager.SetListeningForNewDevice(false);
     }

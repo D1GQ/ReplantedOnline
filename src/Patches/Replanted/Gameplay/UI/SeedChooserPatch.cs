@@ -4,7 +4,6 @@ using Il2CppReloaded.Data;
 using Il2CppReloaded.Gameplay;
 using Il2CppSource.DataModels;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.Modules.Unity;
@@ -254,7 +253,7 @@ internal static class SeedChooserPatch
 
         var seedType = chosen.mSeedType;
         bool isZombie = Challenge.IsZombieSeedType(seedType);
-        var flags = IArena.GetCurrentArena().GetRecommentedFlags(seedType);
+        var flags = ReplantedLobby.LobbyData!.CurrentArena.GetRecommentedFlags(seedType);
 
         if (flags.HasFlag(CustomRecommentedFlags.Required))
         {
@@ -285,7 +284,7 @@ internal static class SeedChooserPatch
 
     private static void SetSeedPacketRecommendations(SeedChooserEntryModel seedChooserEntryModel, ChosenSeed chosen)
     {
-        var flags = IArena.GetCurrentArena().GetRecommentedFlags(chosen.mSeedType);
+        var flags = ReplantedLobby.LobbyData!.CurrentArena.GetRecommentedFlags(chosen.mSeedType);
 
         bool isNotAllowed = flags.HasFlag(CustomRecommentedFlags.NotAllowed);
         bool isNotRecommended = flags.HasFlag(CustomRecommentedFlags.NotRecommended) ||

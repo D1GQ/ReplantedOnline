@@ -87,12 +87,12 @@ public static class VersusState
     /// <summary>
     /// Gets the current gamemode type.
     /// </summary>
-    public static VersusGamemodeType GamemodeSynced => ReplantedLobby.LobbyData?.Gamemode ?? default;
+    public static VersusGamemodeType GamemodeSynced => ReplantedLobby.LobbyData?.GamemodeType ?? default;
 
     /// <summary>
     /// Gets the current arena type.
     /// </summary>
-    public static ArenaType ArenaSynced => ReplantedLobby.LobbyData?.Arena.Value ?? ArenaType.Day;
+    public static ArenaType ArenaSynced => ReplantedLobby.LobbyData?.ArenaType.Value ?? ArenaType.Day;
 
     /// <summary>
     /// Gets when Versus Mode is in its gameplay state.

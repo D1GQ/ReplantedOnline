@@ -4,6 +4,7 @@ using ReplantedOnline.Data;
 using ReplantedOnline.Data.Json.Config.Replanted;
 using ReplantedOnline.Data.Network;
 using ReplantedOnline.Enums.Versus;
+using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Replanted.Panel;
 using ReplantedOnline.Network.Replanted.Client.Object;
@@ -67,6 +68,16 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// Gets or sets the current versus mode config.
     /// </summary>
     internal VersusModeConfig VersusModeConfig = new();
+
+    /// <summary>
+    /// Gets or sets the current Arena.
+    /// </summary>
+    internal IArena CurrentArena = null!;
+
+    /// <summary>
+    /// Gets or sets the current Gamemode.
+    /// </summary>
+    internal IVersusGamemode CurrentGamemode = null!;
 
     /// <summary>
     /// Gets or sets the dictionary of all network objects spawned.
@@ -274,12 +285,12 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// <summary>
     /// Gets or sets the currently selected arena for the game.
     /// </summary>
-    internal LobbyVar<ArenaType> Arena { get; } = new(nameof(Arena), ArenaType.Day);
+    internal LobbyVar<ArenaType> ArenaType { get; } = new(nameof(ArenaType), Enums.Versus.ArenaType.Day);
 
     /// <summary>
     /// Gets or sets the currently selected Gamemode for the game.
     /// </summary>
-    internal VersusGamemodeType Gamemode { get; set; } = default;
+    internal VersusGamemodeType GamemodeType { get; set; } = default;
 
     /// <summary>
     /// Indicates whether the client is ready to process network objects.
@@ -314,13 +325,15 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         NetworkIdPool?.Dispose();
         NetworkIdPool = new();
+        CurrentArena = null!;
+        CurrentGamemode = null!;
         LobbyJoinable.Value = true;
         LobbyRestarting.Value = false;
         PickingSides.Value = true;
         HasStarted.Value = false;
         HostTeam.Value = PlayerTeam.None;
-        Arena.Value = ArenaType.Day;
-        Gamemode = default;
+        ArenaType.Value = Enums.Versus.ArenaType.Day;
+        GamemodeType = default;
         ReadyForNetworkObjects = false;
 
         if (ReplantedLobby.AmLobbyHost())
@@ -393,7 +406,7 @@ internal sealed class ReplantedLobbyData : IDisposable
             VersusLobbyManager.UpdateSideVisuals();
         }
 
-        ArenaSelectorPanel.SetPreview(Arena.Value);
+        ArenaSelectorPanel.SetPreview(ArenaType.Value);
     }
 
     /// <summary>

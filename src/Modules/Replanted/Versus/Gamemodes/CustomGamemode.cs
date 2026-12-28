@@ -83,7 +83,7 @@ internal sealed class CustomGamemode : IVersusGamemode
     private static void SetupDebugPlantSide()
     {
         var zombieSeedBankInfo = PvZRUtils.GetZombieSeedBankInfo();
-        SeedType[] quickPlayZombies = IArena.GetCurrentArena().QuickPlayZombies.SeedTypes;
+        SeedType[] quickPlayZombies = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayZombies.SeedTypes;
 
         for (int i = zombieSeedBankInfo.mSeedsInBank; i < quickPlayZombies.Length; i++)
         {
@@ -103,7 +103,7 @@ internal sealed class CustomGamemode : IVersusGamemode
     private static void SetupDebugZombieSide()
     {
         var plantSeedBankInfo = PvZRUtils.GetPlantSeedBankInfo();
-        SeedType[] quickPlayPlants = IArena.GetCurrentArena().QuickPlayPlants.SeedTypes;
+        SeedType[] quickPlayPlants = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayPlants.SeedTypes;
 
         for (int i = plantSeedBankInfo.mSeedsInBank; i < quickPlayPlants.Length; i++)
         {

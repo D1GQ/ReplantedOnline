@@ -1,4 +1,6 @@
-﻿using ReplantedOnline.Network.Replanted.Client.Object.Component;
+﻿using ReplantedOnline.Enums.Versus;
+using ReplantedOnline.Interfaces.Versus;
+using ReplantedOnline.Network.Replanted.Client.Object.Component;
 
 namespace ReplantedOnline.Attributes.Register;
 
@@ -16,6 +18,8 @@ public abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : AutoR
     private readonly Id _identifier = identifier;
 
     private static readonly Dictionary<Id, Type> TypeLookup = [];
+
+    private static readonly Dictionary<Id, T> GlobalLookup = [];
 
     /// <summary>
     /// Gets the unique identifier associated with this factory attribute instance.
@@ -60,6 +64,29 @@ public abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : AutoR
         return null;
     }
 
+    /// <summary>
+    /// Gets the shared global instance of the type registered for the specified identifier, creating and caching it on first access.
+    /// </summary>
+    /// <param name="identifier">The identifier value identifying which global instance to retrieve.</param>
+    /// <returns>
+    /// The cached instance of type <typeparamref name="T"/> for the identifier; 
+    /// otherwise, null if no type is registered for the identifier or the registered type is not assignable to <typeparamref name="T"/>.
+    /// </returns>
+    public static T GetGlobal(Id identifier)
+    {
+        if (TypeLookup.TryGetValue(identifier, out var type))
+        {
+            if (!GlobalLookup.TryGetValue(identifier, out var instance))
+            {
+                GlobalLookup[identifier] = instance = (Activator.CreateInstance(type) as T)!;
+            }
+
+            return instance;
+        }
+
+        return null!;
+    }
+
     /// <inheritdoc/>
     protected override void RegisterInstances()
     {
@@ -91,3 +118,15 @@ public abstract class AutoRegisterFactoryAttribute<T, Id>(Id identifier) : AutoR
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = true, Inherited = false)]
 public sealed class RegisterNetworkComponent(object @enum) : AutoRegisterFactoryAttribute<NetworkComponent, Enum>((Enum)@enum);
+
+/// <summary>
+/// Registers classes that implement IArena.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class)]
+internal sealed class RegisterArena(ArenaType arenaType) : AutoRegisterFactoryAttribute<IArena, ArenaType>(arenaType);
+
+/// <summary>
+/// Registers classes that implement IVersusGamemode.
+/// </summary>
+[AttributeUsage(AttributeTargets.Class)]
+internal sealed class RegisterVersusGamemode(VersusGamemodeType gamemode) : AutoRegisterFactoryAttribute<IVersusGamemode, VersusGamemodeType>(gamemode);

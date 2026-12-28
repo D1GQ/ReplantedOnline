@@ -2,12 +2,12 @@
 using Il2CppReloaded.Gameplay;
 using Il2CppReloaded.Services;
 using Il2CppSource.Utils;
-using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.MonoScripts.Modded;
+using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Patches.Replanted.Gameplay.UI;
 using ReplantedOnline.Utilities.Il2Cpp;
 using ReplantedOnline.Utilities.Modded;
@@ -60,8 +60,7 @@ internal static class LevelEntries
         var arenaType = VersusState.ArenaSynced;
 
         var versusLevel = GetLevel("Level-Versus");
-        var arena = RegisterArena.GetInstanceFromLookup(arenaType);
-        if (arena is IArenaData data && versusLevel != null)
+        if (ReplantedLobby.LobbyData!.CurrentArena is IArenaData data && versusLevel != null)
         {
             data.SetupVersusLevel(versusLevel);
         }

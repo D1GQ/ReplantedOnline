@@ -4,6 +4,7 @@ using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded.Instance;
+using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Network.Replanted.Client.Object;
 using ReplantedOnline.Network.Replanted.Client.Object.Gameplay;
 using ReplantedOnline.Structs.Replanted;
@@ -127,9 +128,11 @@ public static class SeedPacketDefinitions
     /// <param name="arenaType">The current arena type, used to determine if nocturnal cost surplus should be applied.</param>
     internal static void UpdateDefinitionsFromConfigs(ArenaType arenaType = ArenaType.Day)
     {
+        var versusConfig = VersusGameplayManager.GetVersusModeConfig();
+
         foreach (var seedDefinition in Instances.IDataService.PlantDefinitions.EnumerateIl2CppReadonlyList())
         {
-            if (VersusGameplayManager.GetVersusModeConfig().TryGetSeedPacketConfig(seedDefinition.SeedType, out var config))
+            if (versusConfig.TryGetSeedPacketConfig(seedDefinition.SeedType, out var config))
             {
                 seedDefinition.m_versusCost = config.Cost;
                 if (arenaType.IsArenaAtNight() && Plant.IsNocturnal(seedDefinition.SeedType))
@@ -143,7 +146,7 @@ public static class SeedPacketDefinitions
 
         foreach (var zombieDefinition in Instances.IDataService.ZombieDefinitions.EnumerateIl2CppReadonlyList())
         {
-            if (VersusGameplayManager.GetVersusModeConfig().TryGetZombieConfig(zombieDefinition.ZombieType, out var config))
+            if (versusConfig.TryGetZombieConfig(zombieDefinition.ZombieType, out var config))
             {
                 zombieDefinition.m_versusBodyHealth = config.BodyHealth;
                 zombieDefinition.m_versusArmorHealth = config.ArmorHealth;
@@ -491,7 +494,7 @@ public static class SeedPacketDefinitions
                 }
             }
 
-            return IArena.GetCurrentArena().DefaultZombieSpawnType;
+            return ReplantedLobby.LobbyData!.CurrentArena.DefaultZombieSpawnType;
         }
         else
         {
@@ -544,7 +547,7 @@ public static class SeedPacketDefinitions
             return false;
         }
 
-        if (IArena.GetCurrentArena()?.CanBePlacedAt(seedType, boardUnitX, boardUnitY) == false)
+        if (ReplantedLobby.LobbyData!.CurrentArena.CanBePlacedAt(seedType, boardUnitX, boardUnitY) == false)
         {
             return false;
         }

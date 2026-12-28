@@ -74,7 +74,7 @@ internal static class ArenaSelectorPanel
                 if (ReplantedLobby.LobbyData == null)
                     return;
 
-                ReplantedLobby.LobbyData.Arena.Value = ReplantedLobby.LobbyData.Arena.Value.Next(DisabledArenas);
+                ReplantedLobby.LobbyData.ArenaType.Value = ReplantedLobby.LobbyData.ArenaType.Value.Next(DisabledArenas);
             });
             forward.transform.localPosition = new Vector3(110f, -390f, 0f);
             forward.transform.localScale = Vector3.one * 0.8f;
@@ -84,7 +84,7 @@ internal static class ArenaSelectorPanel
                 if (ReplantedLobby.LobbyData == null)
                     return;
 
-                ReplantedLobby.LobbyData.Arena.Value = ReplantedLobby.LobbyData.Arena.Value.Previous(DisabledArenas);
+                ReplantedLobby.LobbyData.ArenaType.Value = ReplantedLobby.LobbyData.ArenaType.Value.Previous(DisabledArenas);
             });
             back.transform.localPosition = new Vector3(-640f, -390f, 0f);
             back.transform.localScale = Vector3.one * 0.8f;
@@ -175,7 +175,7 @@ internal static class ArenaSelectorPanel
         if (Panel == null || Preview == null)
             return;
 
-        var arena = RegisterArena.GetInstanceFromLookup(arenaType);
+        var arena = RegisterArena.GetGlobal(arenaType);
         if (arena != null && arena is IArenaData data)
         {
             Preview.sprite = data.GetThumbnail();

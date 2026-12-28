@@ -67,11 +67,6 @@ internal sealed class ChinaArena : IArena, IArenaData
     }
 
     /// <inheritdoc/>
-    public void SetSeedPacketDefinition(PlantDefinition seedPacketDefinition)
-    {
-    }
-
-    /// <inheritdoc/>
     public void InitializeArena(VersusMode versusMode)
     {
         if (ReplantedLobby.AmLobbyHost())
@@ -110,6 +105,7 @@ internal sealed class ChinaArena : IArena, IArenaData
     }
 
     private readonly UnityTimer _pushBackEventTimer = new();
+
     /// <inheritdoc/>
     public void UpdateArena(VersusMode versusMode)
     {

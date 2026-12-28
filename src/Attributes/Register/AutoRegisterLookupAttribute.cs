@@ -1,6 +1,5 @@
 ﻿using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Enums.Network;
-using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Network;
 using ReplantedOnline.Interfaces.Versus;
 using System.Reflection;
@@ -181,15 +180,3 @@ public sealed class RegisterPlantLogic(SeedType seedType) : AutoRegisterLookupAt
 /// </summary>
 [AttributeUsage(AttributeTargets.Class)]
 public sealed class RegisterZombieLogic(ZombieType zombieType) : AutoRegisterLookupAttribute<RegisterZombieLogic, IZombieLogic, ZombieType>(zombieType);
-
-/// <summary>
-/// Registers classes that implement IArena.
-/// </summary>
-[AttributeUsage(AttributeTargets.Class)]
-internal sealed class RegisterArena(ArenaType arenaType) : AutoRegisterLookupAttribute<RegisterArena, IArena, ArenaType>(arenaType);
-
-/// <summary>
-/// Registers classes that implement IVersusGamemode.
-/// </summary>
-[AttributeUsage(AttributeTargets.Class)]
-internal sealed class RegisterVersusGamemode(VersusGamemodeType gamemode) : AutoRegisterLookupAttribute<RegisterVersusGamemode, IVersusGamemode, VersusGamemodeType>(gamemode);

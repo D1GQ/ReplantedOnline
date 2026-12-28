@@ -1,5 +1,4 @@
 ﻿using Il2CppReloaded.Gameplay;
-using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.Structs.Replanted;
@@ -150,15 +149,5 @@ internal interface IArena
         }
 
         return CustomRecommentedFlags.Recommended;
-    }
-
-    /// <summary>
-    /// Retrieves the current active arena instance.
-    /// </summary>
-    /// <returns>The currently active IArena implementation.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when no arena instance is cached.</exception>
-    internal static IArena GetCurrentArena()
-    {
-        return RegisterArena.GetInstanceFromLookup(VersusState.ArenaSynced)!;
     }
 }

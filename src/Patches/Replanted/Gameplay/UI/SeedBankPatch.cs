@@ -6,7 +6,6 @@ using Il2CppReloaded.TreeStateActivities;
 using Il2CppSource.Controllers;
 using Il2CppTekly.DataModels.Models;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Network.Replanted.Client;
@@ -28,10 +27,10 @@ internal static class SeedBankPatch
             switch (team)
             {
                 case PlayerTeam.Plants:
-                    __instance.mNumPackets = IArena.GetCurrentArena().QuickPlayPlants.PacketCount;
+                    __instance.mNumPackets = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayPlants.PacketCount;
                     break;
                 case PlayerTeam.Zombies:
-                    __instance.mNumPackets = IArena.GetCurrentArena().QuickPlayZombies.PacketCount;
+                    __instance.mNumPackets = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayZombies.PacketCount;
                     break;
                 default:
                     __instance.mNumPackets = 0;
