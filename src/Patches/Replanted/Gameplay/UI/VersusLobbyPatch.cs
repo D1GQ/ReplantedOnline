@@ -151,7 +151,11 @@ internal static class VersusLobbyPatch
         }
     }
 
-    internal static void HideLobbyBackground() => LobbyBackground?.SetActive(false);
+    internal static void HideLobbyBackground()
+    {
+        if (LobbyBackground != null)
+            LobbyBackground.SetActive(false);
+    }
 
     internal static void SetButtonsInteractable(bool interactable)
     {
@@ -170,6 +174,9 @@ internal static class VersusLobbyPatch
     private static IEnumerator CoSetVSButton(PanelView panelView, string name, Action callback)
     {
         yield return new WaitForSeconds(0.5f);
+
+        if (panelView == null)
+            yield break;
 
         var button = panelView?.transform
             ?.Find($"Canvas/Layout/Center/Panel/SelectionSets/{name}")
@@ -210,6 +217,9 @@ internal static class VersusLobbyPatch
     [HarmonyPrefix]
     private static bool Confirm_Prefix(ref bool __state)
     {
+        if (!ReplantedLobby.AmInLobby())
+            return true;
+
         __state = false;
         if (!ReplantedLobby.AmLobbyHost())
             return false;

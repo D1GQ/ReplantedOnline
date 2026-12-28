@@ -67,9 +67,11 @@ internal static class SeedBankPatch
             }
 
             __result = inBank - (__instance.mNumPackets - VersusMode.k_numPackets);
+
+            return false;
         }
 
-        return false;
+        return true;
     }
 
     [HarmonyPatch(typeof(SeedBankDataModel), nameof(SeedBankDataModel.UpdateEntries))]

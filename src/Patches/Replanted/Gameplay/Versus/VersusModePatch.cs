@@ -13,10 +13,10 @@ internal static class VersusModePatch
     [HarmonyPrefix]
     private static void VersusMode_UpdateGameplay_Prefix(VersusMode __instance, ref float __state)
     {
-        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+        if (__instance.m_gameplayInitialized == false &&
+            ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
             lobbyData.CurrentArena.TryGet(out var arena) &&
-            lobbyData.CurrentGamemode.TryGet(out var gamemode) &&
-            __instance.m_gameplayInitialized == false)
+            lobbyData.CurrentGamemode.TryGet(out var gamemode))
         {
             __instance.m_gameplayInitialized = true;
             __instance.m_versusTime = -ReplantedOnlineMod.Constants.Reloaded.VERSUS_PRECOUNTDOWN_TIME;

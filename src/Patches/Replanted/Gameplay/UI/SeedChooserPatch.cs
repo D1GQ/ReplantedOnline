@@ -318,6 +318,9 @@ internal static class SeedChooserPatch
     [HarmonyPostfix]
     private static void VSTooltipHider_Update_Postfix(VSTooltipHider __instance)
     {
+        if (!ReplantedLobby.AmInLobby())
+            return;
+
         if (VersusState.VersusPhase is not (VersusPhase.ChoosePlantPacket or VersusPhase.ChooseZombiePacket))
             return;
 
