@@ -51,15 +51,16 @@ internal sealed class CloudyDayArena : IArena, IArenaData
     }
 
     /// <inheritdoc/>
-    public void SetSeedPacketDefinition(PlantDefinition seedPacketDefinition)
-    {
-    }
-
-    /// <inheritdoc/>
     public void InitializeArena(VersusMode versusMode)
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
         IsRaining = false;
-        _nextWeatherChangeTime = VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig.SunnyPhaseTime;
+        _nextWeatherChangeTime = versusModeConfig.CloudyDayArenaConfig.SunnyPhaseTime;
 
         if (ReplantedLobby.AmLobbyHost())
         {
@@ -108,21 +109,22 @@ internal sealed class CloudyDayArena : IArena, IArenaData
             }
         }
 
-        var config = VersusGameplayManager.GetVersusModeConfig();
-
         if (VersusState.VersusTimeSynced > _nextWeatherChangeTime)
         {
-            if (!IsRaining)
+            if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) && lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
             {
-                SetCloudy(cloudyDayMode);
-                _nextWeatherChangeTime += config.CloudyDayArenaConfig.RainPhaseTime;
+                if (!IsRaining)
+                {
+                    SetCloudy(cloudyDayMode);
+                    _nextWeatherChangeTime += versusModeConfig.CloudyDayArenaConfig.RainPhaseTime;
+                }
+                else
+                {
+                    SetSunny(cloudyDayMode);
+                    _nextWeatherChangeTime += versusModeConfig.CloudyDayArenaConfig.SunnyPhaseTime;
+                }
+                cloudyDayMode.m_wasMessageDisplayed = false;
             }
-            else
-            {
-                SetSunny(cloudyDayMode);
-                _nextWeatherChangeTime += config.CloudyDayArenaConfig.SunnyPhaseTime;
-            }
-            cloudyDayMode.m_wasMessageDisplayed = false;
         }
     }
 
@@ -183,16 +185,21 @@ internal sealed class CloudyDayArena : IArena, IArenaData
 
     private static void UpdateSeedPackets(CloudyDayMode cloudyDayMode, bool cloudy)
     {
-        var config = VersusGameplayManager.GetVersusModeConfig();
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
         foreach (var seedBank in cloudyDayMode.m_board.SeedBanks.m_values)
         {
             foreach (var seedPacket in seedBank.mSeedPackets)
             {
-                if (config.DisabledInSuddenDeath.Contains(seedPacket.PacketType)
+                if (versusModeConfig.DisabledInSuddenDeath.Contains(seedPacket.PacketType)
                     && VersusState.VersusPhase == VersusPhase.SuddenDeath)
                     continue;
 
-                if (!config.CloudyDayArenaConfig.DisabledSeedPacketsInRain.Contains(seedPacket.PacketType))
+                if (!versusModeConfig.CloudyDayArenaConfig.DisabledSeedPacketsInRain.Contains(seedPacket.PacketType))
                     continue;
 
                 seedBank.SetSeedPacketDisabled(seedPacket, cloudy);
@@ -202,15 +209,20 @@ internal sealed class CloudyDayArena : IArena, IArenaData
 
     internal static int GetCostReduction(SeedType seedType, int cost)
     {
-        var config = VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
 
         if (VersusState.VersusTimeSynced > 30f && IsRaining)
         {
-            float reducedCost = cost * config.CostReductionMultiplier;
+            float reducedCost = cost * versusModeConfig.CloudyDayArenaConfig.CostReductionMultiplier;
 
-            if (config.CostReductionRoundStep > 0)
+            if (versusModeConfig.CloudyDayArenaConfig.CostReductionRoundStep > 0)
             {
-                return (int)(Math.Round(reducedCost / config.CostReductionRoundStep, MidpointRounding.AwayFromZero) * config.CostReductionRoundStep);
+                return (int)(Math.Round(reducedCost / versusModeConfig.CloudyDayArenaConfig.CostReductionRoundStep,
+                    MidpointRounding.AwayFromZero) * versusModeConfig.CloudyDayArenaConfig.CostReductionRoundStep);
             }
 
             return (int)Math.Round(reducedCost, MidpointRounding.AwayFromZero);
@@ -232,9 +244,15 @@ internal sealed class CloudyDayArena : IArena, IArenaData
         if (!IsRaining)
             return;
 
-        var config = VersusGameplayManager.GetVersusModeConfig().CloudyDayArenaConfig;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
 
-        refreshTime = Mathf.Min(config.RefreshTimeMaxValue, (int)(Math.Pow(refreshTime, config.RefreshTimePower) * config.RefreshTimeMultiplier));
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
+        refreshTime = Mathf.Min(versusModeConfig.CloudyDayArenaConfig.RefreshTimeMaxValue,
+            (int)(Math.Pow(refreshTime,
+            versusModeConfig.CloudyDayArenaConfig.RefreshTimePower) * versusModeConfig.CloudyDayArenaConfig.RefreshTimeMultiplier));
     }
 
     /// <inheritdoc/>

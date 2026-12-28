@@ -30,9 +30,9 @@ internal sealed class NetworkObjectSyncPacket : IPacketMessage
 
         try
         {
-            while (ReplantedLobby.LobbyData != null)
+            while (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                if (ReplantedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(message.NetworkId, out var networkObj))
+                if (lobbyData.NetworkObjectsSpawned.TryGetValue(message.NetworkId, out var networkObj))
                 {
                     if (networkObj.OwnerId != sender.ClientId)
                     {

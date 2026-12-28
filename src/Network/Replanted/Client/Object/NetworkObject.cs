@@ -98,7 +98,7 @@ public abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetwor
     /// Gets whether the local client is the owner of this network object.
     /// Determines if this client has authority to modify the object's state.
     /// </summary>
-    public bool AmOwner => ReplantedLobby.NetworkTransport!.LocalClientId == OwnerId;
+    public bool AmOwner => ReplantedLobby.NetworkTransport.Value?.LocalClientId == OwnerId;
 
     /// <summary>
     /// Gets or sets the Steam ID of the client who owns this network object.
@@ -162,9 +162,9 @@ public abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetwor
     {
         DirtyBits &= ~(1U << idx);
 
-        if (!IsDirty)
+        if (!IsDirty && ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
-            ReplantedLobby.LobbyData?.DirtyNetworkObjects.Remove(this);
+            lobbyData.DirtyNetworkObjects.Remove(this);
         }
     }
 
@@ -183,9 +183,9 @@ public abstract class NetworkObject : RuntimePrefab, INetworkIdentifier, INetwor
 
         DirtyBits |= 1U << idx;
 
-        if (IsDirty)
+        if (IsDirty && ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
-            ReplantedLobby.LobbyData?.DirtyNetworkObjects.Add(this);
+            lobbyData.DirtyNetworkObjects.Add(this);
         }
     }
 

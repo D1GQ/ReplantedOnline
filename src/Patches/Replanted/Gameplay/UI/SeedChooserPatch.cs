@@ -251,9 +251,15 @@ internal static class SeedChooserPatch
         if (chosen.mSeedState != ChosenSeedState.SeedInChooser)
             return;
 
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return;
+
         var seedType = chosen.mSeedType;
         bool isZombie = Challenge.IsZombieSeedType(seedType);
-        var flags = ReplantedLobby.LobbyData!.CurrentArena.GetRecommentedFlags(seedType);
+        var flags = arena.GetRecommentedFlags(seedType);
 
         if (flags.HasFlag(CustomRecommentedFlags.Required))
         {
@@ -284,7 +290,13 @@ internal static class SeedChooserPatch
 
     private static void SetSeedPacketRecommendations(SeedChooserEntryModel seedChooserEntryModel, ChosenSeed chosen)
     {
-        var flags = ReplantedLobby.LobbyData!.CurrentArena.GetRecommentedFlags(chosen.mSeedType);
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return;
+
+        var flags = arena.GetRecommentedFlags(chosen.mSeedType);
 
         bool isNotAllowed = flags.HasFlag(CustomRecommentedFlags.NotAllowed);
         bool isNotRecommended = flags.HasFlag(CustomRecommentedFlags.NotRecommended) ||

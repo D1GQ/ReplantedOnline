@@ -26,7 +26,10 @@ internal static class PauseMenuPatch
                     restartLevelButton.onClick = new();
                     restartLevelButton.onClick.AddListener(() =>
                     {
-                        ReplantedLobby.LobbyData?.ResetLobby();
+                        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+                        {
+                            lobbyData.ResetLobby();
+                        }
                     });
                     restartLevelButton.GetComponentInChildren<TextMeshProUGUI>(true)?.SetTextLocalizer("$BUTTON_RESTART_LOBBY");
                 }

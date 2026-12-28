@@ -6,7 +6,6 @@ using ReplantedOnline.Attributes.Network;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Enums.Versus;
-using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Versus;
@@ -98,7 +97,10 @@ public sealed class PlantNetworked : NetworkObject
 
             if (plant.mSubclass == PlantSubClass.Shooter)
             {
-                plant.mLaunchRate += VersusGameplayManager.GetVersusModeConfig().PlantShooterLaunchRateSurplus;
+                if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) && lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+                {
+                    plant.mLaunchRate += versusModeConfig.PlantShooterLaunchRateSurplus;
+                }
             }
         }
 
@@ -346,7 +348,13 @@ public sealed class PlantNetworked : NetworkObject
         if (!Plant.IsUpgradableTo(upgrade))
             return;
 
-        if (VersusGameplayManager.GetVersusModeConfig().GetPlantConfig(upgrade) == null)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
+        if (versusModeConfig.GetPlantConfig(upgrade) == null)
             return;
 
         bool wasOnNetwork = IsOnNetwork;

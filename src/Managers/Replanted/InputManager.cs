@@ -94,12 +94,15 @@ internal static class InputManager
         if (!VersusState.IsInGameplay)
             return;
 
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
+            return;
+
         int playerIndex = ReplantedOnlineMod.Constants.Reloaded.DEFAULT_PLAYER_INDEX;
-        if (ReplantedClientData.LocalClient!.Team == PlayerTeam.Plants)
+        if (localClient.Team == PlayerTeam.Plants)
         {
             playerIndex = ReplantedOnlineMod.Constants.Reloaded.LOCAL_PLAYER_INDEX;
         }
-        else if (ReplantedClientData.LocalClient!.Team == PlayerTeam.Zombies)
+        else if (localClient.Team == PlayerTeam.Zombies)
         {
             playerIndex = ReplantedOnlineMod.Constants.Reloaded.OPPONENT_PLAYER_INDEX;
         }

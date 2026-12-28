@@ -43,12 +43,12 @@ internal static class PacketExtensions
             return default!;
         }
 
-        if (ReplantedLobby.LobbyData == null)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
             return default!;
         }
 
-        if (ReplantedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(NetworkIdentifier.Get(netId), out var networkObj))
+        if (lobbyData.NetworkObjectsSpawned.TryGetValue(NetworkIdentifier.Get(netId), out var networkObj))
         {
             return networkObj;
         }

@@ -18,8 +18,11 @@ internal sealed class NetworkObjectSpawnPacket : IPacketMessage<NetworkObject, I
     /// <inheritdoc/>
     public void Send(NetworkObject networkObj, ID owner)
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
         networkObj.OwnerId = owner;
-        networkObj.NetworkId = ReplantedLobby.LobbyData!.NetworkIdPool.Allocate();
+        networkObj.NetworkId = lobbyData.NetworkIdPool.Allocate();
 
         if (!ReplantedLobby.AmLobbyHost())
         {
@@ -39,15 +42,15 @@ internal sealed class NetworkObjectSpawnPacket : IPacketMessage<NetworkObject, I
     /// <param name="targetId">The ID of the target client to receive the packet.</param>
     internal void SendNetworkObjectsTo(ID targetId)
     {
-        if (!ReplantedLobby.AmLobbyHost())
+        if (!ReplantedLobby.AmLobbyHost() || !ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
-        if (ReplantedLobby.LobbyData!.NetworkObjectsSpawned.Count > 0)
+        if (lobbyData.NetworkObjectsSpawned.Count > 0)
         {
             PacketWriter packetWriter = PacketWriter.Get();
             try
             {
-                foreach (var networkObj in ReplantedLobby.LobbyData.NetworkObjectsSpawned.Values)
+                foreach (var networkObj in lobbyData.NetworkObjectsSpawned.Values)
                 {
                     if (networkObj.IsOnNetwork && !networkObj.AmChild)
                     {
@@ -82,9 +85,9 @@ internal sealed class NetworkObjectSpawnPacket : IPacketMessage<NetworkObject, I
 
         try
         {
-            while (ReplantedLobby.LobbyData != null)
+            while (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                if (!ReplantedLobby.LobbyData.ReadyForNetworkObjects)
+                if (!lobbyData.ReadyForNetworkObjects)
                 {
                     yield return null;
                     continue;

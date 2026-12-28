@@ -13,9 +13,10 @@ internal static class MatchmakingPatch
     /// </summary>
     internal static void Ban(this ID clientId)
     {
-        if (ReplantedLobby.AmInLobby() && ReplantedLobby.AmLobbyHost())
+        if (ReplantedLobby.NetworkTransport.TryGet(out var networkTransport) &&
+            ReplantedLobby.LobbyData.TryGet(out var lobbyData) && ReplantedLobby.AmLobbyHost())
         {
-            ReplantedLobby.NetworkTransport!.SetLobbyData(ReplantedLobby.LobbyData!.LobbyId, $"ban:{clientId}", bool.TrueString);
+            networkTransport.SetLobbyData(lobbyData.LobbyId, $"ban:{clientId}", bool.TrueString);
         }
     }
 
@@ -25,9 +26,9 @@ internal static class MatchmakingPatch
     /// <returns>true if the player is banned in the current lobby; otherwise, false.</returns>
     internal static bool IsBanned(this ID clientId)
     {
-        if (ReplantedLobby.AmInLobby())
+        if (ReplantedLobby.NetworkTransport.TryGet(out var networkTransport) && ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
-            return ReplantedLobby.NetworkTransport!.GetLobbyData(ReplantedLobby.LobbyData!.LobbyId, $"ban:{clientId}") == bool.TrueString;
+            return networkTransport.GetLobbyData(lobbyData.LobbyId, $"ban:{clientId}") == bool.TrueString;
         }
 
         return false;
@@ -54,7 +55,7 @@ internal static class MatchmakingPatch
     [HarmonyPrefix]
     private static bool ISteamMatchmaking_GetNumLobbyMembers_Prefix(SteamId steamIDLobby, ref int __result)
     {
-        if (!ReplantedLobby.AmInLobby() || ReplantedLobby.LobbyData!.LobbyId != steamIDLobby) return true;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData) || lobbyData.LobbyId != steamIDLobby) return true;
 
         var filtered = GetFilteredMembers(steamIDLobby);
         __result = filtered.Count;
@@ -73,7 +74,7 @@ internal static class MatchmakingPatch
     [HarmonyPrefix]
     private static bool ISteamMatchmaking_GetLobbyMemberByIndex_Prefix(SteamId steamIDLobby, int iMember, ref SteamId __result)
     {
-        if (!ReplantedLobby.AmInLobby() || ReplantedLobby.LobbyData!.LobbyId != steamIDLobby) return true;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData) || lobbyData.LobbyId != steamIDLobby) return true;
 
         var filtered = GetFilteredMembers(steamIDLobby);
 
@@ -98,7 +99,7 @@ internal static class MatchmakingPatch
     [HarmonyPrefix]
     private static void ISteamMatchmaking_SetLobbyMemberLimit_Prefix(SteamId steamIDLobby, ref int cMaxMembers)
     {
-        if (!ReplantedLobby.AmInLobby() || ReplantedLobby.LobbyData!.LobbyId != steamIDLobby)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData) || lobbyData.LobbyId != steamIDLobby)
             return;
 
         int realTotalMembers = SteamMatchmaking.Internal.GetNumLobbyMembersOriginal(steamIDLobby);

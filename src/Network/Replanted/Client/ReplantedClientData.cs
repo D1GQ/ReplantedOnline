@@ -1,5 +1,6 @@
 ﻿using ReplantedOnline.Data.Network;
 using ReplantedOnline.Enums.Versus;
+using ReplantedOnline.Modules.Modded;
 using ReplantedOnline.Structs.Network;
 
 namespace ReplantedOnline.Network.Replanted.Client;
@@ -17,11 +18,19 @@ public sealed class ReplantedClientData
     public ReplantedClientData(ID id)
     {
         ClientId = id;
-        Name = ReplantedLobby.NetworkTransport!.GetMemberName(id);
-        AmLocal = id == ReplantedLobby.NetworkTransport.LocalClientId;
+        if (ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
+        {
+            Name = networkTransport.GetMemberName(id);
+            AmLocal = id == networkTransport.LocalClientId;
+        }
+        else
+        {
+            Name = "???";
+            AmLocal = false;
+        }
         if (AmLocal)
         {
-            LocalClient = this;
+            LocalClient.Value = this;
         }
 
         Ready = new(id, nameof(Ready), false);
@@ -44,7 +53,7 @@ public sealed class ReplantedClientData
     /// <summary>
     /// Get the local ReloadedClientData
     /// </summary>
-    public static ReplantedClientData? LocalClient { get; private set; }
+    public static readonly NullableVar<ReplantedClientData> LocalClient = new();
 
     /// <summary>
     /// The ID of this client.
@@ -79,8 +88,11 @@ public sealed class ReplantedClientData
     /// </returns>
     public byte GetClientIndex()
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return byte.MinValue;
+
         byte index = 1;
-        foreach (var client in ReplantedLobby.LobbyData!.AllClients.Values)
+        foreach (var client in lobbyData.AllClients.Values)
         {
             if (client == this)
             {
@@ -97,12 +109,12 @@ public sealed class ReplantedClientData
     /// </summary>
     public static ReplantedClientData? GetPlantClient()
     {
-        if (ReplantedLobby.LobbyData == null)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
             return null;
         }
 
-        foreach (var client in ReplantedLobby.LobbyData.AllClients.Values)
+        foreach (var client in lobbyData.AllClients.Values)
         {
             if (client.Team == PlayerTeam.Plants)
             {
@@ -118,12 +130,12 @@ public sealed class ReplantedClientData
     /// </summary>
     public static ReplantedClientData? GetZombieClient()
     {
-        if (ReplantedLobby.LobbyData == null)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
             return null;
         }
 
-        foreach (var client in ReplantedLobby.LobbyData.AllClients.Values)
+        foreach (var client in lobbyData.AllClients.Values)
         {
             if (client.Team == PlayerTeam.Zombies)
             {

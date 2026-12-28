@@ -100,9 +100,15 @@ internal sealed class RandomGamemode : IVersusGamemode
     /// <returns>A list of randomly selected zombie seed types.</returns>
     internal static List<SeedType> PickZombieSeedPacketTypes()
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return [];
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return [];
+
         List<SeedType> zombieSeedTypes = [];
 
-        int numSeedsToAdd = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayZombies.PacketCount;
+        int numSeedsToAdd = arena.QuickPlayZombies.PacketCount;
         for (int i = 0; i < numSeedsToAdd; i++)
         {
             if (TryAddRequiredSeedType(zombieSeedTypes, true))
@@ -122,9 +128,15 @@ internal sealed class RandomGamemode : IVersusGamemode
     /// <returns>A list of randomly selected plant seed types.</returns>
     internal static List<SeedType> PickPlantSeedPacketTypes(ReadOnlyCollection<SeedType> zombieSeedTypes)
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return [];
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return [];
+
         List<SeedType> plantSeedTypes = [];
 
-        int numSeedsToAdd = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayPlants.PacketCount;
+        int numSeedsToAdd = arena.QuickPlayPlants.PacketCount;
         for (int i = 0; i < numSeedsToAdd; i++)
         {
             if (TryAddRequiredSeedType(plantSeedTypes, false))
@@ -153,7 +165,11 @@ internal sealed class RandomGamemode : IVersusGamemode
     /// <exception cref="Exception">Thrown when no valid seed type is found.</exception>
     private static SeedType GetRandomSeedType(ReadOnlyCollection<SeedType> currentSeedTypes, bool zombieSeedTypes, bool excludeDependentSeedTypes)
     {
-        var arena = ReplantedLobby.LobbyData!.CurrentArena;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return SeedType.None;
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return SeedType.None;
 
         List<SeedType> customSeedTypes = [.. CustomSeedType.CustomSeedTypes.Select(s => (SeedType)s)];
         List<SeedType> shuffledSeedTypes = [.. Enum.GetValues<SeedType>().Concat(customSeedTypes).Shuffle()];
@@ -217,7 +233,11 @@ internal sealed class RandomGamemode : IVersusGamemode
     /// <returns>True if a required seed type was successfully added; otherwise, false.</returns>
     private static bool TryAddRequiredSeedType(List<SeedType> seedTypes, bool zombieSeedTypes)
     {
-        var arena = ReplantedLobby.LobbyData!.CurrentArena;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return false;
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return false;
 
         List<SeedType> customSeedTypes = [.. CustomSeedType.CustomSeedTypes.Select(s => (SeedType)s)];
         List<SeedType> shuffledSeedTypes = [.. Enum.GetValues<SeedType>().Concat(customSeedTypes).Shuffle()];
@@ -285,7 +305,11 @@ internal sealed class RandomGamemode : IVersusGamemode
     /// <returns>True if a dependent seed was added, otherwise false.</returns>
     private static bool TryAddDependentPlantSeedType(List<SeedType> plantSeedTypes, ReadOnlyCollection<SeedType> zombieSeedTypes)
     {
-        var arena = ReplantedLobby.LobbyData!.CurrentArena;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return false;
+
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return false;
 
         foreach (var (hasDeps, deps) in PlantSeedTypeDependencies)
         {

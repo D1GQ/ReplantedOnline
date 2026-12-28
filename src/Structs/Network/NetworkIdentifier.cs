@@ -52,7 +52,12 @@ public readonly struct NetworkIdentifier : IEquatable<NetworkIdentifier>
             throw new ArgumentOutOfRangeException(nameof(localId));
         }
 
-        return new NetworkIdentifier(ReplantedClientData.LocalClient!.GetClientIndex(), localId);
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
+        {
+            throw new NullReferenceException();
+        }
+
+        return new NetworkIdentifier(localClient.GetClientIndex(), localId);
     }
 
     /// <summary>

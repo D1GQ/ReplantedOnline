@@ -38,9 +38,9 @@ internal class ObjectRpcPacket : IPacketMessage<CatchedNetworkIdentifier, uint, 
 
         try
         {
-            while (ReplantedLobby.LobbyData != null && timeOut < 10f)
+            while (ReplantedLobby.LobbyData.TryGet(out var lobbyData) && timeOut < 10f)
             {
-                if (ReplantedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(rpc.NetworkId, out var networkObj))
+                if (lobbyData.NetworkObjectsSpawned.TryGetValue(rpc.NetworkId, out var networkObj))
                 {
                     if (!rpc.IsComponent)
                     {

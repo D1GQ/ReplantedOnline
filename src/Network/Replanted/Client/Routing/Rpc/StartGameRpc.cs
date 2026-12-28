@@ -24,6 +24,9 @@ internal sealed class StartGameRpc : IRpcMessage<VersusGamemodeType>
     /// <inheritdoc/>
     public void Send(VersusGamemodeType gamemode)
     {
+        if (!ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
+            return;
+
         var packetWriter = PacketWriter.Get();
         packetWriter.WriteEnum(gamemode);
         if (gamemode == VersusGamemodeType.Random)
@@ -43,8 +46,11 @@ internal sealed class StartGameRpc : IRpcMessage<VersusGamemodeType>
         }
         NetworkManager.Packet<RpcPacket>.Singleton.Send(RpcType.StartGame, packetWriter, true);
         packetWriter.Recycle();
-        ReplantedLobby.LobbyData!.HasStarted.Value = true;
-        ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
+        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+        {
+            lobbyData.HasStarted.Value = true;
+        }
+        networkTransport.Matchmaking.UpdateLobbyJoinable();
     }
 
     /// <inheritdoc/>
@@ -82,16 +88,17 @@ internal sealed class StartGameRpc : IRpcMessage<VersusGamemodeType>
         }
     }
 
-    private static IEnumerator CoStartGame(VersusGamemodeType gamemode)
+    private static IEnumerator CoStartGame(VersusGamemodeType gamemodeType)
     {
+        ReplantedLobbyData? lobbyData;
         while (true)
         {
-            if (ReplantedLobby.LobbyData == null)
+            if (!ReplantedLobby.LobbyData.TryGet(out lobbyData))
             {
                 yield break;
             }
 
-            if (ReplantedLobby.LobbyData.HostTeam.Value != PlayerTeam.None)
+            if (lobbyData.HostTeam.Value != PlayerTeam.None)
             {
                 break;
             }
@@ -99,14 +106,17 @@ internal sealed class StartGameRpc : IRpcMessage<VersusGamemodeType>
             yield return null;
         }
 
-        var arena = ReplantedLobby.LobbyData.ArenaType.Value;
-        ReplantedLobby.LobbyData.CurrentArena = RegisterArena.TryCreateInstance(arena)!;
-        SeedPacketDefinitions.UpdateDefinitionsFromConfigs(arena);
-        ReplantedLobby.LobbyData.CurrentGamemode = RegisterVersusGamemode.TryCreateInstance(gamemode)!;
-        ReplantedLobby.LobbyData.GamemodeType = gamemode;
-        LevelEntries.SetupVersusArenaForGameplay(gamemode);
-        ReplantedLobby.LobbyData!.CurrentGamemode.OnGameModeStart(Instances.GameplayActivity.VersusMode);
+        var arenaType = lobbyData.ArenaType.Value;
+        lobbyData.CurrentArena.Value = RegisterArena.TryCreateInstance(arenaType)!;
+        SeedPacketDefinitions.UpdateDefinitionsFromConfigs(arenaType);
+        var gamemode = lobbyData.CurrentGamemode.Value = RegisterVersusGamemode.TryCreateInstance(gamemodeType)!;
+        lobbyData.GamemodeType = gamemodeType;
+        LevelEntries.SetupVersusArenaForGameplay(gamemodeType, arenaType);
+        gamemode.OnGameModeStart(Instances.GameplayActivity.VersusMode);
         VersusLobbyPatch.HideLobbyBackground();
         InputManager.SetListeningForNewDevice(false);
+
+        ReplantedOnlineMod.Logger.Msg(typeof(StartGameRpc), $"Game Started, " +
+            $"{Enum.GetName(typeof(VersusGamemodeType), gamemodeType)}, {Enum.GetName(typeof(ArenaType), arenaType)}");
     }
 }

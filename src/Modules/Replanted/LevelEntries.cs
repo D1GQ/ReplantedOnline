@@ -5,7 +5,6 @@ using Il2CppSource.Utils;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
-using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.MonoScripts.Modded;
 using ReplantedOnline.Network.Replanted.Client;
 using ReplantedOnline.Patches.Replanted.Gameplay.UI;
@@ -55,12 +54,10 @@ internal static class LevelEntries
     /// <summary>
     /// Configures the versus arena level based on the current lobby arena type.
     /// </summary>
-    internal static void SetupVersusArenaForGameplay(VersusGamemodeType gamemode)
+    internal static void SetupVersusArenaForGameplay(VersusGamemodeType gamemode, ArenaType arenaType)
     {
-        var arenaType = VersusState.ArenaSynced;
-
         var versusLevel = GetLevel("Level-Versus");
-        if (ReplantedLobby.LobbyData!.CurrentArena is IArenaData data && versusLevel != null)
+        if (ReplantedLobby.LobbyData.Value?.CurrentArena.Value is IArenaData data && versusLevel != null)
         {
             data.SetupVersusLevel(versusLevel);
         }

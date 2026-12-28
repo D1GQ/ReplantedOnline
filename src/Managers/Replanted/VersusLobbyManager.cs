@@ -42,7 +42,7 @@ internal static class VersusLobbyManager
             switch (ReplantedLobby.TransportMode)
             {
                 case TransportMode.Steam:
-                    return LocalizationManager.GetLocalizationFormatted("$PANEL_LOBBY_CODE", ReplantedLobby.LobbyData?.LobbyCode ?? "???");
+                    return LocalizationManager.GetLocalizationFormatted("$PANEL_LOBBY_CODE", ReplantedLobby.LobbyData.Value?.LobbyCode ?? "???");
                 case TransportMode.Lan:
                     return LocalizationManager.GetLocalization("$PANEL_LAN_LOBBY");
                 case TransportMode.DirectIp:
@@ -148,10 +148,10 @@ internal static class VersusLobbyManager
     /// </summary>
     private static void SetNamesFromTeams()
     {
-        if (ReplantedLobby.LobbyData == null)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
-        foreach (var client in ReplantedLobby.LobbyData.AllClients.Values)
+        foreach (var client in lobbyData.AllClients.Values)
         {
             if (client.Team is PlayerTeam.Plants)
             {
@@ -179,7 +179,7 @@ internal static class VersusLobbyManager
 
         // Player list
         PlayerList?.SetText(string.Empty);
-        var notPlaying = ReplantedLobby.LobbyData.AllClients.Values.Where(client => client.Team is PlayerTeam.None or PlayerTeam.Spectators);
+        var notPlaying = lobbyData.AllClients.Values.Where(client => client.Team is PlayerTeam.None or PlayerTeam.Spectators);
         if (!notPlaying.Any())
             return;
 
@@ -214,9 +214,9 @@ internal static class VersusLobbyManager
             return;
         }
 
-        bool shouldEnableButtons = !ReplantedLobby.LobbyData!.PickingSides.Value
+        bool shouldEnableButtons = ReplantedLobby.LobbyData.TryGet(out var lobbyData) && !lobbyData.PickingSides.Value
             && ReplantedLobby.GetLobbyClientCount() > 1
-            && ReplantedLobby.LobbyData.AllClientsReady();
+            && lobbyData.AllClientsReady();
 
         VersusLobbyPatch.SetButtonsInteractable(shouldEnableButtons);
     }
@@ -328,7 +328,7 @@ internal static class VersusLobbyManager
         }
 
         CopyingLobbyCode = true;
-        GUIUtility.systemCopyBuffer = ReplantedLobby.LobbyData.LobbyCode;
+        GUIUtility.systemCopyBuffer = ReplantedLobby.LobbyData.Value?.LobbyCode ?? string.Empty;
         Instances.GameplayActivity.m_audioService.PlaySample(Sound.SOUND_CHIME);
         PickSides?.SetText(LocalizationManager.GetLocalization("$PANEL_COPIED_TO_CLIPBOARD"));
 

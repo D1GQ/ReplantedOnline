@@ -6,6 +6,7 @@ using ReplantedOnline.Data.Network;
 using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Interfaces.Versus;
 using ReplantedOnline.Managers.Replanted;
+using ReplantedOnline.Modules.Modded;
 using ReplantedOnline.Modules.Replanted.Panel;
 using ReplantedOnline.Network.Replanted.Client.Object;
 using ReplantedOnline.Network.Replanted.Client.Routing;
@@ -67,17 +68,17 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// <summary>
     /// Gets or sets the current versus mode config.
     /// </summary>
-    internal VersusModeConfig VersusModeConfig = new();
+    internal readonly NullableVar<VersusModeConfig> VersusModeConfig = new();
 
     /// <summary>
     /// Gets or sets the current Arena.
     /// </summary>
-    internal IArena CurrentArena = null!;
+    internal readonly NullableVar<IArena> CurrentArena = new();
 
     /// <summary>
     /// Gets or sets the current Gamemode.
     /// </summary>
-    internal IVersusGamemode CurrentGamemode = null!;
+    internal readonly NullableVar<IVersusGamemode> CurrentGamemode = new();
 
     /// <summary>
     /// Gets or sets the dictionary of all network objects spawned.
@@ -100,8 +101,11 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// <param name="clientId">The unique identifier of the client that joined.</param>
     internal void OnClientJoined(ID clientId)
     {
-        ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable(false);
-        ReplantedLobby.NetworkTransport!.SetLobbyMemberLimit(LobbyId, ReplantedLobby.MAX_LOBBY_SIZE);
+        if (!ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
+            return;
+
+        networkTransport.Matchmaking.UpdateLobbyJoinable(false);
+        networkTransport.SetLobbyMemberLimit(LobbyId, ReplantedLobby.MAX_LOBBY_SIZE);
 
         lock (_lock)
         {
@@ -114,9 +118,9 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
+            networkTransport.Matchmaking.UpdateLobbyJoinable();
 
-            if (ReplantedClientData.LocalClient!.ClientId != clientId)
+            if (ReplantedClientData.LocalClient.TryGet(out var localClient) && localClient.ClientId != clientId)
             {
                 NetworkManager.Packet<SyncLobbyPacket>.Singleton.Send(clientId);
             }
@@ -129,14 +133,17 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// <param name="clientId">The unique identifier of the client that left.</param>
     internal void OnClientLeft(ID clientId)
     {
-        ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable(false);
-        ReplantedLobby.NetworkTransport!.SetLobbyMemberLimit(LobbyId, ReplantedLobby.MAX_LOBBY_SIZE);
+        if (!ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
+            return;
+
+        networkTransport.Matchmaking.UpdateLobbyJoinable(false);
+        networkTransport.SetLobbyMemberLimit(LobbyId, ReplantedLobby.MAX_LOBBY_SIZE);
 
         lock (_lock)
         {
             AllClients.Remove(clientId);
         }
-        ReplantedLobby.NetworkTransport.CloseP2PSessionWithUser(clientId);
+        networkTransport.CloseP2PSessionWithUser(clientId);
 
         SortClients();
 
@@ -144,7 +151,7 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
+            networkTransport.Matchmaking.UpdateLobbyJoinable();
         }
     }
 
@@ -304,29 +311,33 @@ internal sealed class ReplantedLobbyData : IDisposable
     /// </summary>
     internal void InitializeData()
     {
+        if (!ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
+            return;
+
+        VersusModeConfig.Value ??= DataManager.VersusModeConfig;
+
         if (!_firstInitialize)
         {
             _firstInitialize = true;
 
             if (ReplantedLobby.AmLobbyHost())
             {
-                VersusModeConfig = DataManager.VersusModeConfig;
-                ReplantedLobby.NetworkTransport!.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_KEY, ReplantedOnlineMod.ModInfo.MOD_GUID);
-                ReplantedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY, ReplantedOnlineApi.ModList.Serialize());
-                LobbyCode = ReplantedLobby.NetworkTransport!.Matchmaking.GenerateGameCode(LobbyId);
-                ReplantedLobby.NetworkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, LobbyCode);
-                ReplantedLobby.NetworkTransport.SetLobbyType(LobbyId, LobbyType.Public);
+                networkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_KEY, ReplantedOnlineMod.ModInfo.MOD_GUID);
+                networkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.MOD_MODS_KEY, ReplantedOnlineApi.ModList.Serialize());
+                LobbyCode = networkTransport.Matchmaking.GenerateGameCode(LobbyId);
+                networkTransport.SetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY, LobbyCode);
+                networkTransport.SetLobbyType(LobbyId, LobbyType.Public);
             }
             else
             {
-                LobbyCode = ReplantedLobby.NetworkTransport!.GetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY);
+                LobbyCode = networkTransport.GetLobbyData(LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY);
             }
         }
 
         NetworkIdPool?.Dispose();
         NetworkIdPool = new();
-        CurrentArena = null!;
-        CurrentGamemode = null!;
+        CurrentArena.Value = null;
+        CurrentGamemode.Value = null;
         LobbyJoinable.Value = true;
         LobbyRestarting.Value = false;
         PickingSides.Value = true;
@@ -338,7 +349,7 @@ internal sealed class ReplantedLobbyData : IDisposable
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedLobby.NetworkTransport!.Matchmaking.UpdateLobbyJoinable();
+            networkTransport.Matchmaking.UpdateLobbyJoinable();
         }
     }
 
@@ -372,13 +383,13 @@ internal sealed class ReplantedLobbyData : IDisposable
             UnsetAllTeams();
             VersusLobbyManager.UpdateSideVisuals();
         }
-        else
+        else if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) && ReplantedClientData.LocalClient.TryGet(out var localClient))
         {
             var otherTeam = hostTeam.GetOppositeTeam();
             if (ReplantedLobby.AmLobbyHost())
             {
-                ReplantedClientData.LocalClient!.Team = hostTeam;
-                foreach (var client in ReplantedLobby.LobbyData!.AllClients.Values)
+                localClient.Team = hostTeam;
+                foreach (var client in lobbyData.AllClients.Values)
                 {
                     if (client.AmLocal)
                         continue;
@@ -389,9 +400,9 @@ internal sealed class ReplantedLobbyData : IDisposable
             }
             else
             {
-                ReplantedClientData.LocalClient!.Team = otherTeam;
+                localClient.Team = otherTeam;
 
-                foreach (var client in ReplantedLobby.LobbyData!.AllClients.Values)
+                foreach (var client in lobbyData.AllClients.Values)
                 {
                     if (!client.AmHost)
                         continue;

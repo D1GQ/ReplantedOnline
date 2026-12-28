@@ -47,7 +47,7 @@ internal readonly struct NetworkObjectSpawnMessage : IMessage<NetworkObjectSpawn
             throw new Exception($"[NetworkSpawnPacket] Unable to find prefab by GUID: {networkObj.GUID}");
         }
 
-        ReplantedLobby.LobbyData!.OnNetworkObjectSpawn(networkObj);
+        ReplantedLobby.LobbyData.Value?.OnNetworkObjectSpawn(networkObj);
         networkObj.Serialize(packetWriter, true);
 
         var count = Math.Min(networkObj.ChildNetworkObjects.Count, ReplantedOnlineMod.Constants.Network.MAX_NETWORK_CHILDREN - 1);
@@ -61,7 +61,7 @@ internal readonly struct NetworkObjectSpawnMessage : IMessage<NetworkObjectSpawn
                 child.OwnerId = networkObj.OwnerId;
                 nextId = nextId.Next();
                 child.NetworkId = nextId;
-                ReplantedLobby.LobbyData.OnNetworkObjectSpawn(child);
+                ReplantedLobby.LobbyData.Value?.OnNetworkObjectSpawn(child);
                 child.Serialize(packetWriter, true);
             }
         }
@@ -89,7 +89,7 @@ internal readonly struct NetworkObjectSpawnMessage : IMessage<NetworkObjectSpawn
     /// </summary>
     public void DeserializeNetworkObject(NetworkObject networkObj, PacketReader packetReader)
     {
-        ReplantedLobby.LobbyData!.OnNetworkObjectSpawn(networkObj);
+        ReplantedLobby.LobbyData.Value?.OnNetworkObjectSpawn(networkObj);
         networkObj.Deserialize(packetReader, true);
         networkObj.gameObject.name = networkObj.GetObjectName();
 
@@ -105,7 +105,7 @@ internal readonly struct NetworkObjectSpawnMessage : IMessage<NetworkObjectSpawn
                 child.OwnerId = networkObj.OwnerId;
                 nextId = nextId.Next();
                 child.NetworkId = nextId;
-                ReplantedLobby.LobbyData.OnNetworkObjectSpawn(child);
+                ReplantedLobby.LobbyData.Value?.OnNetworkObjectSpawn(child);
                 child.Deserialize(packetReader, true);
             }
         }

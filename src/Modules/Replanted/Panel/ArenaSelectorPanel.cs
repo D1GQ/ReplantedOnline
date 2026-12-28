@@ -71,20 +71,20 @@ internal static class ArenaSelectorPanel
 
             var forward = CreateButton(VsSideChooser, "-->", () =>
             {
-                if (ReplantedLobby.LobbyData == null)
+                if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
                     return;
 
-                ReplantedLobby.LobbyData.ArenaType.Value = ReplantedLobby.LobbyData.ArenaType.Value.Next(DisabledArenas);
+                lobbyData.ArenaType.Value = lobbyData.ArenaType.Value.Next(DisabledArenas);
             });
             forward.transform.localPosition = new Vector3(110f, -390f, 0f);
             forward.transform.localScale = Vector3.one * 0.8f;
 
             var back = CreateButton(VsSideChooser, "<--", () =>
             {
-                if (ReplantedLobby.LobbyData == null)
+                if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
                     return;
 
-                ReplantedLobby.LobbyData.ArenaType.Value = ReplantedLobby.LobbyData.ArenaType.Value.Previous(DisabledArenas);
+                lobbyData.ArenaType.Value = lobbyData.ArenaType.Value.Previous(DisabledArenas);
             });
             back.transform.localPosition = new Vector3(-640f, -390f, 0f);
             back.transform.localScale = Vector3.one * 0.8f;

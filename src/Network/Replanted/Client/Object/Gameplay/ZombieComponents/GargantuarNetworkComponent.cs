@@ -59,13 +59,13 @@ internal sealed class GargantuarNetworkComponent : ZombieNetworkComponent
         Zombie? imp = null;
         while (imp == null)
         {
-            if (ReplantedLobby.LobbyData == null)
+            if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
                 yield break;
             }
 
             // Try to get spawned imp
-            if (ReplantedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(impNetworkIdentifier, out var networkObject))
+            if (lobbyData.NetworkObjectsSpawned.TryGetValue(impNetworkIdentifier, out var networkObject))
             {
                 if (networkObject is ZombieNetworked zombieNetworked)
                 {

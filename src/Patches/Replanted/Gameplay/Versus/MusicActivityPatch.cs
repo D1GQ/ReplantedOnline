@@ -34,7 +34,7 @@ internal static class MusicActivityPatch
                 __state = __instance.m_musicTune;
 
                 // Replace with custom music
-                if (ReplantedLobby.LobbyData!.CurrentArena is IArenaData data)
+                if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) && lobbyData.CurrentArena is IArenaData data)
                 {
                     __instance.m_musicTune = data.Music;
                 }

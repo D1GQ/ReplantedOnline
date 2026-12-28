@@ -216,9 +216,12 @@ internal static class VersusLobbyPatch
 
         if (!ReplantedOnlineMod.ModInfo.DEBUG)
         {
-            if (!ReplantedLobby.LobbyData!.AllClientsReady() || ReplantedLobby.GetLobbyClientCount() < 2)
+            if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                return false;
+                if (!lobbyData.AllClientsReady() || ReplantedLobby.GetLobbyClientCount() < 2)
+                {
+                    return false;
+                }
             }
         }
 
@@ -232,21 +235,22 @@ internal static class VersusLobbyPatch
     {
         if (!__state)
             return;
-        if (ReplantedLobby.LobbyData == null)
+
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
         if (Instances.GameplayActivity.VersusMode.PlantPlayerIndex == 0)
         {
-            ReplantedLobby.LobbyData.HostTeam.Value = PlayerTeam.Plants;
+            lobbyData.HostTeam.Value = PlayerTeam.Plants;
         }
         else
         {
-            ReplantedLobby.LobbyData.HostTeam.Value = PlayerTeam.Zombies;
+            lobbyData.HostTeam.Value = PlayerTeam.Zombies;
         }
 
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedLobby.LobbyData!.PickingSides.Value = false;
+            lobbyData.PickingSides.Value = false;
         }
     }
 
@@ -265,13 +269,13 @@ internal static class VersusLobbyPatch
     [HarmonyPostfix]
     private static void Cancel_Postfix(bool __state)
     {
-        if (!__state || ReplantedLobby.LobbyData == null)
+        if (!__state || !ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
-        ReplantedLobby.LobbyData.HostTeam.Value = PlayerTeam.None;
+        lobbyData.HostTeam.Value = PlayerTeam.None;
         if (ReplantedLobby.AmLobbyHost())
         {
-            ReplantedLobby.LobbyData!.PickingSides.Value = true;
+            lobbyData.PickingSides.Value = true;
         }
     }
 }

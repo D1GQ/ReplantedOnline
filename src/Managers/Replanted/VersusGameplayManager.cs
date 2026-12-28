@@ -22,15 +22,6 @@ namespace ReplantedOnline.Managers.Replanted;
 internal static class VersusGameplayManager
 {
     /// <summary>
-    /// Gets the versus mode configuration.
-    /// </summary>
-    /// <returns>The current <see cref="VersusModeConfig"/> instance containing all versus mode settings.</returns>
-    internal static VersusModeConfig GetVersusModeConfig()
-    {
-        return ReplantedLobby.LobbyData!.VersusModeConfig;
-    }
-
-    /// <summary>
     /// Gets or sets the remaining number of lives for the zombies.
     /// </summary>
     internal static int ZombieLife = 3;
@@ -55,10 +46,15 @@ internal static class VersusGameplayManager
             .. Instances.GameplayActivity.Board.SeedBanks.OpponentItem().SeedPackets,
         ];
 
-        var config = GetVersusModeConfig();
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
         foreach (var seedPacket in allSeedPackets)
         {
-            if (config.IgnoreInitialCooldown.Contains(seedPacket.mPacketType)
+            if (versusModeConfig.IgnoreInitialCooldown.Contains(seedPacket.mPacketType)
                 || seedPacket.mPacketType == CustomSeedType.HiddenSeedPacket)
                 continue;
 
@@ -76,7 +72,7 @@ internal static class VersusGameplayManager
             InputManager.SetDeviceActive(true);
         }));
 
-        ReplantedLobby.LobbyData!.ReadyForNetworkObjects = true;
+        lobbyData.ReadyForNetworkObjects = true;
     }
 
     private static bool isInSuddenDeath;
@@ -91,13 +87,18 @@ internal static class VersusGameplayManager
         {
             if (VersusState.VersusTimeSynced >= VersusMode.k_suddenDeathStartTime)
             {
+                if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+                    return;
+
+                if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+                    return;
+
                 isInSuddenDeath = true;
-                var config = GetVersusModeConfig();
                 foreach (var seedBank in versusMode.m_board.SeedBanks.m_values)
                 {
                     foreach (var seedPacket in seedBank.mSeedPackets)
                     {
-                        if (!config.DisabledInSuddenDeath.Contains(seedPacket.PacketType))
+                        if (!versusModeConfig.DisabledInSuddenDeath.Contains(seedPacket.PacketType))
                             continue;
 
                         seedBank.SetSeedPacketDisabled(seedPacket, true);
@@ -152,7 +153,13 @@ internal static class VersusGameplayManager
     /// <param name="winningTeam">The team that won the match.</param>
     internal static void EndGame(Vector3 focusPos, PlayerTeam winningTeam)
     {
-        ReplantedLobby.LobbyData!.CurrentGamemode.OnGameplayEnd(Instances.GameplayActivity.VersusMode, winningTeam);
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.CurrentGamemode.TryGet(out var gamemode))
+            return;
+
+        gamemode.OnGameplayEnd(Instances.GameplayActivity.VersusMode, winningTeam);
 
         if (winningTeam is PlayerTeam.Plants)
         {
@@ -179,7 +186,13 @@ internal static class VersusGameplayManager
     /// <returns>The initial sky production rate value.</returns>
     internal static int GetInitSkyRate()
     {
-        return GetVersusModeConfig().InitialSkyProductionRate;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
+
+        return versusModeConfig.InitialSkyProductionRate;
     }
 
     /// <summary>
@@ -188,7 +201,13 @@ internal static class VersusGameplayManager
     /// <returns>The sky production rate value.</returns>
     internal static int GetSkyRate()
     {
-        return GetVersusModeConfig().SkyProductionRate;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
+
+        return versusModeConfig.SkyProductionRate;
     }
 
     /// <summary>
@@ -197,8 +216,13 @@ internal static class VersusGameplayManager
     /// <returns>A random integer between <see cref="VersusModeConfig.InitialProductionRateMin"/> and <see cref="VersusModeConfig.InitialProductionRateMax"/>.</returns>
     internal static int GetInitPlantOrGraveRate()
     {
-        var config = GetVersusModeConfig();
-        return Common.RandRangeInt(config.InitialProductionRateMin, config.InitialProductionRateMax);
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
+
+        return Common.RandRangeInt(versusModeConfig.InitialProductionRateMin, versusModeConfig.InitialProductionRateMax);
     }
 
     /// <summary>
@@ -207,7 +231,13 @@ internal static class VersusGameplayManager
     /// <returns>The plant production rate value.</returns>
     internal static int GetPlantRate()
     {
-        return GetVersusModeConfig().PlantProductionRate;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
+
+        return versusModeConfig.PlantProductionRate;
     }
 
     /// <summary>
@@ -216,7 +246,13 @@ internal static class VersusGameplayManager
     /// <returns>The zombie production rate value.</returns>
     internal static int GetZombieRate()
     {
-        return GetVersusModeConfig().ZombieProductionRate;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
+
+        return versusModeConfig.ZombieProductionRate;
     }
 
     /// <summary>
@@ -269,8 +305,14 @@ internal static class VersusGameplayManager
     /// <returns>The modified refresh time in seconds after applying reductions and scaling.</returns>
     internal static int GetSeedPacketRefreshTime(SeedType seedType)
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return -1;
+
         int refreshTime;
-        if (GetVersusModeConfig().TryGetSeedPacketConfig(seedType, out var config))
+        if (versusModeConfig.TryGetSeedPacketConfig(seedType, out var config))
         {
             if (VersusState.VersusPhase != VersusPhase.SuddenDeath)
             {

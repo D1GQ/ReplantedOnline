@@ -35,11 +35,12 @@ internal sealed class NetworkObjectRejectPacket : IPacketMessage<NetworkIdentifi
 
         try
         {
-            if (ReplantedLobby.LobbyData!.NetworkObjectsSpawned.TryGetValue(message.NetworkId, out var networkObj))
+            if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+                lobbyData.NetworkObjectsSpawned.TryGetValue(message.NetworkId, out var networkObj))
             {
                 networkObj.OnRejected();
                 UnityEngine.Object.Destroy(networkObj);
-                ReplantedLobby.LobbyData.OnNetworkObjectDespawn(networkObj);
+                lobbyData.OnNetworkObjectDespawn(networkObj);
                 ReplantedOnlineMod.Logger.Msg(typeof(NetworkObjectRejectPacket), $"Network Object({message.NetworkId}) rejected by host!");
             }
         }

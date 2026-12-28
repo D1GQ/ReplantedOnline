@@ -88,7 +88,10 @@ internal static partial class NetworkManager
     /// <param name="ignoredClientIds">Client IDs to exclude from receiving the packet.</param>
     internal static void Send(PacketWriter packetWriter, PacketChannel packetChannel, bool log, bool receiveLocally, params ID[] ignoredClientIds)
     {
-        foreach (var client in ReplantedLobby.LobbyData!.AllClients.Values)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        foreach (var client in lobbyData.AllClients.Values)
         {
             if (ignoredClientIds.Contains(client.ClientId)) continue;
             if (client.AmLocal && !receiveLocally) continue;
@@ -125,16 +128,16 @@ internal static partial class NetworkManager
             return;
         }
 
-        if (isLocal)
+        if (ReplantedClientData.LocalClient.TryGet(out var localClient) && isLocal)
         {
-            ProcessPacketData(ReplantedClientData.LocalClient, packetWriter.GetBytes());
+            ProcessPacketData(localClient, packetWriter.GetBytes());
             return;
         }
 
-        if (ReplantedLobby.IsPlayerInOurLobby(targetId))
+        if (ReplantedLobby.IsPlayerInOurLobby(targetId) && ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
         {
             var sendType = packetChannel is PacketChannel.Buffered ? P2PSend.ReliableWithBuffering : P2PSend.Reliable;
-            ReplantedLobby.NetworkTransport!.SendP2PPacket(targetId, packetWriter.GetBytes(), packetChannel, sendType);
+            networkTransport.SendP2PPacket(targetId, packetWriter.GetBytes(), packetChannel, sendType);
         }
 
         if (log)
@@ -196,7 +199,10 @@ internal static partial class NetworkManager
             if (!bufferedPacket.IsLocal)
                 continue;
 
-            ProcessPacketData(ReplantedClientData.LocalClient, bufferedPacket.PacketBytes);
+            if (ReplantedClientData.LocalClient.TryGet(out var localClient))
+            {
+                ProcessPacketData(localClient, bufferedPacket.PacketBytes);
+            }
         }
 
         var groupedPackets = BufferedPackets.Where(p => !p.IsLocal).GroupBy(p => (p.TargetId, p.PacketChannel));
@@ -259,19 +265,19 @@ internal static partial class NetworkManager
     {
         ReplantedOnlineMod.Logger.Msg(typeof(NetworkManager), "Starting...");
 
-        while (ReplantedLobby.AmInLobby())
+        while (ReplantedLobby.NetworkTransport.TryGet(out var networkTransport) && ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
             try
             {
-                ReplantedLobby.NetworkTransport!.Tick(Time.deltaTime);
+                networkTransport.Tick(Time.deltaTime);
                 NetworkHeartbeat.Tick();
 
-                if (ReplantedLobby.LobbyData != null && ReplantedLobby.LobbyData.DirtyNetworkObjects.Count > 0)
+                if (lobbyData.DirtyNetworkObjects.Count > 0)
                 {
                     PacketWriter dirtyPacket = PacketWriter.Get();
                     try
                     {
-                        foreach (var networkObj in ReplantedLobby.LobbyData.DirtyNetworkObjects)
+                        foreach (var networkObj in lobbyData.DirtyNetworkObjects)
                         {
                             if (networkObj == null)
                                 continue;
@@ -284,7 +290,7 @@ internal static partial class NetworkManager
                             EndPacket(dirtyPacket);
                         }
                         Send(dirtyPacket, PacketChannel.Buffered, false, false);
-                        ReplantedLobby.LobbyData.DirtyNetworkObjects.Clear();
+                        lobbyData.DirtyNetworkObjects.Clear();
                     }
                     finally
                     {
@@ -293,7 +299,7 @@ internal static partial class NetworkManager
                 }
 
                 Processed = 5;
-                while (ReplantedLobby.NetworkTransport!.IsP2PPacketAvailable(out uint messageSize, PacketChannel.Rpc))
+                while (networkTransport.IsP2PPacketAvailable(out uint messageSize, PacketChannel.Rpc))
                 {
                     if (Processed <= 0) break;
                     ReadPacket(messageSize, PacketChannel.Rpc);
@@ -301,7 +307,7 @@ internal static partial class NetworkManager
                 }
 
                 Processed = 5;
-                while (ReplantedLobby.NetworkTransport!.IsP2PPacketAvailable(out uint messageSize, PacketChannel.Main))
+                while (networkTransport.IsP2PPacketAvailable(out uint messageSize, PacketChannel.Main))
                 {
                     if (Processed <= 0) break;
                     ReadPacket(messageSize, PacketChannel.Main);
@@ -309,7 +315,7 @@ internal static partial class NetworkManager
                 }
 
                 Processed = 5;
-                while (ReplantedLobby.NetworkTransport.IsP2PPacketAvailable(out uint messageSize, PacketChannel.Buffered))
+                while (networkTransport.IsP2PPacketAvailable(out uint messageSize, PacketChannel.Buffered))
                 {
                     if (Processed <= 0) break;
                     ReadPacket(messageSize, PacketChannel.Buffered);
@@ -344,11 +350,14 @@ internal static partial class NetworkManager
     /// <param name="channel">The network channel from which the packet was received.</param>
     private static void ReadPacket(uint messageSize, PacketChannel channel)
     {
+        if (!ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
+            return;
+
         var buffer = PacketBuffer.Get(messageSize);
 
         try
         {
-            if (ReplantedLobby.NetworkTransport!.ReadP2PPacket(buffer, channel))
+            if (networkTransport.ReadP2PPacket(buffer, channel))
             {
                 ReplantedClientData? sender = buffer.ClientId.GetClientData();
 

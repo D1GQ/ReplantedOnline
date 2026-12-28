@@ -159,20 +159,20 @@ internal sealed class InfoDisplay : MonoBehaviour
 
         sb.AppendLine($" Prefabs: {RuntimePrefab.Prefabs.Count}");
 
-        if (ReplantedLobby.LobbyData != null)
+        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
             sb.AppendLine("Lobby Info >");
 
-            if (!ReplantedLobby.LobbyData.ReadyForNetworkObjects)
+            if (!lobbyData.ReadyForNetworkObjects)
             {
                 sb.AppendLine($" Not Ready For Network Objects!");
             }
             else
             {
-                sb.AppendLine($" Network Objects: {ReplantedLobby.LobbyData.NetworkObjectsSpawned.Count}");
+                sb.AppendLine($" Network Objects: {lobbyData.NetworkObjectsSpawned.Count}");
             }
 
-            if (!ReplantedLobby.LobbyData.HasStarted.Value)
+            if (!lobbyData.HasStarted.Value)
             {
                 sb.AppendLine(" Versus Phase: Lobby");
             }
@@ -181,9 +181,9 @@ internal sealed class InfoDisplay : MonoBehaviour
                 sb.AppendLine($" Versus Phase: {Enum.GetName(Instances.GameplayActivity.VersusMode.Phase)}");
             }
 
-            sb.AppendLine($" Clients: {ReplantedLobby.LobbyData.AllClients.Count}");
+            sb.AppendLine($" Clients: {lobbyData.AllClients.Count}");
 
-            foreach (var client in ReplantedLobby.LobbyData.AllClients.Values)
+            foreach (var client in lobbyData.AllClients.Values)
             {
                 sb.AppendLine($"{client.Name} Client Info >");
 

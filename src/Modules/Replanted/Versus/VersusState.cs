@@ -24,17 +24,17 @@ public static class VersusState
     /// <summary>
     /// Determines if the local player is currently on the zombie team.
     /// </summary>
-    public static bool AmZombieSide => ReplantedClientData.LocalClient?.Team == PlayerTeam.Zombies;
+    public static bool AmZombieSide => ReplantedClientData.LocalClient.Value?.Team == PlayerTeam.Zombies;
 
     /// <summary>
     /// Determines if the local player is currently on the plant team.
     /// </summary>
-    public static bool AmPlantSide => ReplantedClientData.LocalClient?.Team == PlayerTeam.Plants;
+    public static bool AmPlantSide => ReplantedClientData.LocalClient.Value?.Team == PlayerTeam.Plants;
 
     /// <summary>
     /// Determines if the local player is currently spectating..
     /// </summary>
-    public static bool AmSpectator => ReplantedClientData.LocalClient?.Team == PlayerTeam.Spectators;
+    public static bool AmSpectator => ReplantedClientData.LocalClient.Value?.Team == PlayerTeam.Spectators;
 
     /// <summary>
     /// Determines if the local player is currently on the team that needs to Synchronize.
@@ -59,9 +59,9 @@ public static class VersusState
     {
         get
         {
-            if (ReplantedLobby.IsOffline())
+            if (ReplantedLobby.IsOffline() && ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
             {
-                return ReplantedLobby.NetworkTransport!.LocalClientId;
+                return networkTransport.LocalClientId;
             }
 
             return ReplantedClientData.GetPlantClient()?.ClientId ?? 0;
@@ -75,9 +75,9 @@ public static class VersusState
     {
         get
         {
-            if (ReplantedLobby.IsOffline())
+            if (ReplantedLobby.IsOffline() && ReplantedLobby.NetworkTransport.TryGet(out var networkTransport))
             {
-                return ReplantedLobby.NetworkTransport!.LocalClientId;
+                return networkTransport.LocalClientId;
             }
 
             return ReplantedClientData.GetZombieClient()?.ClientId ?? 0;
@@ -87,12 +87,12 @@ public static class VersusState
     /// <summary>
     /// Gets the current gamemode type.
     /// </summary>
-    public static VersusGamemodeType GamemodeSynced => ReplantedLobby.LobbyData?.GamemodeType ?? default;
+    public static VersusGamemodeType GamemodeSynced => ReplantedLobby.LobbyData.Value?.GamemodeType ?? default;
 
     /// <summary>
     /// Gets the current arena type.
     /// </summary>
-    public static ArenaType ArenaSynced => ReplantedLobby.LobbyData?.ArenaType.Value ?? ArenaType.Day;
+    public static ArenaType ArenaSynced => ReplantedLobby.LobbyData.Value?.ArenaType.Value ?? ArenaType.Day;
 
     /// <summary>
     /// Gets when Versus Mode is in its gameplay state.

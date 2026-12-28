@@ -12,8 +12,14 @@ internal sealed class SyncLobbyPacket : IPacketMessage<ID>
     /// <inheritdoc/>
     public void Send(ID targetId)
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
         PacketWriter packetWriter = NetworkManager.StartPacket(PacketType.SyncLobby);
-        ReplantedLobby.LobbyData!.VersusModeConfig.Serialize(packetWriter);
+        versusModeConfig.Serialize(packetWriter);
         NetworkManager.EndPacketAndSendTo(targetId, packetWriter, PacketChannel.Main, true);
     }
 
@@ -23,7 +29,16 @@ internal sealed class SyncLobbyPacket : IPacketMessage<ID>
         if (!sender.AmHost)
             return;
 
-        ReplantedLobby.LobbyData!.VersusModeConfig.Deserialize(packetReader);
-        ReplantedClientData.LocalClient?.ReceivedConfig.Value = true;
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (!lobbyData.VersusModeConfig.TryGet(out var versusModeConfig))
+            return;
+
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
+            return;
+
+        versusModeConfig.Deserialize(packetReader);
+        localClient.ReceivedConfig.Value = true;
     }
 }

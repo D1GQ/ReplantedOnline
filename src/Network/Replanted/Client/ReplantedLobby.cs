@@ -4,6 +4,7 @@ using ReplantedOnline.Enums.Network;
 using ReplantedOnline.Interfaces.Network;
 using ReplantedOnline.Managers.Modded;
 using ReplantedOnline.Managers.Replanted;
+using ReplantedOnline.Modules.Modded;
 using ReplantedOnline.Modules.Replanted;
 using ReplantedOnline.Modules.Replanted.Panel;
 using ReplantedOnline.MonoScripts.Modded;
@@ -29,12 +30,12 @@ internal static class ReplantedLobby
     /// <summary>
     /// The LobbyData of the current lobby the player is in, or null if not in a lobby.
     /// </summary>
-    internal static ReplantedLobbyData? LobbyData;
+    internal static readonly NullableVar<ReplantedLobbyData> LobbyData = new();
 
     /// <summary>
     /// Gets the current network transport implementation for lobby and P2P operations.
     /// </summary>
-    internal static INetworkTransport? NetworkTransport { get; private set; }
+    internal static readonly NullableVar<INetworkTransport> NetworkTransport = new();
 
     /// <summary>
     /// Gets the current transport mode being used for network communication.
@@ -50,25 +51,28 @@ internal static class ReplantedLobby
         if (TransportMode == mode)
             return;
 
-        NetworkTransport?.Dispose();
-        NetworkTransport = null;
+        if (NetworkTransport.TryGet(out var networkTransport))
+        {
+            networkTransport.Dispose();
+            NetworkTransport.Value = null;
+        }
 
         switch (mode)
         {
             case TransportMode.Steam:
-                NetworkTransport = new SteamTransport();
+                NetworkTransport.Value = new SteamTransport();
                 ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Network transport set to Steam");
                 break;
             case TransportMode.Lan:
-                NetworkTransport = new ReplantedTransport(true);
+                NetworkTransport.Value = new ReplantedTransport(true);
                 ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Network transport set to LAN");
                 break;
             case TransportMode.DirectIp:
-                NetworkTransport = new ReplantedTransport(false);
+                NetworkTransport.Value = new ReplantedTransport(false);
                 ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Network transport set to Direct IP");
                 break;
             default:
-                NetworkTransport = new OfflineTransport();
+                NetworkTransport.Value = new OfflineTransport();
                 ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Network transport set to Offline");
                 break;
         }
@@ -86,7 +90,10 @@ internal static class ReplantedLobby
         SetTransportMode(BloomEngineManager.BloomConfigs.TransportModeConfig.Value);
         NetworkManager.Heartbeat.OnClientHeartbeatTimeout += client =>
         {
-            OnLobbyMemberLeave(LobbyData!.ServerLobby, client.ClientId);
+            if (LobbyData.TryGet(out var lobbyData))
+            {
+                OnLobbyMemberLeave(lobbyData.ServerLobby, client.ClientId);
+            }
         };
 
         ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Initialized");
@@ -160,7 +167,10 @@ internal static class ReplantedLobby
     /// </summary>
     internal static void CreateLobby()
     {
-        NetworkTransport!.Matchmaking.CreateLobby(MAX_LOBBY_SIZE);
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return;
+
+        networkTransport.Matchmaking.CreateLobby(MAX_LOBBY_SIZE);
         Transitions.SetLoading();
     }
 
@@ -169,8 +179,11 @@ internal static class ReplantedLobby
     /// </summary>
     internal static void JoinLobby(ILobbyMatchmaking.LobbyQuery lobbyQuery)
     {
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return;
+
         ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joining lobby: {lobbyQuery.Value}");
-        NetworkTransport!.Matchmaking.JoinLobby(lobbyQuery);
+        networkTransport.Matchmaking.JoinLobby(lobbyQuery);
         Transitions.SetLoading();
     }
 
@@ -179,14 +192,20 @@ internal static class ReplantedLobby
     /// </summary>
     internal static void ResetLobby(Action? callback = null)
     {
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
+            return;
+
         ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Restarting the lobby");
-        ReplantedClientData.LocalClient?.Ready.Value = false;
+        localClient.Ready.Value = false;
         DiscordManager.OnLobbyRestart();
         InputManager.ResetPlayerInput();
         InputManager.SetListeningForNewDevice(true);
-        LobbyData!.UnsetAllTeams();
-        LobbyData.LocalDespawnAll();
-        LobbyData.InitializeData();
+        if (LobbyData.TryGet(out var lobbyData))
+        {
+            lobbyData.UnsetAllTeams();
+            lobbyData.LocalDespawnAll();
+            lobbyData.InitializeData();
+        }
         CoroutineManager.Instance.StopAllCoroutines();
         Transitions.SetLoading();
         Transitions.ToVersus(() =>
@@ -194,7 +213,7 @@ internal static class ReplantedLobby
             Transitions.ToGameplay(() =>
             {
                 callback?.Invoke();
-                ReplantedClientData.LocalClient?.Ready.Value = true;
+                localClient.Ready.Value = true;
             });
         });
         NetworkManager.Heartbeat.Start();
@@ -205,15 +224,18 @@ internal static class ReplantedLobby
     /// </summary>
     internal static void LeaveLobby(Action? callback = null)
     {
-        if (LobbyData == null)
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return;
+
+        if (!LobbyData.TryGet(out var lobbyData))
         {
             ReplantedOnlineMod.Logger.Warning(typeof(ReplantedLobby), "Cannot leave - not in a lobby");
             return;
         }
 
-        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Leaving lobby {LobbyData.LobbyId}");
-        var lobbyId = LobbyData.LobbyId;
-        LobbyData.Dispose();
+        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Leaving lobby {lobbyData.LobbyId}");
+        var lobbyId = lobbyData.LobbyId;
+        lobbyData.Dispose();
         CoroutineManager.Instance.StopAllCoroutines();
         Transitions.SetLoading();
         Transitions.ToMainMenu(() =>
@@ -221,8 +243,8 @@ internal static class ReplantedLobby
             SteamClientPatch.TryClearTempApp();
             callback?.Invoke();
         });
-        LobbyData = null;
-        NetworkTransport!.Matchmaking.LeaveLobby(lobbyId);
+        LobbyData.Value = null;
+        networkTransport.Matchmaking.LeaveLobby(lobbyId);
         DiscordManager.OnLeftLobby();
         ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), "Successfully left lobby");
     }
@@ -242,49 +264,58 @@ internal static class ReplantedLobby
 
     internal static void OnLobbyEnteredCompleted(ServerLobby lobby)
     {
-        LobbyData?.Dispose();
-        LobbyData = new(lobby, lobby.Id, lobby.OwnerId);
-        LobbyData.InitializeData();
+        LobbyData.Value?.Dispose();
+        var lobbyData = LobbyData.Value = new(lobby, lobby.Id, lobby.OwnerId);
+        lobbyData.InitializeData();
 
         int memberCount = GetLobbyMemberCount();
         for (int i = 0; i < memberCount; i++)
         {
             var member = GetLobbyMemberByIndex(i);
-            LobbyData!.OnClientJoined(member);
+            lobbyData.OnClientJoined(member);
 
         }
 
         Transitions.ToVersus(() =>
         {
             NetworkManager.StartListening();
-            LobbyData!.UpdateLobbyStates();
-            ReplantedClientData.LocalClient?.Ready.Value = true;
+            lobbyData.UpdateLobbyStates();
+            if (ReplantedClientData.LocalClient.TryGet(out var localClient))
+            {
+                localClient.Ready.Value = true;
+            }
         });
         DiscordManager.OnJoinLobby();
 
         if (memberCount > 1)
         {
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joined lobby {LobbyData!.LobbyId} with {memberCount} players");
+            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joined lobby {lobbyData.LobbyId} with {memberCount} players");
         }
         else
         {
-            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joined lobby {LobbyData!.LobbyId} with {memberCount} player");
+            ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Joined lobby {lobbyData.LobbyId} with {memberCount} player");
         }
     }
 
     internal static void OnLobbyDataChanged(ServerLobby lobby)
     {
-        if (!AmInLobby())
+        if (!AmInLobby() || !LobbyData.TryGet(out var lobbyData))
             return;
 
-        LobbyData!.UpdateLobbyStates();
+        lobbyData.UpdateLobbyStates();
     }
 
     internal static void OnLobbyMemberJoined(ServerLobby lobby, ID clientId)
     {
-        if (lobby.Id != LobbyData!.LobbyId)
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return;
+
+        if (!LobbyData.TryGet(out var lobbyData))
+            return;
+
+        if (lobby.Id != lobbyData.LobbyId)
         {
-            ReplantedOnlineMod.Logger.Warning(typeof(ReplantedLobby), $"Member joined different lobby (ours: {LobbyData.LobbyId}, theirs: {lobby.Id})");
+            ReplantedOnlineMod.Logger.Warning(typeof(ReplantedLobby), $"Member joined different lobby (ours: {lobbyData.LobbyId}, theirs: {lobby.Id})");
             return;
         }
 
@@ -293,8 +324,8 @@ internal static class ReplantedLobby
             return;
         }
 
-        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Player {clientId} ({NetworkTransport!.GetMemberName(clientId)}) joined the lobby");
-        LobbyData?.OnClientJoined(clientId);
+        ReplantedOnlineMod.Logger.Msg(typeof(ReplantedLobby), $"Player {clientId} ({networkTransport.GetMemberName(clientId)}) joined the lobby");
+        lobbyData.OnClientJoined(clientId);
 
         // If we're the host, request P2P session with the new player
         if (AmLobbyHost())
@@ -306,6 +337,9 @@ internal static class ReplantedLobby
 
     internal static void OnLobbyMemberLeave(ServerLobby lobby, ID clientId)
     {
+        if (!LobbyData.TryGet(out var lobbyData))
+            return;
+
         if (AmLobbyHost())
         {
             ResetLobby(() =>
@@ -324,7 +358,7 @@ internal static class ReplantedLobby
             }
         }
 
-        LobbyData?.OnClientLeft(clientId);
+        lobbyData.OnClientLeft(clientId);
     }
 
     internal static void OnP2PSessionRequest(ID clientId)
@@ -332,9 +366,9 @@ internal static class ReplantedLobby
         if (clientId.IsBanned())
             return;
 
-        if (IsPlayerInOurLobby(clientId))
+        if (IsPlayerInOurLobby(clientId) && NetworkTransport.TryGet(out var networkTransport))
         {
-            NetworkTransport!.AcceptP2PSessionWithUser(clientId);
+            networkTransport.AcceptP2PSessionWithUser(clientId);
         }
     }
 
@@ -345,6 +379,9 @@ internal static class ReplantedLobby
     /// <param name="reason">The reason for the bam.</param>
     internal static void BanFromLobby(ID clientId, BanReason reason)
     {
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return;
+
         if (!AmInLobby())
         {
             ReplantedOnlineMod.Logger.Warning(typeof(ReplantedLobby), "Cannot kick player - not in a lobby");
@@ -357,7 +394,7 @@ internal static class ReplantedLobby
             return;
         }
 
-        if (clientId == NetworkTransport!.LocalClientId)
+        if (clientId == networkTransport.LocalClientId)
         {
             ReplantedOnlineMod.Logger.Warning(typeof(ReplantedLobby), "Cannot kick yourself");
             return;
@@ -380,7 +417,10 @@ internal static class ReplantedLobby
     /// <returns>The number of lobby clients.</returns>
     internal static int GetLobbyClientCount()
     {
-        return LobbyData!.AllClients.Count;
+        if (!LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        return lobbyData.AllClients.Count;
     }
 
     /// <summary>
@@ -389,7 +429,13 @@ internal static class ReplantedLobby
     /// <returns>The number of lobby members.</returns>
     internal static int GetLobbyMemberCount()
     {
-        return NetworkTransport!.GetNumLobbyMembers(LobbyData!.LobbyId);
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return -1;
+
+        if (!LobbyData.TryGet(out var lobbyData))
+            return -1;
+
+        return networkTransport.GetNumLobbyMembers(lobbyData.LobbyId);
     }
 
     /// <summary>
@@ -399,7 +445,13 @@ internal static class ReplantedLobby
     /// <returns>The Client ID of the lobby member at the specified index.</returns>
     internal static ID GetLobbyMemberByIndex(int index)
     {
-        return NetworkTransport!.GetLobbyMemberByIndex(LobbyData!.LobbyId, index);
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return ID.Null;
+
+        if (!LobbyData.TryGet(out var lobbyData))
+            return ID.Null;
+
+        return networkTransport.GetLobbyMemberByIndex(lobbyData.LobbyId, index);
     }
 
     /// <summary>
@@ -408,7 +460,13 @@ internal static class ReplantedLobby
     /// <returns>The CLient ID of the lobby owner.</returns>
     internal static ID GetLobbyOwner()
     {
-        return NetworkTransport!.GetLobbyOwner(LobbyData!.LobbyId);
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return ID.Null;
+
+        if (!LobbyData.TryGet(out var lobbyData))
+            return ID.Null;
+
+        return networkTransport.GetLobbyOwner(lobbyData.LobbyId);
     }
 
     /// <summary>
@@ -418,7 +476,10 @@ internal static class ReplantedLobby
     /// <returns>True if the player is in our lobby, false otherwise.</returns>
     internal static bool IsPlayerInOurLobby(ID clientId)
     {
-        foreach (var client in LobbyData!.AllClients.Values)
+        if (!LobbyData.TryGet(out var lobbyData))
+            return false;
+
+        foreach (var client in lobbyData.AllClients.Values)
         {
             if (client.ClientId == clientId)
                 return true;
@@ -431,13 +492,13 @@ internal static class ReplantedLobby
     /// Checks if the player is currently in a lobby.
     /// </summary>
     /// <returns>True if the player is in a lobby, false otherwise.</returns>
-    internal static bool AmInLobby() => LobbyData != null;
+    internal static bool AmInLobby() => LobbyData.Value != null;
 
     /// <summary>
     /// Checks if the player is currently in a online lobby.
     /// </summary>
     /// <returns>True if the player is in a online lobby, false otherwise.</returns>
-    internal static bool AmInOnlineLobby() => !IsOffline() && LobbyData != null;
+    internal static bool AmInOnlineLobby() => !IsOffline() && LobbyData.Value != null;
 
     /// <summary>
     /// Checks if the player is currently offline.
@@ -451,7 +512,7 @@ internal static class ReplantedLobby
     /// <returns>True if the local player is the lobby host, false otherwise.</returns>
     internal static bool AmLobbyHost()
     {
-        return GetLobbyOwner() == NetworkTransport!.LocalClientId;
+        return NetworkTransport.TryGet(out var networkTransport) && GetLobbyOwner() == networkTransport.LocalClientId;
     }
 
     /// <summary>
@@ -469,7 +530,12 @@ internal static class ReplantedLobby
     /// </summary>
     internal static string GetCurrentLobbyGameCode()
     {
-        if (!AmInLobby()) return string.Empty;
-        return NetworkTransport!.GetLobbyData(LobbyData!.LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY);
+        if (!NetworkTransport.TryGet(out var networkTransport))
+            return string.Empty;
+
+        if (!LobbyData.TryGet(out var lobbyData))
+            return string.Empty;
+
+        return networkTransport.GetLobbyData(lobbyData.LobbyId, ReplantedOnlineMod.Constants.Network.GAME_CODE_KEY);
     }
 }

@@ -33,22 +33,24 @@ public sealed class ClientVar<T> : SerializableVar<T> where T : notnull
         get
         {
             return (T)Deserialize(
-                ReplantedLobby.NetworkTransport!.GetLobbyMemberData(
-                    ReplantedLobby.LobbyData!.LobbyId,
+                ReplantedLobby.NetworkTransport.Value?.GetLobbyMemberData(
+                    ReplantedLobby.LobbyData.Value?.LobbyId ?? ID.Null,
                     _clientId,
-                    _varName),
+                    _varName) ?? default!,
                 typeof(T));
         }
         set
         {
-            if (ReplantedClientData.LocalClient?.ClientId == _clientId)
+            if (ReplantedLobby.NetworkTransport.TryGet(out var networkTransport) &&
+                ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+                ReplantedClientData.LocalClient.TryGet(out var localClient) && localClient.ClientId == _clientId)
             {
-                ReplantedLobby.NetworkTransport!.SetLobbyMemberData(
-                    ReplantedLobby.LobbyData!.LobbyId,
+                networkTransport.SetLobbyMemberData(
+                    lobbyData.LobbyId,
                     _varName,
                     Serialize(value!, typeof(T)));
 
-                ReplantedLobby.LobbyData.UpdateLobbyStates();
+                lobbyData.UpdateLobbyStates();
             }
         }
     }

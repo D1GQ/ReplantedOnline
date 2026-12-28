@@ -69,11 +69,6 @@ internal sealed class DebugArena : IArena, IArenaData
     }
 
     /// <inheritdoc/>
-    public void SetSeedPacketDefinition(PlantDefinition seedPacketDefinition)
-    {
-    }
-
-    /// <inheritdoc/>
     public void InitializeArena(VersusMode versusMode)
     {
         Mode = DebugModes.Default;
@@ -137,10 +132,10 @@ internal sealed class DebugArena : IArena, IArenaData
 
     private void SetMode()
     {
-        if (!ReplantedLobby.AmLobbyHost())
+        if (!ReplantedLobby.AmLobbyHost() || !ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
-        foreach (var networkobject in ReplantedLobby.LobbyData!.NetworkObjectsSpawned.Values)
+        foreach (var networkobject in lobbyData.NetworkObjectsSpawned.Values)
         {
             networkobject.DespawnAndDestroy();
         }

@@ -16,12 +16,15 @@ internal sealed class NetworkObjectDespawnPacket : IPacketMessage<NetworkObject,
     /// <inheritdoc/>
     public void Send(NetworkObject networkObj, bool waitToBeReady)
     {
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return;
+
         PacketWriter packetWriter = NetworkManager.StartPacket(PacketType.NetworkObjectDespawn);
         Message<NetworkObjectDespawnMessage>.Singleton.Serialize(packetWriter, networkObj, waitToBeReady);
         ReplantedOnlineMod.Logger.Msg(typeof(NetworkManager), $"Sent Despawn Network Object  : {networkObj.NetworkId}");
         NetworkManager.EndPacketAndSend(packetWriter, PacketChannel.Main, true, false);
 
-        ReplantedLobby.LobbyData!.OnNetworkObjectDespawn(networkObj);
+        lobbyData.OnNetworkObjectDespawn(networkObj);
     }
 
     /// <inheritdoc/>
@@ -37,9 +40,9 @@ internal sealed class NetworkObjectDespawnPacket : IPacketMessage<NetworkObject,
 
         try
         {
-            while (ReplantedLobby.LobbyData != null)
+            while (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                if (ReplantedLobby.LobbyData.NetworkObjectsSpawned.TryGetValue(message.NetworkId, out var networkObj))
+                if (lobbyData.NetworkObjectsSpawned.TryGetValue(message.NetworkId, out var networkObj))
                 {
                     if (networkObj.OwnerId == sender.ClientId || sender.AmHost)
                     {
@@ -50,7 +53,7 @@ internal sealed class NetworkObjectDespawnPacket : IPacketMessage<NetworkObject,
                                 yield return null;
                             }
 
-                            ReplantedLobby.LobbyData.OnNetworkObjectDespawn(networkObj);
+                            lobbyData.OnNetworkObjectDespawn(networkObj);
                             UnityEngine.Object.Destroy(networkObj.gameObject);
                             ReplantedOnlineMod.Logger.Msg(typeof(NetworkObjectDespawnPacket), $"Despawned NetworkObject from {sender.Name}: {message.NetworkId}");
                         }

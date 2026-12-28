@@ -96,9 +96,12 @@ internal static partial class NetworkManager
             Packet<HeartbeatRequestPacket>.Singleton.Send(_currentTimeStamp);
             _heartbeatRequests[_currentTimeStamp] = DateTime.Now;
 
-            foreach (var client in ReplantedLobby.LobbyData!.AllClients.Values)
+            if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                _clientPendingHeartbeats[client.ClientId] = _currentTimeStamp;
+                foreach (var client in lobbyData.AllClients.Values)
+                {
+                    _clientPendingHeartbeats[client.ClientId] = _currentTimeStamp;
+                }
             }
 
             _currentTimeStamp++;
@@ -120,14 +123,17 @@ internal static partial class NetworkManager
                 }
             }
 
-            foreach (var clientId in timedOutClients)
+            if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                if (ReplantedLobby.LobbyData!.AllClients.TryGetValue(clientId, out var clientData))
+                foreach (var clientId in timedOutClients)
                 {
-                    OnClientHeartbeatTimeout?.Invoke(clientData);
-                    _heartbeatDelaysLookup.Remove(clientId);
-                    _lastResponseTime.Remove(clientId);
-                    _clientPendingHeartbeats.Remove(clientId);
+                    if (lobbyData.AllClients.TryGetValue(clientId, out var clientData))
+                    {
+                        OnClientHeartbeatTimeout?.Invoke(clientData);
+                        _heartbeatDelaysLookup.Remove(clientId);
+                        _lastResponseTime.Remove(clientId);
+                        _clientPendingHeartbeats.Remove(clientId);
+                    }
                 }
             }
 

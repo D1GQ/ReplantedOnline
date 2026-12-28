@@ -60,11 +60,6 @@ internal class PoolArena : IArena, IArenaData
     }
 
     /// <inheritdoc/>
-    public virtual void SetSeedPacketDefinition(PlantDefinition seedPacketDefinition)
-    {
-    }
-
-    /// <inheritdoc/>
     public virtual void InitializeArena(VersusMode versusMode)
     {
         if (ReplantedLobby.AmLobbyHost())

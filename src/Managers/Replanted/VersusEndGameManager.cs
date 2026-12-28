@@ -50,17 +50,20 @@ internal static class VersusEndGameManager
         }
         else
         {
-            foreach (var netClient in ReplantedLobby.LobbyData!.AllClients.Values)
+            if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             {
-                if (netClient.AmLocal && netClient.Team is not PlayerTeam.Spectators)
+                foreach (var netClient in lobbyData.AllClients.Values)
                 {
-                    if (netClient.Team == winningTeam)
+                    if (netClient.AmLocal && netClient.Team is not PlayerTeam.Spectators)
                     {
-                        audioService.PlaySample(Sound.SOUND_WINMUSIC);
-                    }
-                    else
-                    {
-                        audioService.PlaySample(Sound.SOUND_LOSEMUSIC);
+                        if (netClient.Team == winningTeam)
+                        {
+                            audioService.PlaySample(Sound.SOUND_WINMUSIC);
+                        }
+                        else
+                        {
+                            audioService.PlaySample(Sound.SOUND_LOSEMUSIC);
+                        }
                     }
                 }
             }
@@ -104,7 +107,8 @@ internal static class VersusEndGameManager
             winner.DidWin();
             loser.SetPortrait(winningTeam.GetOppositeTeam());
 
-            if (ReplantedClientData.LocalClient!.Team == winningTeam)
+            if (ReplantedClientData.LocalClient.TryGet(out var localClient) &&
+                localClient.Team == winningTeam)
             {
                 winner.SetName(Instances.UserService.ActiveUserProfile.mName);
                 loser.SetName("Player 2");
@@ -119,20 +123,23 @@ internal static class VersusEndGameManager
             return;
         }
 
-        foreach (var netClient in ReplantedLobby.LobbyData!.AllClients.Values)
+        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
-            if (netClient.Team is not PlayerTeam.Spectators)
+            foreach (var netClient in lobbyData.AllClients.Values)
             {
-                if (netClient.Team == winningTeam)
+                if (netClient.Team is not PlayerTeam.Spectators)
                 {
-                    winner.SetPortrait(netClient.Team);
-                    winner.SetName(netClient.Name);
-                    winner.DidWin();
-                }
-                else
-                {
-                    loser.SetPortrait(winningTeam.GetOppositeTeam());
-                    loser.SetName(netClient.Name);
+                    if (netClient.Team == winningTeam)
+                    {
+                        winner.SetPortrait(netClient.Team);
+                        winner.SetName(netClient.Name);
+                        winner.DidWin();
+                    }
+                    else
+                    {
+                        loser.SetPortrait(winningTeam.GetOppositeTeam());
+                        loser.SetName(netClient.Name);
+                    }
                 }
             }
         }
@@ -148,9 +155,9 @@ internal static class VersusEndGameManager
     {
         yield return new WaitForSeconds(5f);
 
-        if (ReplantedLobby.AmLobbyHost())
+        if (ReplantedLobby.AmLobbyHost() && ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
-            ReplantedLobby.LobbyData?.ResetLobby();
+            lobbyData.ResetLobby();
         }
     }
 

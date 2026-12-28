@@ -86,11 +86,6 @@ internal class RoofArena : IArena, IArenaData
     }
 
     /// <inheritdoc/>
-    public virtual void SetSeedPacketDefinition(PlantDefinition seedPacketDefinition)
-    {
-    }
-
-    /// <inheritdoc/>
     public void InitializeArena(VersusMode versusMode)
     {
         if (ReplantedLobby.AmLobbyHost())

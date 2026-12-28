@@ -19,13 +19,13 @@ internal sealed class NetworkObjectSpawnCmdPacket : IPacketMessage<NetworkObject
     /// <inheritdoc/>
     public void Send(NetworkObject networkObj)
     {
-        if (ReplantedLobby.AmLobbyHost())
+        if (ReplantedLobby.AmLobbyHost() || !ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
         PacketWriter packetWriter = NetworkManager.StartPacket(PacketType.NetworkObjectSpawnCmd);
         Message<NetworkObjectSpawnMessage>.Singleton.Serialize(packetWriter, networkObj);
         ReplantedOnlineMod.Logger.Msg(typeof(NetworkManager), $"Sent Spawn Network Object Request with ID: {networkObj.NetworkId} to host");
-        NetworkManager.EndPacketAndSendTo(ReplantedLobby.LobbyData!.HostId, packetWriter, PacketChannel.Main, true);
+        NetworkManager.EndPacketAndSendTo(lobbyData.HostId, packetWriter, PacketChannel.Main, true);
     }
 
     /// <inheritdoc/>

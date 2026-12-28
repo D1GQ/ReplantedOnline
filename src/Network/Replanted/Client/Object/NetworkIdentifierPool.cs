@@ -43,10 +43,11 @@ internal sealed class NetworkIdentifierPool : IDisposable
     /// <param name="id">The network identifier to free.</param>
     internal void Free(NetworkIdentifier id)
     {
-        if (ReplantedClientData.LocalClient!.GetClientIndex() != id.ClientIndex)
-        {
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
             return;
-        }
+
+        if (localClient.GetClientIndex() != id.ClientIndex)
+            return;
 
         if (_allocatedIds.Remove(id.LocalId))
         {

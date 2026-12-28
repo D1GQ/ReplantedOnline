@@ -13,12 +13,15 @@ internal static class VersusModePatch
     [HarmonyPrefix]
     private static void VersusMode_UpdateGameplay_Prefix(VersusMode __instance, ref float __state)
     {
-        if (__instance.m_gameplayInitialized == false)
+        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+            lobbyData.CurrentArena.TryGet(out var arena) &&
+            lobbyData.CurrentGamemode.TryGet(out var gamemode) &&
+            __instance.m_gameplayInitialized == false)
         {
             __instance.m_gameplayInitialized = true;
             __instance.m_versusTime = -ReplantedOnlineMod.Constants.Reloaded.VERSUS_PRECOUNTDOWN_TIME;
-            ReplantedLobby.LobbyData!.CurrentArena.InitializeArena(__instance);
-            ReplantedLobby.LobbyData!.CurrentGamemode.OnGameplayStart(__instance);
+            arena.InitializeArena(__instance);
+            gamemode.OnGameplayStart(__instance);
             VersusGameplayManager.OnStart(__instance);
         }
 
@@ -29,15 +32,17 @@ internal static class VersusModePatch
     [HarmonyPostfix]
     private static void VersusMode_UpdateGameplay_Postfix(VersusMode __instance, float __state)
     {
-        if (!ReplantedLobby.AmInLobby())
-            return;
+        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+            lobbyData.CurrentArena.TryGet(out var arena) &&
+            lobbyData.CurrentGamemode.TryGet(out var gamemode))
+        {
+            __instance.ZombieLife = VersusGameplayManager.ZombieLife;
 
-        __instance.ZombieLife = VersusGameplayManager.ZombieLife;
-
-        VersusGameplayManager.SyncVersusStates(__instance, __state, __instance.m_versusTime);
-        VersusGameplayManager.Update(__instance);
-        ReplantedLobby.LobbyData!.CurrentArena.UpdateArena(__instance);
-        ReplantedLobby.LobbyData!.CurrentGamemode.UpdateGameplay(__instance);
+            VersusGameplayManager.SyncVersusStates(__instance, __state, __instance.m_versusTime);
+            VersusGameplayManager.Update(__instance);
+            arena.UpdateArena(__instance);
+            gamemode.UpdateGameplay(__instance);
+        }
     }
 
     [HarmonyPatch(typeof(VersusMode), nameof(VersusMode.UpdateWin))]

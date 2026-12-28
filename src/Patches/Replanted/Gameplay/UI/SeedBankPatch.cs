@@ -21,16 +21,17 @@ internal static class SeedBankPatch
     [HarmonyPrefix]
     private static bool Board_UpdateWidth_Prefix(SeedBank __instance)
     {
-        if (ReplantedLobby.AmInLobby())
+        if (ReplantedLobby.AmInLobby() && ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+            lobbyData.CurrentArena.TryGet(out var arena))
         {
             var team = __instance.GetSeedBankTeam();
             switch (team)
             {
                 case PlayerTeam.Plants:
-                    __instance.mNumPackets = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayPlants.PacketCount;
+                    __instance.mNumPackets = arena.QuickPlayPlants.PacketCount;
                     break;
                 case PlayerTeam.Zombies:
-                    __instance.mNumPackets = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayZombies.PacketCount;
+                    __instance.mNumPackets = arena.QuickPlayZombies.PacketCount;
                     break;
                 default:
                     __instance.mNumPackets = 0;

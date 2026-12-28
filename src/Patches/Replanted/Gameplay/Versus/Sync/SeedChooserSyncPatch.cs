@@ -20,9 +20,9 @@ internal static class SeedChooserSyncPatch
     [HarmonyPrefix]
     private static bool SeedChooserScreen_AddChosenSeedToBank_Prefix(SeedChooserScreen __instance, ChosenSeed theChosenSeed, int playerIndex)
     {
-        if (ReplantedLobby.AmInLobby())
+        if (ReplantedLobby.AmInLobby() && ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
-            if (!ReplantedLobby.LobbyData!.AllClientsReady())
+            if (!lobbyData.AllClientsReady())
                 return false;
 
             if (theChosenSeed.mSeedState != ChosenSeedState.SeedInChooser)

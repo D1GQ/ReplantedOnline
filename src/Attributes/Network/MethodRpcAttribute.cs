@@ -190,7 +190,8 @@ public sealed class MethodRpc : MethodAutoHookAttribute<MethodRpc, INetworkIdent
         if (instance == null)
             return null;
 
-        if (CheckOwner && instance.OwnerId != ReplantedClientData.LocalClient!.ClientId)
+        if (ReplantedClientData.LocalClient.TryGet(out var localClient) &&
+            CheckOwner && instance.OwnerId != localClient.ClientId)
             return null;
 
         RpcInfo? rpcInfo = null;

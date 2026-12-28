@@ -24,7 +24,10 @@ internal sealed class CustomGamemode : IVersusGamemode
     /// <inheritdoc/>
     public void OnGameModeStart(VersusMode versusMode)
     {
-        ReplantedClientData.LocalClient?.Ready.Value = false;
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
+            return;
+
+        localClient.Ready.Value = false;
         versusMode.Phase = VersusPhase.ChooseZombiePacket;
         Transitions.ToChooseSeeds();
         CoroutineManager.Instance.StartCoroutine(CoWaitSeedChooserVSSwap());
@@ -52,8 +55,11 @@ internal sealed class CustomGamemode : IVersusGamemode
             yield return null;
         }
 
+        if (!ReplantedClientData.LocalClient.TryGet(out var localClient))
+            yield break;
+
         PvZRUtils.ClearAllSeedsInAllSeedBacks();
-        ReplantedClientData.LocalClient?.Ready.Value = true;
+        localClient.Ready.Value = true;
 
         if (ReplantedLobby.IsOffline())
         {
@@ -61,16 +67,17 @@ internal sealed class CustomGamemode : IVersusGamemode
             yield break;
         }
 
-        if (ReplantedOnlineMod.ModInfo.DEBUG && ReplantedLobby.GetLobbyClientCount() == 1)
+        if (ReplantedOnlineMod.ModInfo.DEBUG && ReplantedLobby.GetLobbyClientCount() == 1 &&
+            ReplantedLobby.LobbyData.TryGet(out var lobbyData))
         {
             if (VersusState.AmPlantSide)
             {
-                SetupDebugPlantSide();
+                SetupDebugPlantSide(lobbyData);
             }
 
             if (VersusState.AmZombieSide)
             {
-                SetupDebugZombieSide();
+                SetupDebugZombieSide(lobbyData);
                 SetupTurnOrder();
             }
         }
@@ -80,10 +87,13 @@ internal sealed class CustomGamemode : IVersusGamemode
         }
     }
 
-    private static void SetupDebugPlantSide()
+    private static void SetupDebugPlantSide(ReplantedLobbyData lobbyData)
     {
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return;
+
         var zombieSeedBankInfo = PvZRUtils.GetZombieSeedBankInfo();
-        SeedType[] quickPlayZombies = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayZombies.SeedTypes;
+        SeedType[] quickPlayZombies = arena.QuickPlayZombies.SeedTypes;
 
         for (int i = zombieSeedBankInfo.mSeedsInBank; i < quickPlayZombies.Length; i++)
         {
@@ -100,10 +110,13 @@ internal sealed class CustomGamemode : IVersusGamemode
         InputNavigationManager.Instance.RemoveLayer(layer);
     }
 
-    private static void SetupDebugZombieSide()
+    private static void SetupDebugZombieSide(ReplantedLobbyData lobbyData)
     {
+        if (!lobbyData.CurrentArena.TryGet(out var arena))
+            return;
+
         var plantSeedBankInfo = PvZRUtils.GetPlantSeedBankInfo();
-        SeedType[] quickPlayPlants = ReplantedLobby.LobbyData!.CurrentArena.QuickPlayPlants.SeedTypes;
+        SeedType[] quickPlayPlants = arena.QuickPlayPlants.SeedTypes;
 
         for (int i = plantSeedBankInfo.mSeedsInBank; i < quickPlayPlants.Length; i++)
         {

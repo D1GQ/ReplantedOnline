@@ -4,7 +4,6 @@ using ReplantedOnline.Attributes.Network;
 using ReplantedOnline.Attributes.Register;
 using ReplantedOnline.Data.Json.Config.Replanted;
 using ReplantedOnline.Enums.Network;
-using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Network.Replanted.Client.Object.Gameplay.Components;
 using UnityEngine;
@@ -22,7 +21,7 @@ internal sealed class YetiNetworkComponent : ZombieNetworkComponent
         Enraged
     }
 
-    private readonly ZombieConfig _yetiConfig = VersusGameplayManager.GetVersusModeConfig().GetZombieConfig(ZombieType.Yeti);
+    private readonly ZombieConfig _yetiConfig = ReplantedLobby.LobbyData.Value!.VersusModeConfig.Value!.GetZombieConfig(ZombieType.Yeti);
 
     public override void OnInit(Zombie zombie)
     {

@@ -26,11 +26,14 @@ internal sealed class QuickplayGamemode : IVersusGamemode
     /// <inheritdoc/>
     public void OnGameplayStart(VersusMode versusMode)
     {
-        var arena = ReplantedLobby.LobbyData!.CurrentArena;
-        var plantSeedBankInfo = PvZRUtils.GetPlantSeedBankInfo();
-        var zombieSeedBankInfo = PvZRUtils.GetZombieSeedBankInfo();
-        arena.QuickPlayPlants.SetSeedsInSeedBank(plantSeedBankInfo);
-        arena.QuickPlayZombies.SetSeedsInSeedBank(zombieSeedBankInfo);
+        if (ReplantedLobby.LobbyData.TryGet(out var lobbyData) &&
+            lobbyData.CurrentArena.TryGet(out var arena))
+        {
+            var plantSeedBankInfo = PvZRUtils.GetPlantSeedBankInfo();
+            var zombieSeedBankInfo = PvZRUtils.GetZombieSeedBankInfo();
+            arena.QuickPlayPlants.SetSeedsInSeedBank(plantSeedBankInfo);
+            arena.QuickPlayZombies.SetSeedsInSeedBank(zombieSeedBankInfo);
+        }
     }
 
     /// <inheritdoc/>

@@ -46,20 +46,20 @@ internal interface ILobbyMatchmaking
     /// <returns>The game code for the lobby.</returns>
     internal void UpdateLobbyJoinable(bool? @override = null)
     {
-        if (!ReplantedLobby.AmInLobby())
+        if (!ReplantedLobby.NetworkTransport.TryGet(out var networkTransport) || !ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
         if (@override != null)
         {
-            ReplantedLobby.LobbyData!.LobbyJoinable.Value = @override.Value;
-            NetworkTransport!.SetLobbyJoinable(ReplantedLobby.LobbyData.LobbyId, @override.Value);
+            lobbyData.LobbyJoinable.Value = @override.Value;
+            NetworkTransport!.SetLobbyJoinable(lobbyData.LobbyId, @override.Value);
             DiscordManager.SetJoinable(@override.Value);
             return;
         }
 
-        bool canJoin = !ReplantedLobby.LobbyData!.HasStarted.Value;
-        ReplantedLobby.LobbyData.LobbyJoinable.Value = canJoin;
-        ReplantedLobby.NetworkTransport!.SetLobbyJoinable(ReplantedLobby.LobbyData.LobbyId, canJoin);
+        bool canJoin = !lobbyData.HasStarted.Value;
+        lobbyData.LobbyJoinable.Value = canJoin;
+        networkTransport.SetLobbyJoinable(lobbyData.LobbyId, canJoin);
         DiscordManager.SetJoinable(canJoin);
     }
 

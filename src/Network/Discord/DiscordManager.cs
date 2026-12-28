@@ -228,10 +228,10 @@ internal static class DiscordManager
 
     private static void OnJoinRequested(object sender, JoinRequestMessage args)
     {
-        if (ReplantedLobby.LobbyData == null)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
             return;
 
-        bool accept = ReplantedLobby.LobbyData.LobbyJoinable.Value;
+        bool accept = lobbyData.LobbyJoinable.Value;
         Client.Respond(args, accept);
 
         if (accept)

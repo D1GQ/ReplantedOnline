@@ -185,7 +185,10 @@ public static class NetworkExtensions
     /// <returns>The ReloadedClientData instance if found in the current lobby, otherwise null.</returns>
     internal static ReplantedClientData? GetClientData(this ID clientId)
     {
-        if (ReplantedLobby.LobbyData?.AllClients.TryGetValue(clientId, out var client) == true)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+            return null;
+
+        if (lobbyData.AllClients.TryGetValue(clientId, out var client) == true)
         {
             return client;
         }
@@ -201,7 +204,13 @@ public static class NetworkExtensions
     /// <returns>true if the ReloadedClientData was found in the current lobby; otherwise, false.</returns>
     internal static bool TryGetClientData(this ID clientId, out ReplantedClientData client)
     {
-        if (ReplantedLobby.LobbyData?.AllClients.TryGetValue(clientId, out var clientData) == true)
+        if (!ReplantedLobby.LobbyData.TryGet(out var lobbyData))
+        {
+            client = default!;
+            return false;
+        }
+
+        if (lobbyData.AllClients.TryGetValue(clientId, out var clientData) == true)
         {
             client = clientData;
             return true;
