@@ -2,11 +2,13 @@
 using DiscordRPC.Message;
 using Il2CppReloaded.Gameplay;
 using ReplantedOnline.Enums.Network;
+using ReplantedOnline.Enums.Versus;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Panel;
 using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.MonoScripts.Unity;
 using ReplantedOnline.Network.Replanted.Client;
+using System.Text;
 using UnityEngine.SceneManagement;
 
 namespace ReplantedOnline.Network.Discord;
@@ -162,7 +164,19 @@ internal static class DiscordManager
 
     private static (string Details, string State, ActivityType Type) GetLobbyActivity()
     {
-        string prefix = ReplantedLobby.TransportMode == TransportMode.Lan ? "LAN: " : string.Empty;
+        string prefix = string.Empty;
+        switch (ReplantedLobby.TransportMode)
+        {
+            case TransportMode.Lan:
+                prefix = "LAN: ";
+                break;
+            case TransportMode.DirectIp:
+                prefix = "Direct: ";
+                break;
+            case TransportMode.Offline:
+                prefix = "Local: ";
+                break;
+        }
         string versus = $"{prefix}Versus Mode";
 
         return VersusState.VersusPhase switch
@@ -172,15 +186,30 @@ internal static class DiscordManager
             VersusPhase.ChoosePlantPacket or
             VersusPhase.ChooseZombiePacket => (versus, "Choosing Seeds", ActivityType.Playing),
 
-            VersusPhase.Gameplay => (versus, string.Empty, ActivityType.Competing),
+            VersusPhase.Gameplay => (versus, GetGameplayActivity(), ActivityType.Competing),
 
-            VersusPhase.SuddenDeath => ($"{prefix}Sudden Death!", string.Empty, ActivityType.Competing),
+            VersusPhase.SuddenDeath => ($"{prefix}Sudden Death!", GetGameplayActivity(), ActivityType.Competing),
 
             VersusPhase.PlantsWin or
             VersusPhase.ZombiesWin => (versus, "Results", ActivityType.Playing),
 
             _ => NoActivity
         };
+    }
+
+    private static string GetGameplayActivity()
+    {
+        StringBuilder sb = new();
+
+        if (ReplantedClientData.LocalClient.TryGet(out var localClient))
+        {
+            sb.Append($"Team: {Enum.GetName(typeof(PlayerTeam), localClient.Team)}");
+            sb.Append(", ");
+        }
+        sb.Append($"Gamemode: {Enum.GetName(typeof(VersusGamemodeType), VersusState.GamemodeSynced)}");
+        sb.Append(", ");
+        sb.Append($"Arena: {Enum.GetName(typeof(ArenaType), VersusState.ArenaSynced)}");
+        return sb.ToString();
     }
 
     /// <summary>
