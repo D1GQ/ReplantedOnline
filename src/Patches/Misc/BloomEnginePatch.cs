@@ -1,11 +1,11 @@
 ﻿using BloomEngine.Config;
 using BloomEngine.Config.Inputs.Base;
+using BloomEngine.Config.UI;
 using BloomEngine.ModMenu;
 using HarmonyLib;
 using Il2CppTMPro;
 using ReplantedOnline.Managers.Modded;
 using ReplantedOnline.Utilities.MelonLoader;
-using UnityEngine;
 
 namespace ReplantedOnline.Patches.Misc;
 
@@ -16,7 +16,7 @@ internal static class BloomEnginePatch
     {
         try
         {
-            var configPanelType = AccessTools.TypeByName("BloomEngine.Config.UI.ConfigPanel");
+            var configPanelType = typeof(ConfigPanel);
             if (configPanelType == null)
             {
                 ReplantedOnlineMod.Logger.Error(typeof(BloomEnginePatch),
@@ -24,7 +24,7 @@ internal static class BloomEnginePatch
                 return;
             }
 
-            var setupHeaderMethod = AccessTools.Method(configPanelType, "SetupHeader");
+            var setupHeaderMethod = AccessTools.Method(configPanelType, nameof(ConfigPanel.SetupHeader));
             if (setupHeaderMethod == null)
             {
                 ReplantedOnlineMod.Logger.Error(typeof(BloomEnginePatch),
@@ -42,30 +42,12 @@ internal static class BloomEnginePatch
         }
     }
 
-    private static void ConfigPanel_SetupHeader_Postfix(object __instance)
+    private static void ConfigPanel_SetupHeader_Postfix(ConfigPanel __instance)
     {
         try
         {
-            var type = __instance.GetType();
-
-            var windowField = AccessTools.Field(type, "window");
-            if (windowField == null)
-            {
-                ReplantedOnlineMod.Logger.Error(typeof(BloomEnginePatch),
-                    $"Field 'window' not found on {type.FullName}");
-                return;
-            }
-
-            var configField = AccessTools.Field(type, "config");
-            if (configField == null)
-            {
-                ReplantedOnlineMod.Logger.Error(typeof(BloomEnginePatch),
-                    $"Field 'config' not found on {type.FullName}");
-                return;
-            }
-
-            var window = windowField.GetValue(__instance) as RectTransform;
-            var config = configField.GetValue(__instance) as ModConfig;
+            var window = __instance.window;
+            var config = __instance.config;
 
             if (window == null || config == null)
             {
@@ -124,31 +106,6 @@ internal static class BloomEnginePatch
         {
             ReplantedOnlineMod.Logger.Error(typeof(BloomEnginePatch),
                 $"Exception in BloomEngine_Localization_Postfix: {ex}");
-        }
-    }
-
-    [HarmonyPatch(typeof(TMP_Dropdown), nameof(TMP_Dropdown.AddOptions), [typeof(Il2CppSystem.Collections.Generic.List<string>)])]
-    [HarmonyPrefix]
-    private static void TMP_Dropdown_AddOptions_Prefix(Il2CppSystem.Collections.Generic.List<string> options)
-    {
-        try
-        {
-            if (options == null) return;
-
-            for (int i = 0; i < options.Count; i++)
-            {
-                var option = options[i];
-                if (string.IsNullOrEmpty(option)) continue;
-
-                if (LocalizationManager.TryGetLocalization("$MOD_CONFIG_DROPDOWN_" + option.ToUpper(), out var localized))
-                {
-                    options[i] = localized;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            ReplantedOnlineMod.Logger.Error(typeof(BloomEnginePatch), $"Exception in TMP_Dropdown_AddOptions_Prefix: {ex}");
         }
     }
 

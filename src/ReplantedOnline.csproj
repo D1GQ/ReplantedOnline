@@ -36,6 +36,7 @@
 
 	<!-- NuGet Packages -->
 	<ItemGroup>
+		<PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" />
 		<PackageReference Include="HarmonyX" Version="2.10.2.0" />
 		<PackageReference Include="Mono.Cecil" Version="0.11.6" />
 		<PackageReference Include="Costura.Fody" Version="5.8.0-alpha0098">
@@ -67,7 +68,7 @@
 		</Reference>
 
 		<!-- Dependencies -->
-		<Reference Include="BloomEngine">
+		<Reference Include="BloomEngine" Publicize="true">
 			<HintPath>References\Dependencies\BloomEngine.dll</HintPath>
 			<Private>false</Private>
 		</Reference>
