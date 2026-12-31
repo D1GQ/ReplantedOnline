@@ -156,7 +156,7 @@ internal sealed class CloudyDayArena : IArena, IArenaData
 
     private static void UpdateNocturnalPlants(bool awake)
     {
-        foreach (var plant in Instances.GameplayActivity.Board.GetPlants())
+        foreach (var plant in Instances.GameplayActivity.Board.m_plants.EnumerateItems())
         {
             if (!Plant.IsNocturnal(plant.mSeedType))
                 continue;

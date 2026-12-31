@@ -77,7 +77,7 @@ internal static class ArenaEvents
             DisplayEventTitle(EventTitle.PushBack);
             NetworkManager.Rpc<DisplayEventTitleRpc>.Singleton.Send(EventTitle.PushBack);
 
-            foreach (var zombie in Instances.GameplayActivity.Board.GetZombies())
+            foreach (var zombie in Instances.GameplayActivity.Board.m_zombies.EnumerateItems())
             {
                 if (PushBackEventIgnoreZombie.Contains(zombie.mZombieType)) continue;
                 if (PushBackEventIgnoreZombiePhase.Contains(zombie.mZombiePhase)) continue;

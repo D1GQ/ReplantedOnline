@@ -47,7 +47,7 @@ internal sealed class JackInTheBoxNetworkComponent : ZombieNetworkComponent
     public sealed override void OnDestroyed()
     {
         int jackInTheBoxCount = 0;
-        foreach (var zombie in Instances.GameplayActivity.Board.GetZombies())
+        foreach (var zombie in Instances.GameplayActivity.Board.m_zombies.EnumerateItems())
         {
             if (Net.Zombie == zombie) continue;
             if (zombie.mZombieType != ZombieType.JackInTheBox) continue;

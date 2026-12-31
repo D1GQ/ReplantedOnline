@@ -178,7 +178,7 @@ internal static class GargantuarZombiePatch
                     __instance.TakeDamage(1800, DamageFlags.HitsShieldAndBody);
                 }
 
-                foreach (var plant in __instance.mBoard.GetPlants())
+                foreach (var plant in __instance.mBoard.m_plants.EnumerateItems())
                 {
                     if (plant.mSeedType != SeedType.Tanglekelp) continue;
 

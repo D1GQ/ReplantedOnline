@@ -53,7 +53,7 @@ public class ZombieNetworkComponent : NetworkComponent
     {
         float multiplier = 1f;
 
-        foreach (var zom in zombie.mBoard.GetZombies())
+        foreach (var zom in zombie.mBoard.m_zombies.EnumerateItems())
         {
             // Do not add speed multiplier to related backup dancer or dancer.
             if (zombie.IsLeaderOrFollowerOf(zom))

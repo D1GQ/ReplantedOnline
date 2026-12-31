@@ -239,12 +239,12 @@ internal static class BoardPatch
         if (ReplantedLobby.AmInLobby())
         {
             int count = 0;
-            foreach (var zombie in __instance.GetZombies())
+            foreach (var zombie in __instance.m_zombies.EnumerateItems())
             {
                 if (zombie.mZombieType.IsGravestoneOrTarget())
                     continue;
 
-                if (!zombie.IsDeadOrDying() && zombie.IsOnBoard())
+                if (!zombie.IsDeadOrDying() && !zombie.mMindControlled && zombie.IsOnBoard())
                 {
                     count++;
                 }

@@ -30,7 +30,7 @@ internal static class ProjectilePatch
             // Target zombies over gravestones for catapult plants
 
             PriorityVar<Zombie> zombiePriority = new();
-            foreach (var zombie in __instance.mBoard.GetZombies())
+            foreach (var zombie in __instance.mBoard.m_zombies.EnumerateItems())
             {
                 if (zombie.mRow != __instance.mRow)
                     continue;
@@ -83,7 +83,7 @@ internal static class ProjectilePatch
                     return;
                 }
 
-                foreach (var zombie in __instance.mBoard.GetZombies())
+                foreach (var zombie in __instance.mBoard.m_zombies.EnumerateItems())
                 {
                     if (zombie == theZombie)
                         continue;
@@ -143,7 +143,7 @@ internal static class ProjectilePatch
             if (__result != null && __result.mZombieType.IsGravestoneOrTarget())
             {
                 PriorityVar<Zombie> zombiePriority = new();
-                foreach (var zombie in __instance.mBoard.GetZombies())
+                foreach (var zombie in __instance.mBoard.m_zombies.EnumerateItems())
                 {
                     if (zombie == __result)
                         continue;

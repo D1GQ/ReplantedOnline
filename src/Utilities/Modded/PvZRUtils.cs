@@ -113,54 +113,31 @@ internal static class PvZRUtils
     }
 
     /// <summary>
-    /// Converts the items in a DataArray to an array.
+    /// Copies the items in a <see cref="DataArray{T}"/> into a new array.
     /// </summary>
+    /// <typeparam name="T">The type of item stored in the data array.</typeparam>
+    /// <param name="data">The data array to copy from.</param>
+    /// <returns>A new array containing every item in <paramref name="data"/>, in the same order.</returns>
     internal static T[] GetItems<T>(this DataArray<T> data) where T : class, new()
     {
-        var enumerator = data.m_itemLookup.Keys.GetEnumerator();
-        var array = new T[data.m_itemLookup.Count];
-        var count = 0;
-        while (enumerator.MoveNext())
+        var array = new T[data.Count];
+        for (int i = 0; i < array.Length; i++)
         {
-            array[count] = enumerator.Current;
-            count++;
+            array[i] = data[i];
         }
-        enumerator.Dispose();
         return array;
     }
 
     /// <summary>
-    /// Retrieves all pooled items from the DataArray as a new array.
-    /// This creates a copy of the pooled items collection, not a reference to the internal array.
+    /// Lazily enumerates the items in a <see cref="DataArray{T}"/> without copying them into an array.
     /// </summary>
-    /// <typeparam name="T">The type of items in the DataArray, must be a class with a parameterless constructor.</typeparam>
-    /// <param name="data">The DataArray instance containing the pooled items.</param>
-    /// <returns>A new array containing all items from the pooled items collection.</returns>
-    internal static T[] GetPooled<T>(this DataArray<T> data) where T : class, new()
+    /// <typeparam name="T">The type of item stored in the data array.</typeparam>
+    /// <param name="data">The data array to enumerate.</param>
+    /// <returns>A sequence that reads each item from <paramref name="data"/> as it is iterated.</returns>
+    internal static IEnumerable<T> EnumerateItems<T>(this DataArray<T> data) where T : class, new()
     {
-        return data.m_pooledItems.ToArray();
-    }
-
-    /// <summary>
-    /// Retrieves all zombies from the board as an array.
-    /// Uses the optimized Items() extension method for efficient array conversion.
-    /// </summary>
-    /// <param name="board">The game board instance containing zombie data.</param>
-    /// <returns>An array containing all zombies present on the board.</returns>
-    internal static Zombie[] GetZombies(this Board board)
-    {
-        return board.m_zombies.GetItems();
-    }
-
-    /// <summary>
-    /// Retrieves all plants from the board as an array.
-    /// Uses the optimized Items() extension method for efficient array conversion.
-    /// </summary>
-    /// <param name="board">The game board instance containing plant data.</param>
-    /// <returns>An array containing all plants present on the board.</returns>
-    internal static Plant[] GetPlants(this Board board)
-    {
-        return board.m_plants.GetItems();
+        for (int i = 0; i < data.Count; i++)
+            yield return data[i];
     }
 
     /// <summary>

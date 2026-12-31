@@ -43,7 +43,7 @@ internal sealed class ChinaJalapenoNetworkComponent : PlantSpecialNetworkCompone
 
         if (Net.AmOwner)
         {
-            foreach (var zombie in Instances.GameplayActivity.Board.GetZombies())
+            foreach (var zombie in Instances.GameplayActivity.Board.m_zombies.EnumerateItems())
             {
                 if (zombie.mRow != Net.BoardUnitY.Grid) continue;
                 if (zombie.mZombieType.IsGravestoneOrTarget()) continue;
@@ -134,7 +134,7 @@ internal sealed class ChinaJalapenoNetworkComponent : PlantSpecialNetworkCompone
     {
         NetworkManager.SendInBufferMode(() =>
         {
-            foreach (var zombie in Instances.GameplayActivity.Board.GetZombies())
+            foreach (var zombie in Instances.GameplayActivity.Board.m_zombies.EnumerateItems())
             {
                 if (zombie.mRow != Net.BoardUnitY.Grid) continue;
                 if (zombie.mZombieType.IsGravestoneOrTarget()) continue;

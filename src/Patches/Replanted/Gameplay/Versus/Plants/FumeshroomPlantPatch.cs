@@ -26,7 +26,7 @@ internal static class FumeshroomPlantPatch
             var damageRangeFlags = __instance.GetDamageRangeFlags(PlantWeapon.Primary);
             Rect plantAttackRect = __instance.GetPlantAttackRect(PlantWeapon.Primary);
 
-            foreach (var zombie in __instance.mBoard.GetZombies())
+            foreach (var zombie in __instance.mBoard.m_zombies.EnumerateItems())
             {
                 if (zombie.mRow != __instance.mRow)
                     continue;
@@ -58,7 +58,7 @@ internal static class FumeshroomPlantPatch
 
     private static bool CheckForGravestoneOrTargetAHead(Zombie target)
     {
-        foreach (var zombie in target.mBoard.GetZombies())
+        foreach (var zombie in target.mBoard.m_zombies.EnumerateItems())
         {
             if (!zombie.mZombieType.IsGravestoneOrTarget())
                 continue;

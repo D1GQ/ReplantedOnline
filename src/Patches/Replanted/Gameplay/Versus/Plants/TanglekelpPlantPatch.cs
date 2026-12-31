@@ -25,7 +25,7 @@ internal static class TanglekelpPlantPatch
                 if (VersusState.AmSynchronizeSide)
                 {
                     Zombie? targetZombie = null;
-                    foreach (var zombie in __instance.mBoard.GetZombies())
+                    foreach (var zombie in __instance.mBoard.m_zombies.EnumerateItems())
                     {
                         if (zombie.mZombieType.IsGravestoneOrTarget()) continue;
                         if (__instance.mRow != zombie.mRow) continue;

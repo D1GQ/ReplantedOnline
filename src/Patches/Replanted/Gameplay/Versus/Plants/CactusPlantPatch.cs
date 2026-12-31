@@ -53,7 +53,7 @@ internal static class CactusPlantPatch
             if (ProjectileInfoInstances.TryGetValue(__instance, out var spikeProjectileInfo))
             {
                 var projectileRect = __instance.GetProjectileRect();
-                foreach (var zombie in __instance.mBoard.GetZombies())
+                foreach (var zombie in __instance.mBoard.m_zombies.EnumerateItems())
                 {
                     if (__instance.mRow != zombie.mRow)
                         continue;

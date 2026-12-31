@@ -44,7 +44,7 @@ internal static class PoolArenaPatch
         if (ReplantedLobby.AmInLobby())
         {
             // Clear fog around plants
-            foreach (var plant in __instance.GetPlants())
+            foreach (var plant in __instance.m_plants.EnumerateItems())
             {
                 switch (plant.mSeedType)
                 {
@@ -68,7 +68,7 @@ internal static class PoolArenaPatch
                 TargetZombieRows[i] = false;
             }
 
-            foreach (var zombie in __instance.GetZombies())
+            foreach (var zombie in __instance.m_zombies.EnumerateItems())
             {
                 if (zombie.mZombieType == ZombieType.Target)
                     TargetZombieRows[zombie.mRow] = true;
