@@ -39,6 +39,30 @@ internal static class ZombieSyncPatch
         }
     }
 
+    [HarmonyPatch(typeof(Zombie), nameof(Zombie.UpdateAnimSpeed))]
+    [HarmonyPrefix]
+    private static void Zombie_UpdateAnimSpeed_Prefix(Zombie __instance, ref float? __state)
+    {
+        if (ReplantedLobby.AmInLobby())
+        {
+            if (__instance.TryGetNetworked<ZombieNetworked>(out var zombieNetworked))
+            {
+                __state = __instance.mVelX;
+                __instance.mVelX *= zombieNetworked.LogicComponent.VelocityMultiplier;
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Zombie), nameof(Zombie.UpdateAnimSpeed))]
+    [HarmonyPostfix]
+    private static void Zombie_UpdateAnimSpeed_Postfix(Zombie __instance, float? __state)
+    {
+        if (__state != null)
+        {
+            __instance.mVelX = __state.Value;
+        }
+    }
+
     [HarmonyPatch(typeof(Zombie), nameof(Zombie.WalkIntoHouse))]
     [HarmonyPrefix]
     private static bool Zombie_WalkIntoHouse_Prefix(Zombie __instance)

@@ -49,7 +49,7 @@ public class ZombieNetworkComponent : NetworkComponent
     /// </summary>
     /// <param name="zombie">The zombie to evaluate.</param>
     /// <returns>The clamped speed multiplier (between 0.25 and 1.8).</returns>
-    public float GetSpeedBuffMultiplier(Zombie zombie)
+    public float GetVelocityMultiplier(Zombie zombie)
     {
         float multiplier = 1f;
 
@@ -99,8 +99,9 @@ public class ZombieNetworkComponent : NetworkComponent
 
     private float _accumulatedDistance = 0f;
     private readonly object _distanceLock = new();
-    private float _speedMultiplier = 1f;
-    private UnityTimer _speedMultiplierTimer = new();
+    private float _lastVelocity = -1f;
+    internal float VelocityMultiplier { get; private set; } = 1f;
+    private readonly UnityTimer _updateAnimationSpeedTimer = new();
 
     /// <summary>
     /// Adds the given distance to the accumulator. The accumulated distance is applied
@@ -129,19 +130,27 @@ public class ZombieNetworkComponent : NetworkComponent
 
         OnUpdate(zombie);
 
-        if (_speedMultiplierTimer.AccumulatedTime > NetworkExtensions.WithDirtyTimeMultiplier(0.25f))
-        {
-            _speedMultiplier = GetSpeedBuffMultiplier(zombie);
-            _speedMultiplierTimer.Reset();
-        }
-
         float distance;
         lock (_distanceLock)
         {
-            distance = _accumulatedDistance * _speedMultiplier;
+            distance = _accumulatedDistance;
             _accumulatedDistance = 0f;
         }
+
         UpdatePosition(zombie, distance);
+
+        if (_updateAnimationSpeedTimer.AccumulatedTime > NetworkExtensions.WithDirtyTimeMultiplier(0.25f))
+        {
+            var _lastVelocityMultiplier = VelocityMultiplier;
+            VelocityMultiplier = GetVelocityMultiplier(zombie);
+            if (_lastVelocity != zombie.mVelX || _lastVelocityMultiplier != VelocityMultiplier)
+            {
+                _lastVelocity = zombie.mVelX;
+                zombie.UpdateAnimSpeed();
+            }
+
+            _updateAnimationSpeedTimer.Reset();
+        }
     }
 
     /// <summary>
