@@ -179,6 +179,28 @@ public static class NetworkExtensions
     }
 
     /// <summary>
+    /// Gets the current count of networked objects being tracked in the NetworkedLookups dictionary.
+    /// </summary>
+    /// <returns>The number of networked objects currently being tracked.</returns>
+    internal static int GetNetworkObjectCount()
+    {
+        lock (_lock)
+        {
+            return NetworkedLookups.Count;
+        }
+    }
+
+    /// <summary>
+    /// Calculates the estimated bandwidth usage based on the number of networked objects.
+    /// </summary>
+    /// <param name="time">The base time value to be adjusted based on network object count.</param>
+    /// <returns>The estimated bandwidth usage multiplier.</returns>
+    internal static float WithDirtyTimeMultiplier(float time)
+    {
+        return time + (GetNetworkObjectCount() / 100f);
+    }
+
+    /// <summary>
     /// Retrieves a ReloadedClientData instance by Client ID from the current lobby.
     /// </summary>
     /// <param name="clientId">The Client ID to search for.</param>

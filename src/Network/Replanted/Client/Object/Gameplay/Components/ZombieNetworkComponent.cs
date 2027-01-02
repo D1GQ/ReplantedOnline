@@ -99,6 +99,8 @@ public class ZombieNetworkComponent : NetworkComponent
 
     private float _accumulatedDistance = 0f;
     private readonly object _distanceLock = new();
+    private float _speedMultiplier = 1f;
+    private UnityTimer _speedMultiplierTimer = new();
 
     /// <summary>
     /// Adds the given distance to the accumulator. The accumulated distance is applied
@@ -127,11 +129,16 @@ public class ZombieNetworkComponent : NetworkComponent
 
         OnUpdate(zombie);
 
-        float speedMultiplier = GetSpeedBuffMultiplier(zombie);
+        if (_speedMultiplierTimer.AccumulatedTime > NetworkExtensions.WithDirtyTimeMultiplier(0.25f))
+        {
+            _speedMultiplier = GetSpeedBuffMultiplier(zombie);
+            _speedMultiplierTimer.Reset();
+        }
+
         float distance;
         lock (_distanceLock)
         {
-            distance = _accumulatedDistance * speedMultiplier;
+            distance = _accumulatedDistance * _speedMultiplier;
             _accumulatedDistance = 0f;
         }
         UpdatePosition(zombie, distance);
@@ -195,7 +202,7 @@ public class ZombieNetworkComponent : NetworkComponent
             UpdatePosition(zombie, distance, true);
 
             // Sync position to network every 0.25 seconds, but only if position changed
-            if (dirtyPosTimer.AccumulatedTime > 0.25f &&
+            if (dirtyPosTimer.AccumulatedTime > NetworkExtensions.WithDirtyTimeMultiplier(0.25f) &&
                 SyncedPosX != zombie.mPosX)
             {
                 SyncedPosX = zombie.mPosX;
@@ -303,24 +310,6 @@ public class ZombieNetworkComponent : NetworkComponent
         {
             zombie.mVelX = packetReader.ReadPackedFloat();
             SyncedPosX = packetReader.ReadPackedFloat(400f);
-        }
-    }
-
-    private record ZombieVelocity(float OriginalX, float CurrentX, float Multiplier)
-    {
-        public bool IsOriginal(float velX)
-        {
-            return Math.Abs(velX - OriginalX) < 0.0001f;
-        }
-
-        public bool IsModified(float velX)
-        {
-            return Math.Abs(velX - CurrentX) < 0.0001f;
-        }
-
-        public float ApplyMultiplier(float velX)
-        {
-            return velX * Multiplier;
         }
     }
 }
