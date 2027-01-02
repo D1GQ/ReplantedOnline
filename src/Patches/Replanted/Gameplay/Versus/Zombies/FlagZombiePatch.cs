@@ -5,7 +5,6 @@ using ReplantedOnline.Managers.Replanted;
 using ReplantedOnline.Modules.Modded.Instance;
 using ReplantedOnline.Modules.Replanted.Versus;
 using ReplantedOnline.Network.Replanted.Client;
-using ReplantedOnline.Network.Replanted.Client.Routing;
 using ReplantedOnline.Utilities.Modded;
 using UnityEngine;
 
@@ -46,26 +45,23 @@ internal static class FlagZombiePatch
 
         List<int> order = [.. Enumerable.Range(0, rows)];
 
-        NetworkManager.SendInBufferMode(() =>
+        for (int i = 0; i < amount; i++)
         {
-            for (int i = 0; i < amount; i++)
-            {
-                // Shuffle once per full pass to distribute zombies evenly across rows
-                ShuffleIfNeeded(ref order, rows, i);
+            // Shuffle once per full pass to distribute zombies evenly across rows
+            ShuffleIfNeeded(ref order, rows, i);
 
-                // Select the next row from the shuffled cycle
-                int y = GetRow(order, rows, i);
+            // Select the next row from the shuffled cycle
+            int y = GetRow(order, rows, i);
 
-                // After first full cycle, occasionally shift to adjacent rows for variation
-                y = AdjustRowWithNeighborShift(y, rows, i);
+            // After first full cycle, occasionally shift to adjacent rows for variation
+            y = AdjustRowWithNeighborShift(y, rows, i);
 
-                // Determine final zombie type
-                ZombieType type = PickZombieType(specialSpawns);
+            // Determine final zombie type
+            ZombieType type = PickZombieType(specialSpawns);
 
-                // Spawn and network the zombie
-                SpawnZombie(type, y, specialSpawns);
-            }
-        });
+            // Spawn and network the zombie
+            SpawnZombie(type, y, specialSpawns);
+        }
     }
 
     /// <summary>
